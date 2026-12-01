@@ -2,14 +2,14 @@
 
 Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestowany i zacommitowany.
 
-## Etap 0 — Start ⬅️ teraz
+## Etap 0 — Start ✅
 
-- [ ] Repozytorium `lista-zakupow` (publiczne — wymagane przez darmowe GitHub Pages) z tymi plikami
-- [ ] Projekt Vite + React, uruchomiony lokalnie (`npm run dev`)
-- [ ] Wdrażanie na GitHub Pages przez GitHub Actions — pusta aplikacja widoczna w internecie
-- [ ] Nauczyć się podstaw: `git status/add/commit/push`, `npm install`, `npm run dev`
+- [x] Repozytorium `lista-zakupow` (publiczne — wymagane przez darmowe GitHub Pages) z tymi plikami
+- [x] Projekt Vite + React, uruchomiony lokalnie (`npm run dev`)
+- [x] Wdrażanie na GitHub Pages przez GitHub Actions — pusta aplikacja widoczna w internecie
+- [x] Nauczyć się podstaw: `git status/add/commit/push`, `npm install`, `npm run dev`
 
-## Etap 1 — Firebase i logowanie
+## Etap 1 — Firebase i logowanie ⬅️ teraz
 
 - [ ] Projekt w Firebase (plan Spark), Firestore + Auth (Google)
 - [ ] Logowanie kontem Google w aplikacji
