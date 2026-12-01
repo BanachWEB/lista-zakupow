@@ -1,0 +1,43 @@
+# Buduje aplikację i publikuje ją na GitHub Pages przy każdym push na main.
+name: Wdrożenie na GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # pozwala uruchomić ręcznie z zakładki Actions
+
+# Uprawnienia potrzebne do publikacji na Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Jeśli przyjdzie nowy push w trakcie wdrażania, nowsze wdrożenie czeka na starsze
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
