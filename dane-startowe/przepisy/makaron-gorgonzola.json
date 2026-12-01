@@ -1,0 +1,48 @@
+{
+  "id": "makaron-gorgonzola",
+  "nazwa": "Makaron z gorgonzolą",
+  "skrot": "makaron",
+  "porcje": null,
+  "naPorcje": null,
+  "dlaKogo": "wspolne",
+  "zrodlo": "reczne",
+  "uwagi": "Ilości z listy z 25.11.2026. Uzupełnić porcje i makro (z Fitatu).",
+  "skladniki": [
+    {
+      "produktId": "cebula",
+      "ilosc": 1,
+      "jednostka": "szt",
+      "nazwaFitatu": null
+    },
+    {
+      "produktId": "oliwa",
+      "ilosc": 10,
+      "jednostka": "ml",
+      "nazwaFitatu": null
+    },
+    {
+      "produktId": "pappardelle",
+      "ilosc": 750,
+      "jednostka": "g",
+      "nazwaFitatu": null
+    },
+    {
+      "produktId": "smietana-12",
+      "ilosc": 400,
+      "jednostka": "g",
+      "nazwaFitatu": null
+    },
+    {
+      "produktId": "gorgonzola",
+      "ilosc": 200,
+      "jednostka": "g",
+      "nazwaFitatu": null
+    },
+    {
+      "produktId": "parmezan",
+      "ilosc": 80,
+      "jednostka": "g",
+      "nazwaFitatu": null
+    }
+  ]
+}

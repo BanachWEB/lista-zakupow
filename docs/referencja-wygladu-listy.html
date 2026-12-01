@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Referencja: wygląd listy zakupów</title>
+<!--
+  REFERENCJA WYGLĄDU — poprzednia wersja listy, która się sprawdza w sklepie.
+  To NIE jest kod aplikacji. Służy jako wzór charakteru:
+  - ciepły „papierowy” kolor, zielony tusz, czerwone ilości, font Figtree
+  - jedna kolumna, przyklejony pasek postępu u góry
+  - sekcje: nagłówek + kolorowa kropka, kolorowy pasek z lewej przy pozycji
+  - pod nazwą: z jakich dań; po prawej: ilość łączna + rozbicie / „masz w domu?”
+  - odhaczone spadają na dół do „Kupione”, przycisk „Ukryj kupione”
+  - duże pola dotyku (min. 56 px), tryb jasny i ciemny
+  Otwórz w przeglądarce, żeby zobaczyć i poklikać.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3efe6,#141815);--paper:light-dark(#fffdf8,#1d221e);
+--ink:light-dark(#1f2a22,#e9eee8);--muted:light-dark(#6b746d,#97a29a);
+--green:light-dark(#1f6b45,#5cc58e);--red:light-dark(#d2452f,#ff7a63);
+--line:light-dark(#e6dfd0,#2c332e);--done:light-dark(#a3aaa4,#5d6660)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+h1{font-size:34px;line-height:1.05;margin:4px 0;font-weight:800}
+.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px}
+.prog{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;margin-bottom:6px}
+.prog b{font-size:22px;color:var(--green)}
+.track{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.fill{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .3s}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button.t{font:600 14px Figtree,sans-serif;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button.t[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.card{background:var(--paper);border-radius:14px;margin:14px 0;box-shadow:0 1px 0 var(--line),0 6px 18px -12px rgba(0,0,0,.25);overflow:hidden}
+.sep{display:flex;align-items:center;gap:8px;padding:12px 16px 4px;font-size:13px;font-weight:600;color:var(--muted)}
+.sep i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.sep.done{color:var(--done);padding-top:18px}
+.sep[hidden]{display:none}
+.sep+label.it{border-top:0}
+label.it{display:flex;gap:12px;align-items:center;padding:10px 16px;min-height:56px;border-top:1px solid var(--line);border-left:4px solid var(--c);cursor:pointer}
+label.it input{appearance:none;flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--green);margin:0;display:grid;place-items:center}
+label.it input:checked{background:var(--green)}
+label.it input:checked::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.nm{flex:1}.nm small{display:block;font-size:13px;color:var(--muted);line-height:1.3}
+.q{font-weight:800;white-space:nowrap;text-align:right;color:var(--red)}
+.q small{display:block;font-weight:600;font-size:13px;color:var(--muted)}
+label.it.ok{border-left-color:transparent}
+label.it.ok .nm,label.it.ok .q{color:var(--done)}
+label.it.ok .nm>span{text-decoration:line-through}
+.hide label.it.ok{display:none}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <h1>Lista zakupów</h1>
+  <p class="sub">Przykład: jajka z pieczarkami i makaron z gorgonzolą, ułożone według trasy w Lidlu.</p>
+  <div class="bar">
+    <div class="prog"><span>Kupione</span><span><b id="cnt">0</b> / <span id="tot">0</span></span></div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="tools"><button class="t" id="hide" aria-pressed="false">Ukryj kupione</button></div>
+  </div>
+  <div class="card" id="list"></div>
+</div>
+<script>
+const C=["#b07a3c","#3f9b4f","#c98a2e","#5f9e5a","#3a8fc2"];
+const D=[
+ {c:"Owoce i warzywa",i:[["pieczarki","Pieczarki","750 g","250 g + 500 g","jajka 250 g · dodatkowo 500 g"],["cebula","Cebula","1 szt.","","makaron"],["szalotka","Szalotka","2 szt.","","jajka"]]},
+ {c:"Lewa ściana: pieczenie, jaja, makaron",i:[["oliwa","Oliwa z oliwek","25 ml","masz w domu?","jajka 15 · makaron 10"],["jaja","Jaja z wolnego wybiegu","8 szt.","","jajka"],["pappardelle","Makaron pappardelle","750 g","","makaron"]]},
+ {c:"Lodówka: warzywa liściaste",i:[["szpinak","Szpinak","75 g","1 opak.","jajka"]]},
+ {c:"Sery i nabiał",i:[["feta","Ser feta","50 g","","jajka"],["gorgonzola","Gorgonzola piccante","200 g","","makaron"],["smietana","Śmietana 12%","400 g","","makaron"]]}
+];
+let S={},H=false;
+const list=document.getElementById("list"),app=document.getElementById("app");
+list.innerHTML=D.map((g,gi)=>`<div class="sep" data-s="${gi}" style="--c:${C[gi]}"><i></i>${g.c}</div>${g.i.map(([id,n,q,q2,r],ii)=>`<label class="it" data-id="${id}" data-g="${gi}" data-i="${ii}" style="--c:${C[gi]}"><input type="checkbox"><span class="nm"><span>${n}</span><small>${r}</small></span><span class="q">${q}${q2?`<small>${q2}</small>`:""}</span></label>`).join("")}`).join("")+`<div class="sep done" id="ds">Kupione</div>`;
+const total=D.reduce((a,g)=>a+g.i.length,0);document.getElementById("tot").textContent=total;
+function render(){let n=0;
+ app.querySelectorAll("label.it").forEach(l=>{const on=!!S[l.dataset.id];l.querySelector("input").checked=on;l.classList.toggle("ok",on);if(on)n++});
+ const items=[...list.querySelectorAll("label.it")].sort((a,b)=>(a.dataset.g-b.dataset.g)||(a.dataset.i-b.dataset.i));
+ D.forEach((g,gi)=>{const sep=list.querySelector(`.sep[data-s="${gi}"]`),mine=items.filter(l=>l.dataset.g==gi&&!l.classList.contains("ok"));sep.hidden=!mine.length;list.appendChild(sep);mine.forEach(l=>list.appendChild(l))});
+ const ds=document.getElementById("ds");ds.textContent="Kupione · "+n;ds.hidden=!n||H;list.appendChild(ds);
+ items.filter(l=>l.classList.contains("ok")).forEach(l=>list.appendChild(l));
+ document.getElementById("cnt").textContent=n;document.getElementById("fill").style.width=(n/total*100)+"%";
+ app.classList.toggle("hide",H);const b=document.getElementById("hide");b.setAttribute("aria-pressed",H);b.textContent=H?"Pokaż kupione":"Ukryj kupione";}
+app.addEventListener("change",e=>{const l=e.target.closest("label.it");if(!l)return;S[l.dataset.id]=e.target.checked;render()});
+document.getElementById("hide").addEventListener("click",()=>{H=!H;render()});
+render();
+</script>
+</body>
+</html>

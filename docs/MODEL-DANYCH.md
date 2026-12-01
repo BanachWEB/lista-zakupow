@@ -1,0 +1,124 @@
+# Model danych (Firestore)
+
+Firestore to baza dokumentowa: **kolekcje** zawierają **dokumenty** (coś jak obiekty JSON). Wszystkie nasze dane leżą pod jednym „gospodarstwem domowym”, do którego należymy oboje — dzięki temu reguły bezpieczeństwa są proste: dostęp mają tylko członkowie gospodarstwa.
+
+```
+gospodarstwa/{gospodarstwoId}
+  ├─ produkty/{produktId}
+  ├─ przepisy/{przepisId}
+  ├─ plan/{wpisId}
+  └─ listy/{listaId}
+       └─ pozycje/{pozycjaId}
+```
+
+## gospodarstwa/{gospodarstwoId}
+
+```json
+{
+  "nazwa": "Dom",
+  "czlonkowie": ["<uid moje>", "<uid partnerki>"],
+  "osoby": { "<uid moje>": "Ja", "<uid partnerki>": "Partnerka" },
+  "domyslneOsoby": { "sniadanie": 2, "obiad": 2, "kolacja": 1, "przekaska": 1 },
+  "sklep": {
+    "nazwa": "Lidl",
+    "sekcje": [
+      { "id": "pieczywo", "nazwa": "Pieczywo" },
+      { "id": "owoce-warzywa", "nazwa": "Owoce i warzywa" }
+    ]
+  }
+}
+```
+- `sklep.sekcje` — kolejność w tablicy = kolejność trasy przez sklep. Źródło: `dane-startowe/sklep.json`.
+
+## produkty/{produktId}
+
+```json
+{
+  "nazwa": "Ser feta",
+  "sekcja": "nabial",
+  "kategoria": "nabial",
+  "wDomu": false,
+  "niepotwierdzone": false
+}
+```
+- `produktId` — czytelny, np. `feta`, `pieczarki` (małe litery, bez polskich znaków, myślniki).
+- `sekcja` — id sekcji sklepu (sortowanie według trasy).
+- `kategoria` — do sortowania tematycznego. Dozwolone: `pieczywo`, `warzywa-owoce`, `nabial`, `mieso-ryby`, `wedliny`, `suche` (makaron, ryż, mąka…), `puszki-sloiki`, `tluszcze-przyprawy`, `mrozonki`, `napoje-przekaski`, `chemia`, `inne`.
+- `wDomu` — zwykle mam w domu → dopisek „masz w domu?” na liście.
+- `niepotwierdzone` — miejsce w sklepie zgadywane.
+
+## przepisy/{przepisId}
+
+```json
+{
+  "nazwa": "Makaron z gorgonzolą",
+  "skrot": "makaron",
+  "porcje": 4,
+  "naPorcje": { "kcal": 650, "bialko": 25, "tluszcz": 30, "wegle": 70 },
+  "skladniki": [
+    { "produktId": "gorgonzola", "ilosc": 200, "jednostka": "g", "nazwaFitatu": "Gorgonzola piccante Lidl" }
+  ],
+  "dlaKogo": "wspolne",
+  "zrodlo": "fitatu"
+}
+```
+- Składniki są **wewnątrz** dokumentu przepisu (w Firestore to normalne — przepis czyta się jednym zapytaniem).
+- `skrot` — krótka nazwa dania pokazywana pod produktem na liście.
+- `jednostka`: `g`, `ml`, `szt`, `opak`.
+- `nazwaFitatu` — oryginalna nazwa z Fitatu (do weryfikacji połączenia z produktem).
+- `dlaKogo`: `wspolne` albo uid osoby.
+
+## plan/{wpisId}
+
+```json
+{
+  "data": "2026-12-07",
+  "posilek": "obiad",
+  "przepisId": "schab-kapusta",
+  "osoby": 2,
+  "doZakupow": true,
+  "kupione": false,
+  "listaId": null,
+  "dlaKogo": "wspolne"
+}
+```
+- `posilek`: `sniadanie`, `obiad`, `kolacja`, `przekaska`.
+- `osoby` — ile porcji tego dnia (domyślnie z `domyslneOsoby`).
+- `doZakupow` — zaznaczone do najbliższej listy.
+- `kupione` / `listaId` — ustawiane po wygenerowaniu listy (żeby nie kupić drugi raz).
+
+## listy/{listaId}
+
+```json
+{
+  "nazwa": "Zakupy pon–śr",
+  "utworzono": "<timestamp>",
+  "status": "aktywna",
+  "sortowanie": "trasa"
+}
+```
+- `status`: `aktywna` / `zakonczona`.
+
+## listy/{listaId}/pozycje/{pozycjaId}
+
+```json
+{
+  "produktId": "pieczarki",
+  "nazwa": "Pieczarki",
+  "ilosc": 750,
+  "jednostka": "g",
+  "zrodla": [ { "skrot": "jajka", "ilosc": 250 }, { "skrot": "dodatkowo", "ilosc": 500 } ],
+  "sekcja": "owoce-warzywa",
+  "kategoria": "warzywa-owoce",
+  "kupione": false,
+  "kupilKto": null,
+  "reczna": false
+}
+```
+- **Każda pozycja to osobny dokument** — dzięki temu, gdy oboje odhaczamy różne rzeczy w tej samej sekundzie, zapisy się nie nadpisują.
+- `sekcja` i `kategoria` skopiowane z produktu w chwili tworzenia listy (lista działa offline bez dodatkowych zapytań).
+- `reczna: true` — pozycja dopisana ręcznie, spoza przepisów.
+
+## Reguły bezpieczeństwa (zasada)
+
+Czytać i zapisywać `gospodarstwa/{id}` i wszystko pod spodem może tylko zalogowany użytkownik, którego `uid` jest w `czlonkowie`.

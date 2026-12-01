@@ -1,0 +1,21 @@
+# zależności i build
+node_modules/
+dist/
+
+# sekrety — konfiguracja Firebase i klucze
+.env
+.env.local
+.env.*.local
+*serviceAccount*.json
+
+# system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# edytory
+.vscode/
+.idea/
+
+# lokalne ustawienia Claude Code
+.claude/settings.local.json

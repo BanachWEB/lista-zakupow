@@ -1,0 +1,62 @@
+# Plan projektu
+
+Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestowany i zacommitowany.
+
+## Etap 0 — Start ⬅️ teraz
+
+- [ ] Repozytorium `lista-zakupow` (publiczne — wymagane przez darmowe GitHub Pages) z tymi plikami
+- [ ] Projekt Vite + React, uruchomiony lokalnie (`npm run dev`)
+- [ ] Wdrażanie na GitHub Pages przez GitHub Actions — pusta aplikacja widoczna w internecie
+- [ ] Nauczyć się podstaw: `git status/add/commit/push`, `npm install`, `npm run dev`
+
+## Etap 1 — Firebase i logowanie
+
+- [ ] Projekt w Firebase (plan Spark), Firestore + Auth (Google)
+- [ ] Logowanie kontem Google w aplikacji
+- [ ] Gospodarstwo domowe: ja + partnerka, reguły bezpieczeństwa
+- [ ] Skrypt jednorazowego załadowania `dane-startowe/` do Firestore
+
+## Etap 2 — Przepisy
+
+- [ ] Lista przepisów + podgląd przepisu (składniki, porcje, makro)
+- [ ] Dodawanie i edycja przepisu
+- [ ] Import przepisów z `dane-startowe/fitatu-eksport.json` (42 przepisy, już pobrane z Fitatu):
+  - połączyć duplikaty składników w jeden produkt (np. 3 warianty jaj, kilka olejów, sosów sojowych, bulionów)
+  - poprawić jednostki (tuńczyk/kiełbasa/serek zapisane w Fitatu w ml → g)
+  - „Woda” oznaczyć jako niekupowaną (nie trafia na listę)
+  - nowe produkty (np. ziemniaki, cukinia, papryka, awokado) przypisać do sekcji sklepu i kategorii — pytać mnie, gdy nie wiadomo, gdzie leżą
+  - zastąpić tymczasowe przepisy z `dane-startowe/przepisy/` wersjami z Fitatu
+
+## Etap 3 — Plan tygodniowy
+
+- [ ] Widok tygodnia (dni × posiłki), przewijanie tygodni
+- [ ] Dodawanie przepisu do posiłku, liczba osób (z domyślnymi wartościami)
+- [ ] Zaznaczanie posiłków „do zakupów”
+
+## Etap 4 — Lista zakupów
+
+- [ ] Tworzenie listy z zaznaczonych posiłków (sumowanie, przeliczanie porcji)
+- [ ] Odhaczanie „mam w domu” przy tworzeniu listy, dopisywanie ręcznych pozycji
+- [ ] Sortowanie: trasa / tematycznie
+- [ ] Odhaczanie na żywo na dwóch telefonach, „Kupione” na dole
+- [ ] Oznaczanie posiłków w planie jako kupione
+
+## Etap 5 — PWA i offline
+
+- [ ] Manifest + ikony + service worker, instalacja na telefonie
+- [ ] Praca offline (Firestore offline persistence)
+- [ ] Test w sklepie
+
+## Etap 6 — Kopia zapasowa
+
+- [ ] GitHub Actions: codzienny eksport Firestore → JSON do prywatnego repozytorium `lista-zakupow-dane`
+
+## Na później
+
+(pomysły spoza bieżącego etapu — zapisujemy tutaj, nie wdrażamy od razu)
+
+- Widoczny podział moje / jej / wspólne
+- Kalorie i makro w planie (moja porcja)
+- Przypomnienia o kończących się produktach (np. oliwa)
+- Pamiętanie zapasów w domu
+- Kilka sklepów z różnymi trasami

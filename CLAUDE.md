@@ -1,0 +1,81 @@
+# CLAUDE.md — Planer posiłków i wspólna lista zakupów
+
+Czytasz ten plik na początku każdej sesji. Gdy zapadnie nowa decyzja, dopisz ją w sekcji „Decyzje” na dole.
+
+## Najpierw przeczytaj
+
+- `docs/WIZJA.md` — co aplikacja ma robić (docelowo i w wersji 1)
+- `docs/PLAN.md` — etapy, aktualny etap, „na później”
+- `docs/MODEL-DANYCH.md` — struktura danych w Firestore
+
+## O projekcie
+
+Aplikacja webowa (PWA) dla mnie i mojej partnerki: baza naszych posiłków → plan tygodniowy → lista zakupów z zaznaczonych posiłków, ułożona według trasy w moim sklepie (Lidl) albo tematycznie. Wspólna lista na żywo — w sklepie się rozdzielamy i widzimy nawzajem, co już jest w koszyku.
+
+To mój pierwszy projekt w Claude Code: **miękki start i nauka** przed większym projektem. Nie musi być gotowy na już. Ważniejsze: prosty, uporządkowany, działający.
+
+## Stack (ustalony — nie zmieniaj bez pytania)
+
+| Część | Technologia |
+|---|---|
+| Frontend | Vite + React (JavaScript, bez TypeScriptu na start) |
+| Aplikacja na telefon | PWA (manifest + service worker, np. `vite-plugin-pwa`) |
+| Hosting | GitHub Pages, wdrażanie przez GitHub Actions przy `push` na `main` |
+| Baza danych | Firebase Firestore (darmowy plan Spark, z obsługą offline) |
+| Logowanie | Firebase Auth — konto Google |
+| Kopia zapasowa | GitHub Actions raz dziennie → JSON do osobnego prywatnego repozytorium |
+
+**Twarde wymagania:**
+- **100% darmowe.** Żadnych usług wymagających karty. Firebase tylko na planie Spark.
+- **Minimalna zależność od dostawców.** Tylko GitHub i Google/Firebase. Żadnych dodatkowych usług zewnętrznych.
+- **Działa bez Claude.** To ma być samodzielna aplikacja w internecie.
+- **Głównie telefon.** Projektuj najpierw pod ekran telefonu (mobile-first), obsługa jedną ręką.
+- **Działa offline** (w sklepie bywa słaby zasięg).
+
+## Podział ról
+
+- **Ja** projektuję, decyduję, testuję i zarządzam projektem.
+- **Ty (Claude)** piszesz kod, a przy tym **tłumaczysz po polsku, co robisz i dlaczego** — krótko i prostym językiem. Uczę się przy okazji. Znam podstawy HTML/CSS/JS; Reacta, Firebase i PWA nie znam — tłumacz te rzeczy przy pierwszym użyciu.
+- Pracuję na **Windowsie** — komendy podawaj pod PowerShell.
+- Rozmawiamy po polsku. Kod (zmienne, funkcje, komponenty) po angielsku; **wszystko, co widać w aplikacji, po polsku**. Pola w bazie po polsku bez polskich znaków (np. `kategoria`, `doZakupow`) — zgodnie z `docs/MODEL-DANYCH.md`.
+
+## Zasady porządku (najważniejsze)
+
+Mam skłonność do bałaganu w projektach i do rozbudowywania wszystkiego za wcześnie. Pilnuj tego:
+
+1. **Jeden etap naraz** z `docs/PLAN.md`. Pomysł spoza etapu → dopisz do „Na później” w `docs/PLAN.md`, nie wdrażaj.
+2. **Najpierw działająca prosta wersja, potem dodatki.** Jeśli proponuję coś dużego w trakcie etapu — przypomnij mi tę zasadę.
+3. **Nie twórz nowych plików ani folderów bez powodu.** Trzymaj się struktury niżej. Zmiana struktury → zapytaj.
+4. **Żadnych plików tymczasowych ani kopii** (`_old`, `_v2`, `test2`). Historię trzyma Git.
+5. **Małe commity z opisem po polsku** (np. „Dodaj widok planu tygodnia”). Proponuj commit po każdej skończonej zmianie.
+6. **Nie dodawaj bibliotek bez pytania.** Przy każdej propozycji powiedz, po co jest i czy da się bez niej.
+7. **Sekrety nigdy w repozytorium.** Konfiguracja Firebase w `.env.local` (jest w `.gitignore`), w GitHub Actions jako Secrets.
+
+## Struktura repozytorium (docelowa)
+
+```
+src/
+  components/      komponenty React (jeden komponent = jeden plik)
+  pages/           główne widoki: Przepisy, Plan, Lista
+  lib/             firebase.js, obliczenia (np. sumowanie listy), pomocnicze funkcje
+public/            ikony PWA
+dane-startowe/     JSON do jednorazowego załadowania do Firestore (sklep, przepisy)
+docs/              WIZJA, PLAN, MODEL-DANYCH, referencje
+.github/workflows/ wdrażanie na Pages + kopia zapasowa
+```
+
+## Logika listy zakupów (kluczowe)
+
+- Liczba porcji do kupienia dla posiłku z planu = `osoby`. Składniki przepisu przeliczane: `ilosc_skladnika × osoby / przepis.porcje`.
+- Pozycje z wielu posiłków **sumują się po produkcie** (ten sam `produktId`, ta sama jednostka). Pod pozycją widać, z jakich dań pochodzi (np. „jajka 15 ml · makaron 10 ml”).
+- Lista ma **przełącznik sortowania**: według trasy w sklepie (kolejność sekcji) albo tematycznie (kategoria produktu).
+- Produkty z `wDomu: true` mają dopisek „masz w domu?”.
+- Można dopisać pozycje ręcznie (spoza przepisów).
+- Odhaczona pozycja spada na dół do „Kupione”. Odhaczenie synchronizuje się na żywo na obu telefonach.
+- Wygląd listy: `docs/referencja-wygladu-listy.html` (poprzednia wersja, która mi się sprawdza — zachowaj jej charakter).
+
+## Decyzje
+
+- 2026-12: Stack jak wyżej. Firestore zamiast Google Sheets (synchronizacja na żywo i offline wbudowane).
+- 2026-12: Dane z Fitatu przenoszone jednorazowo (Fitatu nie ma API, eksport nie zawiera składników). Pobrane: `dane-startowe/fitatu-eksport.json` (42 przepisy, nazwy składników dokładnie z Fitatu).
+- 2026-12: Od początku pole `dlaKogo` w danych (podział ja / partnerka / wspólne), choć w wersji 1 może nie być widoczne w interfejsie.

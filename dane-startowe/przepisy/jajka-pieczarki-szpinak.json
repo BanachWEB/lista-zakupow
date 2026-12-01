@@ -1,0 +1,60 @@
+{
+  "id": "jajka-pieczarki-szpinak",
+  "nazwa": "Jajka z pieczarkami i szpinakiem",
+  "skrot": "jajka",
+  "porcje": null,
+  "naPorcje": null,
+  "dlaKogo": "wspolne",
+  "zrodlo": "reczne",
+  "uwagi": "Ilości z listy z 25.11.2026. Uzupełnić porcje i makro (z Fitatu).",
+  "skladniki": [
+    {
+      "produktId": "pieczarki",
+      "ilosc": 250,
+      "jednostka": "g",
+      "nazwaFitatu": null
+    },
+    {
+      "produktId": "szalotka",
+      "ilosc": 2,
+      "jednostka": "szt",
+      "nazwaFitatu": null
+    },
+    {
+      "produktId": "oliwa",
+      "ilosc": 15,
+      "jednostka": "ml",
+      "nazwaFitatu": null
+    },
+    {
+      "produktId": "jaja",
+      "ilosc": 8,
+      "jednostka": "szt",
+      "nazwaFitatu": null
+    },
+    {
+      "produktId": "szpinak",
+      "ilosc": 75,
+      "jednostka": "g",
+      "nazwaFitatu": null
+    },
+    {
+      "produktId": "serek-wiejski",
+      "ilosc": 200,
+      "jednostka": "g",
+      "nazwaFitatu": null
+    },
+    {
+      "produktId": "mozzarella",
+      "ilosc": 100,
+      "jednostka": "g",
+      "nazwaFitatu": null
+    },
+    {
+      "produktId": "feta",
+      "ilosc": 50,
+      "jednostka": "g",
+      "nazwaFitatu": null
+    }
+  ]
+}

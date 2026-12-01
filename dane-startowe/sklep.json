@@ -1,0 +1,625 @@
+{
+  "sklep": "Lidl",
+  "opis": "Sekcje w kolejności trasy przez sklep. Każdy produkt ma sekcję (trasa) i kategorię (sortowanie tematyczne). niepotwierdzone=true: miejsce zgadywane, do sprawdzenia.",
+  "uwaga_chemia": "Miejsce sekcji 'chemia' na trasie do ustalenia (środkowe alejki).",
+  "sekcje": [
+    {
+      "id": "wejscie",
+      "nazwa": "Wejście: orzechy i bakalie"
+    },
+    {
+      "id": "pieczywo",
+      "nazwa": "Pieczywo"
+    },
+    {
+      "id": "owoce-warzywa",
+      "nazwa": "Owoce i warzywa"
+    },
+    {
+      "id": "puszki",
+      "nazwa": "Alejka z puszkami (obok warzyw)"
+    },
+    {
+      "id": "lewa-sciana",
+      "nazwa": "Lewa ściana: pieczenie, jaja, makaron, ryż"
+    },
+    {
+      "id": "mieso-ryby",
+      "nazwa": "Mięso i ryby"
+    },
+    {
+      "id": "lodowka-kiszonki",
+      "nazwa": "Lodówka: kiszonki"
+    },
+    {
+      "id": "lodowka-lisciaste",
+      "nazwa": "Lodówka: warzywa liściaste i kiełki"
+    },
+    {
+      "id": "lodowka-dania",
+      "nazwa": "Lodówka: gotowe dania"
+    },
+    {
+      "id": "lodowka-kielbasy",
+      "nazwa": "Lodówka: kiełbasy"
+    },
+    {
+      "id": "lodowka-wedliny",
+      "nazwa": "Lodówka: szynki i wędliny"
+    },
+    {
+      "id": "nabial",
+      "nazwa": "Sery i nabiał"
+    },
+    {
+      "id": "fit",
+      "nazwa": "Fit i białko, owsianka, granola"
+    },
+    {
+      "id": "zamrazarka",
+      "nazwa": "Zamrażarka"
+    },
+    {
+      "id": "napoje",
+      "nazwa": "Napoje, chipsy, alkohol"
+    },
+    {
+      "id": "chemia",
+      "nazwa": "Chemia, kosmetyki, papier (środkowe alejki)"
+    }
+  ],
+  "produkty": [
+    {
+      "id": "orzechy",
+      "nazwa": "Orzechy",
+      "sekcja": "wejscie",
+      "kategoria": "napoje-przekaski",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "bakalie",
+      "nazwa": "Bakalie",
+      "sekcja": "wejscie",
+      "kategoria": "napoje-przekaski",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "kwiaty",
+      "nazwa": "Kwiaty",
+      "sekcja": "wejscie",
+      "kategoria": "inne",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "chleb",
+      "nazwa": "Chleb",
+      "sekcja": "pieczywo",
+      "kategoria": "pieczywo",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "bajgle",
+      "nazwa": "Bajgle",
+      "sekcja": "pieczywo",
+      "kategoria": "pieczywo",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "chleb-tostowy",
+      "nazwa": "Chleb tostowy",
+      "sekcja": "pieczywo",
+      "kategoria": "pieczywo",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "tortille",
+      "nazwa": "Tortille",
+      "sekcja": "pieczywo",
+      "kategoria": "pieczywo",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "pita",
+      "nazwa": "Pita",
+      "sekcja": "pieczywo",
+      "kategoria": "pieczywo",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "pieczarki",
+      "nazwa": "Pieczarki",
+      "sekcja": "owoce-warzywa",
+      "kategoria": "warzywa-owoce",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "cebula",
+      "nazwa": "Cebula",
+      "sekcja": "owoce-warzywa",
+      "kategoria": "warzywa-owoce",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "szalotka",
+      "nazwa": "Szalotka",
+      "sekcja": "owoce-warzywa",
+      "kategoria": "warzywa-owoce",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "czosnek",
+      "nazwa": "Czosnek",
+      "sekcja": "owoce-warzywa",
+      "kategoria": "warzywa-owoce",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "pomidor",
+      "nazwa": "Pomidor",
+      "sekcja": "owoce-warzywa",
+      "kategoria": "warzywa-owoce",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "ogorek",
+      "nazwa": "Ogórek zielony",
+      "sekcja": "owoce-warzywa",
+      "kategoria": "warzywa-owoce",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "szczypiorek",
+      "nazwa": "Szczypiorek",
+      "sekcja": "owoce-warzywa",
+      "kategoria": "warzywa-owoce",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "mleko-kokosowe",
+      "nazwa": "Mleko kokosowe",
+      "sekcja": "puszki",
+      "kategoria": "puszki-sloiki",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "pesto",
+      "nazwa": "Pesto",
+      "sekcja": "puszki",
+      "kategoria": "puszki-sloiki",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "oliwki",
+      "nazwa": "Oliwki",
+      "sekcja": "puszki",
+      "kategoria": "puszki-sloiki",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "fasola",
+      "nazwa": "Fasola",
+      "sekcja": "puszki",
+      "kategoria": "puszki-sloiki",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "kukurydza",
+      "nazwa": "Kukurydza",
+      "sekcja": "puszki",
+      "kategoria": "puszki-sloiki",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "baked-beans",
+      "nazwa": "Fasolka w sosie pomidorowym",
+      "sekcja": "puszki",
+      "kategoria": "puszki-sloiki",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "ananas-puszka",
+      "nazwa": "Ananas w puszce",
+      "sekcja": "puszki",
+      "kategoria": "puszki-sloiki",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "tunczyk",
+      "nazwa": "Tuńczyk",
+      "sekcja": "puszki",
+      "kategoria": "puszki-sloiki",
+      "wDomu": false,
+      "niepotwierdzone": true
+    },
+    {
+      "id": "sos-sojowy",
+      "nazwa": "Sos sojowy",
+      "sekcja": "puszki",
+      "kategoria": "tluszcze-przyprawy",
+      "wDomu": false,
+      "niepotwierdzone": true
+    },
+    {
+      "id": "pasta-curry",
+      "nazwa": "Pasta curry",
+      "sekcja": "puszki",
+      "kategoria": "tluszcze-przyprawy",
+      "wDomu": false,
+      "niepotwierdzone": true
+    },
+    {
+      "id": "bulion",
+      "nazwa": "Bulion",
+      "sekcja": "puszki",
+      "kategoria": "tluszcze-przyprawy",
+      "wDomu": false,
+      "niepotwierdzone": true
+    },
+    {
+      "id": "musztarda",
+      "nazwa": "Musztarda",
+      "sekcja": "puszki",
+      "kategoria": "tluszcze-przyprawy",
+      "wDomu": false,
+      "niepotwierdzone": true
+    },
+    {
+      "id": "maka",
+      "nazwa": "Mąka",
+      "sekcja": "lewa-sciana",
+      "kategoria": "suche",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "proszek-do-pieczenia",
+      "nazwa": "Proszek do pieczenia",
+      "sekcja": "lewa-sciana",
+      "kategoria": "suche",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "olej",
+      "nazwa": "Olej",
+      "sekcja": "lewa-sciana",
+      "kategoria": "tluszcze-przyprawy",
+      "wDomu": true,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "oliwa",
+      "nazwa": "Oliwa z oliwek extra virgin",
+      "sekcja": "lewa-sciana",
+      "kategoria": "tluszcze-przyprawy",
+      "wDomu": true,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "sol",
+      "nazwa": "Sól",
+      "sekcja": "lewa-sciana",
+      "kategoria": "tluszcze-przyprawy",
+      "wDomu": true,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "erytrytol",
+      "nazwa": "Erytrytol",
+      "sekcja": "lewa-sciana",
+      "kategoria": "suche",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "ciasta",
+      "nazwa": "Ciasta",
+      "sekcja": "lewa-sciana",
+      "kategoria": "napoje-przekaski",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "jaja",
+      "nazwa": "Jaja z wolnego wybiegu",
+      "sekcja": "lewa-sciana",
+      "kategoria": "nabial",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "mleko",
+      "nazwa": "Mleko",
+      "sekcja": "lewa-sciana",
+      "kategoria": "nabial",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "passata",
+      "nazwa": "Passata / pomidory w puszce",
+      "sekcja": "lewa-sciana",
+      "kategoria": "puszki-sloiki",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "makaron",
+      "nazwa": "Makaron",
+      "sekcja": "lewa-sciana",
+      "kategoria": "suche",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "pappardelle",
+      "nazwa": "Makaron pappardelle",
+      "sekcja": "lewa-sciana",
+      "kategoria": "suche",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "ryz",
+      "nazwa": "Ryż",
+      "sekcja": "lewa-sciana",
+      "kategoria": "suche",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "kasza",
+      "nazwa": "Kasza",
+      "sekcja": "lewa-sciana",
+      "kategoria": "suche",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "kurczak",
+      "nazwa": "Pierś z kurczaka",
+      "sekcja": "mieso-ryby",
+      "kategoria": "mieso-ryby",
+      "wDomu": false,
+      "niepotwierdzone": true
+    },
+    {
+      "id": "mieso-mielone",
+      "nazwa": "Mięso mielone",
+      "sekcja": "mieso-ryby",
+      "kategoria": "mieso-ryby",
+      "wDomu": false,
+      "niepotwierdzone": true
+    },
+    {
+      "id": "schab",
+      "nazwa": "Schab",
+      "sekcja": "mieso-ryby",
+      "kategoria": "mieso-ryby",
+      "wDomu": false,
+      "niepotwierdzone": true
+    },
+    {
+      "id": "losos",
+      "nazwa": "Łosoś",
+      "sekcja": "mieso-ryby",
+      "kategoria": "mieso-ryby",
+      "wDomu": false,
+      "niepotwierdzone": true
+    },
+    {
+      "id": "kawa",
+      "nazwa": "Kawa",
+      "sekcja": "mieso-ryby",
+      "kategoria": "napoje-przekaski",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "ogorki-kiszone",
+      "nazwa": "Ogórki kiszone",
+      "sekcja": "lodowka-kiszonki",
+      "kategoria": "puszki-sloiki",
+      "wDomu": false,
+      "niepotwierdzone": true
+    },
+    {
+      "id": "kapusta-kiszona",
+      "nazwa": "Kapusta kiszona",
+      "sekcja": "lodowka-kiszonki",
+      "kategoria": "puszki-sloiki",
+      "wDomu": false,
+      "niepotwierdzone": true
+    },
+    {
+      "id": "szpinak",
+      "nazwa": "Szpinak",
+      "sekcja": "lodowka-lisciaste",
+      "kategoria": "warzywa-owoce",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "salata",
+      "nazwa": "Sałata",
+      "sekcja": "lodowka-lisciaste",
+      "kategoria": "warzywa-owoce",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "kielki",
+      "nazwa": "Kiełki",
+      "sekcja": "lodowka-lisciaste",
+      "kategoria": "warzywa-owoce",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "kielbasa",
+      "nazwa": "Kiełbasa",
+      "sekcja": "lodowka-kielbasy",
+      "kategoria": "wedliny",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "szynka",
+      "nazwa": "Szynka",
+      "sekcja": "lodowka-wedliny",
+      "kategoria": "wedliny",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "salami",
+      "nazwa": "Salami",
+      "sekcja": "lodowka-wedliny",
+      "kategoria": "wedliny",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "serek-wiejski",
+      "nazwa": "Serek wiejski lekki",
+      "sekcja": "nabial",
+      "kategoria": "nabial",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "smietana-12",
+      "nazwa": "Śmietana 12%",
+      "sekcja": "nabial",
+      "kategoria": "nabial",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "mozzarella",
+      "nazwa": "Ser mozzarella",
+      "sekcja": "nabial",
+      "kategoria": "nabial",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "feta",
+      "nazwa": "Ser feta",
+      "sekcja": "nabial",
+      "kategoria": "nabial",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "gorgonzola",
+      "nazwa": "Gorgonzola piccante",
+      "sekcja": "nabial",
+      "kategoria": "nabial",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "parmezan",
+      "nazwa": "Parmigiano Reggiano",
+      "sekcja": "nabial",
+      "kategoria": "nabial",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "ser-zolty",
+      "nazwa": "Ser żółty",
+      "sekcja": "nabial",
+      "kategoria": "nabial",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "ser-wedzony",
+      "nazwa": "Ser wędzony",
+      "sekcja": "nabial",
+      "kategoria": "nabial",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "maslo",
+      "nazwa": "Masło",
+      "sekcja": "nabial",
+      "kategoria": "nabial",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "jogurt",
+      "nazwa": "Jogurt naturalny",
+      "sekcja": "nabial",
+      "kategoria": "nabial",
+      "wDomu": false,
+      "niepotwierdzone": true
+    },
+    {
+      "id": "skyr",
+      "nazwa": "Skyr",
+      "sekcja": "nabial",
+      "kategoria": "nabial",
+      "wDomu": false,
+      "niepotwierdzone": true
+    },
+    {
+      "id": "maslo-orzechowe",
+      "nazwa": "Masło orzechowe",
+      "sekcja": "fit",
+      "kategoria": "puszki-sloiki",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "platki-owsiane",
+      "nazwa": "Płatki owsiane",
+      "sekcja": "fit",
+      "kategoria": "suche",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "granola",
+      "nazwa": "Granola",
+      "sekcja": "fit",
+      "kategoria": "suche",
+      "wDomu": false,
+      "niepotwierdzone": false
+    },
+    {
+      "id": "papier-toaletowy",
+      "nazwa": "Papier toaletowy",
+      "sekcja": "chemia",
+      "kategoria": "chemia",
+      "wDomu": false,
+      "niepotwierdzone": true
+    }
+  ]
+}
