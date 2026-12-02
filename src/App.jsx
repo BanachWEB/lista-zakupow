@@ -18,8 +18,7 @@ export default function App() {
 
   return (
     <main>
-      <h1>Koteczku!!!!</h1>
-      <h2>Tworzę projekt i potrzebuję drugiego użytkowanika. Zalogujesz się tutaj na dole przy pomocy Google?</h2>
+      <h1>Lista zakupów</h1>
       <p>Cześć, {user.displayName}!</p>
       <button onClick={() => signOut(auth)}>Wyloguj</button>
     </main>
