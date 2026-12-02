@@ -11,8 +11,7 @@ export default function LoginScreen() {
 
   return (
     <main>
-      <h1>Koteczku!!!!</h1>
-      <h2>Tworzę projekt i potrzebuję drugiego użytkowanika. Zalogujesz się tutaj na dole przy pomocy Google?</h2>
+      <h1>Lista zakupów</h1>
       <button onClick={handleLogin}>Zaloguj przez Google</button>
     </main>
   )

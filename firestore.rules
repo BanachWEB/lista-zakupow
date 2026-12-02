@@ -1,0 +1,31 @@
+// Reguły bezpieczeństwa Firestore.
+// Wklejasz je w konsoli Firebase: Firestore → Rules → Publish.
+// Zasada: dane gospodarstwa widzą i zmieniają tylko jego członkowie. Wszystko inne jest zablokowane.
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function jestCzlonkiem(gospodarstwoId) {
+      return request.auth != null
+        && request.auth.uid in get(/databases/$(database)/documents/gospodarstwa/$(gospodarstwoId)).data.czlonkowie;
+    }
+
+    match /gospodarstwa/{gospodarstwoId} {
+      allow read: if request.auth != null && request.auth.uid in resource.data.czlonkowie;
+
+      // Członek może zmieniać ustawienia gospodarstwa, ale nie listę członków.
+      allow update: if request.auth != null
+        && request.auth.uid in resource.data.czlonkowie
+        && request.resource.data.czlonkowie == resource.data.czlonkowie;
+
+      // Gospodarstwo tworzy i usuwa tylko skrypt administracyjny (omija reguły).
+      allow create, delete: if false;
+
+      // Produkty, przepisy, plan, listy i wszystko głębiej.
+      match /{document=**} {
+        allow read, write: if jestCzlonkiem(gospodarstwoId);
+      }
+    }
+  }
+}

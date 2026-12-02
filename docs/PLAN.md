@@ -11,10 +11,10 @@ Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestow
 
 ## Etap 1 — Firebase i logowanie ⬅️ teraz
 
-- [ ] Projekt w Firebase (plan Spark), Firestore + Auth (Google)
-- [ ] Logowanie kontem Google w aplikacji
-- [ ] Gospodarstwo domowe: ja + partnerka, reguły bezpieczeństwa
-- [ ] Skrypt jednorazowego załadowania `dane-startowe/` do Firestore
+- [x] Projekt w Firebase (plan Spark), Firestore + Auth (Google)
+- [x] Logowanie kontem Google w aplikacji
+- [x] Gospodarstwo domowe: ja + partnerka, reguły bezpieczeństwa
+- [x] Skrypt jednorazowego załadowania `dane-startowe/` do Firestore
 
 ## Etap 2 — Przepisy
 

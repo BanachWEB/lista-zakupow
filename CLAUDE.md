@@ -79,3 +79,6 @@ docs/              WIZJA, PLAN, MODEL-DANYCH, referencje
 - 2026-12: Stack jak wyżej. Firestore zamiast Google Sheets (synchronizacja na żywo i offline wbudowane).
 - 2026-12: Dane z Fitatu przenoszone jednorazowo (Fitatu nie ma API, eksport nie zawiera składników). Pobrane: `dane-startowe/fitatu-eksport.json` (42 przepisy, nazwy składników dokładnie z Fitatu).
 - 2026-12: Od początku pole `dlaKogo` w danych (podział ja / partnerka / wspólne), choć w wersji 1 może nie być widoczne w interfejsie.
+- 2026-12: Reguły Firestore w `firestore.rules` (w repo), publikowane ręcznie w konsoli Firebase (bez Firebase CLI). Gospodarstwo ma id `dom`.
+- 2026-12: Skrypty administracyjne (ładowanie danych, później kopia zapasowa) na `firebase-admin` z kluczem `serviceAccount.json` (tylko lokalnie / w Secrets, nigdy w repo). uid członków w `.env.local` (`UID_JA`, `UID_PARTNERKA`).
+- 2026-12: Logowanie przez `signInWithPopup` (przekierowanie nie działa dobrze, gdy aplikacja jest na github.io, a Auth na firebaseapp.com).
