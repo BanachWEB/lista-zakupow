@@ -10,9 +10,12 @@ export default function LoginScreen() {
   }
 
   return (
-    <main>
+    <main className="wrap">
       <h1>Lista zakupów</h1>
-      <button onClick={handleLogin}>Zaloguj przez Google</button>
+      <p className="sub">Nasze posiłki, plan tygodnia i wspólna lista do sklepu.</p>
+      <button className="btn btn-primary" onClick={handleLogin}>
+        Zaloguj przez Google
+      </button>
     </main>
   )
 }

@@ -1,0 +1,142 @@
+/* Wspólne style aplikacji. Charakter z docs/referencja-wygladu-listy.html:
+   ciepły „papierowy” kolor, zielony tusz, czerwone ilości, font Figtree, tryb jasny i ciemny. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f3efe6, #141815);
+  --paper: light-dark(#fffdf8, #1d221e);
+  --ink: light-dark(#1f2a22, #e9eee8);
+  --muted: light-dark(#6b746d, #97a29a);
+  --green: light-dark(#1f6b45, #5cc58e);
+  --red: light-dark(#d2452f, #ff7a63);
+  --line: light-dark(#e6dfd0, #2c332e);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 Figtree, system-ui, sans-serif;
+}
+
+.wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px max(4vw, 14px) 60px;
+}
+
+h1 {
+  font-size: 34px;
+  line-height: 1.05;
+  margin: 4px 0;
+  font-weight: 800;
+}
+
+.sub {
+  color: var(--muted);
+  margin: 0 0 16px;
+  font-size: 15px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Przyciski: zaokrąglone „pigułki” jak w referencji */
+.btn {
+  font: 600 14px Figtree, system-ui, sans-serif;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+  min-height: 52px;
+  padding: 0 24px;
+  font-size: 16px;
+}
+
+.card {
+  background: var(--paper);
+  border-radius: 14px;
+  margin: 14px 0;
+  box-shadow: 0 1px 0 var(--line), 0 6px 18px -12px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+/* Wiersz w karcie: duże pole dotyku (min. 56 px) */
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+button.row {
+  cursor: pointer;
+}
+
+.row-main {
+  flex: 1;
+}
+
+.row-main small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.qty {
+  font-weight: 800;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--red);
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+
+.chip b {
+  color: var(--green);
+}

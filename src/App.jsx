@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
-import { collection, getCountFromServer, getDocs, query, where } from 'firebase/firestore'
+import { collection, getDocs, query, where } from 'firebase/firestore'
 import { auth, db } from './lib/firebase.js'
 import LoginScreen from './components/LoginScreen.jsx'
+import RecipesPage from './pages/RecipesPage.jsx'
 
 export default function App() {
   // undefined = jeszcze sprawdzamy, null = niezalogowany, obiekt = zalogowany użytkownik
   const [user, setUser] = useState(undefined)
-  // Tymczasowo: nazwa gospodarstwa i liczba produktów, żeby sprawdzić dostęp do bazy
-  const [householdInfo, setHouseholdInfo] = useState('Szukam gospodarstwa…')
+  // undefined = jeszcze szukamy, null = brak gospodarstwa, tekst = id gospodarstwa
+  const [householdId, setHouseholdId] = useState(undefined)
+  const [error, setError] = useState(null)
 
   useEffect(() => {
     // Firebase woła tę funkcję przy starcie i przy każdym zalogowaniu/wylogowaniu
@@ -18,33 +20,27 @@ export default function App() {
 
   useEffect(() => {
     if (!user) return
-
-    async function loadHousehold() {
-      // Szukamy gospodarstwa, na którego liście członków jest zalogowana osoba
-      const households = await getDocs(
-        query(collection(db, 'gospodarstwa'), where('czlonkowie', 'array-contains', user.uid)),
-      )
-      if (households.empty) {
-        setHouseholdInfo('Nie należysz do żadnego gospodarstwa.')
-        return
-      }
-      const household = households.docs[0]
-      const products = await getCountFromServer(collection(household.ref, 'produkty'))
-      setHouseholdInfo(`Gospodarstwo: ${household.data().nazwa} · ${products.data().count} produktów`)
-    }
-
-    loadHousehold().catch((error) => setHouseholdInfo('Błąd dostępu do bazy: ' + error.message))
+    // Szukamy gospodarstwa, na którego liście członków jest zalogowana osoba
+    getDocs(query(collection(db, 'gospodarstwa'), where('czlonkowie', 'array-contains', user.uid)))
+      .then((households) => setHouseholdId(households.empty ? null : households.docs[0].id))
+      .catch((e) => setError(e.message))
   }, [user])
 
-  if (user === undefined) return <p>Ładowanie…</p>
+  if (user === undefined) return <p className="wrap">Ładowanie…</p>
   if (user === null) return <LoginScreen />
 
   return (
-    <main>
-      <h1>Lista zakupów</h1>
-      <p>Cześć, {user.displayName}!</p>
-      <p>{householdInfo}</p>
-      <button onClick={() => signOut(auth)}>Wyloguj</button>
+    <main className="wrap">
+      <div className="topbar">
+        <span>{user.displayName}</span>
+        <button className="btn" onClick={() => signOut(auth)}>
+          Wyloguj
+        </button>
+      </div>
+      {error && <p>Błąd dostępu do bazy: {error}</p>}
+      {householdId === undefined && !error && <p>Ładowanie…</p>}
+      {householdId === null && <p>Nie należysz do żadnego gospodarstwa.</p>}
+      {householdId && <RecipesPage householdId={householdId} />}
     </main>
   )
 }

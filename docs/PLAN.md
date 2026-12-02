@@ -9,14 +9,14 @@ Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestow
 - [x] Wdrażanie na GitHub Pages przez GitHub Actions — pusta aplikacja widoczna w internecie
 - [x] Nauczyć się podstaw: `git status/add/commit/push`, `npm install`, `npm run dev`
 
-## Etap 1 — Firebase i logowanie ⬅️ teraz
+## Etap 1 — Firebase i logowanie ✅
 
 - [x] Projekt w Firebase (plan Spark), Firestore + Auth (Google)
 - [x] Logowanie kontem Google w aplikacji
 - [x] Gospodarstwo domowe: ja + partnerka, reguły bezpieczeństwa
 - [x] Skrypt jednorazowego załadowania `dane-startowe/` do Firestore
 
-## Etap 2 — Przepisy
+## Etap 2 — Przepisy ⬅️ teraz
 
 - [ ] Lista przepisów + podgląd przepisu (składniki, porcje, makro)
 - [ ] Dodawanie i edycja przepisu
