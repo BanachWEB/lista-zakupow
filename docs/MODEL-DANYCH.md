@@ -46,6 +46,9 @@ gospodarstwa/{gospodarstwoId}
 - `kategoria` — do sortowania tematycznego. Dozwolone: `pieczywo`, `warzywa-owoce`, `nabial`, `mieso-ryby`, `wedliny`, `suche` (makaron, ryż, mąka…), `puszki-sloiki`, `tluszcze-przyprawy`, `mrozonki`, `napoje-przekaski`, `chemia`, `inne`.
 - `wDomu` — zwykle mam w domu → dopisek „masz w domu?” na liście.
 - `niepotwierdzone` — miejsce w sklepie zgadywane.
+- `niekupowany` (opcjonalne, `true`) — składnik przepisu, którego nie kupujemy (np. woda); nie trafia na listę.
+- Produkt jest ogólny (np. „Ser feta”), bez marki — markę z Fitatu pamięta składnik przepisu (`nazwaFitatu`).
+- Produkt ma we wszystkich przepisach **tę samą jednostkę** (np. jaja zawsze `szt`, olej zawsze `ml`) — inaczej pozycje nie zsumują się na liście.
 
 ## przepisy/{przepisId}
 

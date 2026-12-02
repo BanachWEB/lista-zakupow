@@ -82,3 +82,4 @@ docs/              WIZJA, PLAN, MODEL-DANYCH, referencje
 - 2026-12: Reguły Firestore w `firestore.rules` (w repo), publikowane ręcznie w konsoli Firebase (bez Firebase CLI). Gospodarstwo ma id `dom`.
 - 2026-12: Skrypty administracyjne (ładowanie danych, później kopia zapasowa) na `firebase-admin` z kluczem `serviceAccount.json` (tylko lokalnie / w Secrets, nigdy w repo). uid członków w `.env.local` (`UID_JA`, `UID_PARTNERKA`).
 - 2026-12: Logowanie przez `signInWithPopup` (przekierowanie nie działa dobrze, gdy aplikacja jest na github.io, a Auth na firebaseapp.com).
+- 2026-12: Import z Fitatu przez `dane-startowe/mapowanie-fitatu.json` + `importuj-fitatu.js` (próba bez `--zapisz`). Produkty ogólne bez marek; każdy rodzaj ryżu i makaronu osobno; czosnek w główkach (8 ząbków = 1 szt); jaja, cebula, cytryna, papryka itp. w sztukach. Zgadywane miejsca w sklepie → `niepotwierdzone: true`.
