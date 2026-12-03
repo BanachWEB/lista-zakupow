@@ -20,7 +20,7 @@ Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestow
 
 - [x] Lista przepisów + podgląd przepisu (składniki, porcje, makro)
 - [ ] Dodawanie i edycja przepisu
-- [ ] Edycja produktu: nazwa, sekcja, kategoria, „masz w domu?”, odznaczanie „do sprawdzenia” (miejsca zgadywane przy imporcie — 41 produktów)
+- [x] Edycja produktu: nazwa, sekcja, kategoria, „masz w domu?”, odznaczanie „do sprawdzenia” (miejsca zgadywane przy imporcie — 41 produktów)
 - [x] Import przepisów z `dane-startowe/fitatu-eksport.json` (42 przepisy, już pobrane z Fitatu):
   - połączyć duplikaty składników w jeden produkt (np. 3 warianty jaj, kilka olejów, sosów sojowych, bulionów)
   - poprawić jednostki (tuńczyk/kiełbasa/serek zapisane w Fitatu w ml → g)

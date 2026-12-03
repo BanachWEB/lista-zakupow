@@ -140,3 +140,119 @@ button.row {
 .chip b {
   color: var(--green);
 }
+
+.btn[aria-pressed='true'] {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.badge {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--red);
+  border: 1.5px solid var(--red);
+  border-radius: 99px;
+  padding: 0 8px;
+}
+
+.group-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 18px 4px 6px;
+}
+
+/* Pasek z wyszukiwarką przyklejony u góry podczas przewijania */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  padding: 8px 0;
+  background: var(--bg);
+}
+
+.toolbar .input {
+  flex: 1;
+}
+
+/* Pola formularza */
+.input {
+  font: inherit;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  width: 100%;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 16px 0;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.check {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  margin: 4px 0;
+}
+
+.check input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--green);
+  flex: none;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+/* Dolne menu: w zasięgu kciuka */
+.wrap {
+  padding-bottom: 96px;
+}
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+
+.bottom-nav button {
+  flex: 1;
+  max-width: 200px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font: 600 15px Figtree, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.bottom-nav button[aria-current='page'] {
+  background: var(--bg);
+  color: var(--green);
+}

@@ -4,6 +4,13 @@ import { collection, getDocs, query, where } from 'firebase/firestore'
 import { auth, db } from './lib/firebase.js'
 import LoginScreen from './components/LoginScreen.jsx'
 import RecipesPage from './pages/RecipesPage.jsx'
+import ProductsPage from './pages/ProductsPage.jsx'
+
+// Zakładki w dolnym menu (kolejne strony dojdą w następnych etapach)
+const PAGES = [
+  { id: 'przepisy', nazwa: 'Przepisy' },
+  { id: 'produkty', nazwa: 'Produkty' },
+]
 
 export default function App() {
   // undefined = jeszcze sprawdzamy, null = niezalogowany, obiekt = zalogowany użytkownik
@@ -11,6 +18,7 @@ export default function App() {
   // undefined = jeszcze szukamy, null = brak gospodarstwa, tekst = id gospodarstwa
   const [householdId, setHouseholdId] = useState(undefined)
   const [error, setError] = useState(null)
+  const [page, setPage] = useState('przepisy')
 
   useEffect(() => {
     // Firebase woła tę funkcję przy starcie i przy każdym zalogowaniu/wylogowaniu
@@ -40,7 +48,18 @@ export default function App() {
       {error && <p>Błąd dostępu do bazy: {error}</p>}
       {householdId === undefined && !error && <p>Ładowanie…</p>}
       {householdId === null && <p>Nie należysz do żadnego gospodarstwa.</p>}
-      {householdId && <RecipesPage householdId={householdId} />}
+      {householdId && page === 'przepisy' && <RecipesPage householdId={householdId} />}
+      {householdId && page === 'produkty' && <ProductsPage householdId={householdId} />}
+
+      {householdId && (
+        <nav className="bottom-nav">
+          {PAGES.map((p) => (
+            <button key={p.id} aria-current={page === p.id ? 'page' : undefined} onClick={() => setPage(p.id)}>
+              {p.nazwa}
+            </button>
+          ))}
+        </nav>
+      )}
     </main>
   )
 }

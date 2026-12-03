@@ -1,0 +1,32 @@
+// Stałe związane z produktami, używane w kilku miejscach aplikacji.
+
+// Kategorie do sortowania tematycznego (kolejność = kolejność na liście). Zgodne z docs/MODEL-DANYCH.md.
+export const CATEGORIES = [
+  { id: 'warzywa-owoce', nazwa: 'Warzywa i owoce' },
+  { id: 'pieczywo', nazwa: 'Pieczywo' },
+  { id: 'nabial', nazwa: 'Nabiał' },
+  { id: 'mieso-ryby', nazwa: 'Mięso i ryby' },
+  { id: 'wedliny', nazwa: 'Wędliny' },
+  { id: 'suche', nazwa: 'Suche (makaron, ryż, mąka…)' },
+  { id: 'puszki-sloiki', nazwa: 'Puszki i słoiki' },
+  { id: 'tluszcze-przyprawy', nazwa: 'Tłuszcze i przyprawy' },
+  { id: 'mrozonki', nazwa: 'Mrożonki' },
+  { id: 'napoje-przekaski', nazwa: 'Napoje i przekąski' },
+  { id: 'chemia', nazwa: 'Chemia' },
+  { id: 'inne', nazwa: 'Inne' },
+]
+
+export const UNIT_LABELS = { g: 'g', ml: 'ml', szt: 'szt.', opak: 'opak.' }
+
+export function categoryName(id) {
+  return CATEGORIES.find((c) => c.id === id)?.nazwa ?? id
+}
+
+// Do wyszukiwania: małe litery i bez polskich znaków („zolty” znajdzie „żółty”)
+export function normalizeText(text) {
+  return text
+    .toLowerCase()
+    .replace(/ł/g, 'l')
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+}

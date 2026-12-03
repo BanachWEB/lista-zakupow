@@ -1,4 +1,4 @@
-const UNIT_LABELS = { g: 'g', ml: 'ml', szt: 'szt.', opak: 'opak.' }
+import { UNIT_LABELS } from '../lib/produkty.js'
 
 export default function RecipeDetails({ recipe, products, onBack }) {
   const macros = recipe.naPorcje
