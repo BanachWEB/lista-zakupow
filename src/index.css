@@ -341,9 +341,22 @@ button.row {
 
 /* Kolorowy pasek z lewej = dla kogo (jak sekcje w referencji listy) */
 .plan-entry {
-  border-left: 4px solid var(--c, var(--green));
-  padding-left: 10px;
+  position: relative;
+  padding-left: 14px;
   margin: 4px 0;
+}
+
+/* Pasek rysowany jako osobny element (::before), bo ramka nie może mieć dwóch kolorów —
+   wspólny posiłek dostaje pół na pół kolor obu osób */
+.plan-entry::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 5px;
+  border-radius: 3px;
+  background: var(--stripe, var(--green));
 }
 
 .plan-entry .owner {
@@ -359,8 +372,9 @@ button.row {
 }
 
 .segmented .btn[aria-pressed='true'] {
-  background: var(--c, var(--green));
-  border-color: var(--c, var(--green));
+  background: var(--fill, var(--green));
+  border-color: transparent;
+  color: #fff;
 }
 
 .plan-entry-main {

@@ -8,14 +8,23 @@ export const MEALS = [
 ]
 
 // „Dla kogo” jest posiłek: wspólne albo któryś z członków gospodarstwa (w kolejności z `czlonkowie`).
-// color — zmienna CSS z index.css; wspólne zielone, osoby po kolei niebieska i pomarańczowa.
+// Kolory (zmienne CSS z index.css): osoby po kolei niebieska i pomarańczowa, wspólne = obie naraz.
+//   color  — tekst (podpis osoby)
+//   stripe — pionowy pasek przy posiłku na planie
+//   fill   — tło zaznaczonego przycisku
 export function planOwners(household) {
-  const members = (household?.czlonkowie ?? []).map((uid, index) => ({
-    id: uid,
-    nazwa: household.osoby?.[uid] ?? 'Osoba',
-    color: `var(--person-${index % 2})`,
-  }))
-  return [{ id: 'wspolne', nazwa: 'Wspólne', color: 'var(--green)' }, ...members]
+  const members = (household?.czlonkowie ?? []).map((uid, index) => {
+    const color = `var(--person-${index % 2})`
+    return { id: uid, nazwa: household.osoby?.[uid] ?? 'Osoba', color, stripe: color, fill: color }
+  })
+  const shared = {
+    id: 'wspolne',
+    nazwa: 'Wspólne',
+    color: 'var(--ink)',
+    stripe: 'linear-gradient(to bottom, var(--person-0) 50%, var(--person-1) 50%)',
+    fill: 'linear-gradient(135deg, var(--person-0) 50%, var(--person-1) 50%)',
+  }
+  return [shared, ...members]
 }
 
 // Data jako tekst „2026-12-07” według czasu lokalnego (toISOString liczy w UTC i potrafi przesunąć dzień)

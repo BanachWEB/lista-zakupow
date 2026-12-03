@@ -129,14 +129,14 @@ export default function PlanPage({ householdId, userId }) {
         </button>
       </div>
       <div className="segmented">
-        <button className="btn" aria-pressed={filter === 'wszyscy'} onClick={() => setFilter('wszyscy')}>
+        <button className="btn" style={{ '--fill': owners[0].fill }} aria-pressed={filter === 'wszyscy'} onClick={() => setFilter('wszyscy')}>
           Wszyscy
         </button>
         {owners.slice(1).map((o) => (
           <button
             key={o.id}
             className="btn"
-            style={{ '--c': o.color }}
+            style={{ '--fill': o.fill }}
             aria-pressed={filter === o.id}
             onClick={() => setFilter(o.id)}
           >
@@ -180,7 +180,7 @@ export default function PlanPage({ householdId, userId }) {
                         <div
                           key={entry.id}
                           className={`plan-entry${entry.kupione ? ' bought' : ''}`}
-                          style={{ '--c': ownerOf(entry).color }}
+                          style={{ '--c': ownerOf(entry).color, '--stripe': ownerOf(entry).stripe }}
                         >
                           <button
                             className="plan-entry-main"

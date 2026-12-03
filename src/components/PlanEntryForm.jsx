@@ -159,7 +159,7 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
               <button
                 key={o.id}
                 className="btn"
-                style={{ '--c': o.color }}
+                style={{ '--fill': o.fill }}
                 aria-pressed={owner === o.id}
                 onClick={() => chooseOwner(o.id)}
               >
