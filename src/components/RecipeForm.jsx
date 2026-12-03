@@ -1,0 +1,229 @@
+import { useState } from 'react'
+import { deleteDoc, doc, setDoc } from 'firebase/firestore'
+import { db } from '../lib/firebase.js'
+import { UNIT_LABELS, makeUniqueId, parseNumber } from '../lib/produkty.js'
+import ProductPicker from './ProductPicker.jsx'
+import ProductForm from './ProductForm.jsx'
+
+const MACROS = [
+  { id: 'kcal', nazwa: 'kcal' },
+  { id: 'bialko', nazwa: 'Białko (g)' },
+  { id: 'tluszcz', nazwa: 'Tłuszcz (g)' },
+  { id: 'wegle', nazwa: 'Węgle (g)' },
+]
+
+// key — stały identyfikator wiersza, żeby React nie pomylił wierszy po usunięciu jednego (nie trafia do bazy)
+const emptyIngredient = () => ({ key: crypto.randomUUID(), produktId: null, ilosc: '', jednostka: 'g', nazwaFitatu: null })
+
+// Dodawanie (recipe = null) albo edycja przepisu.
+// productUnits — w jakiej jednostce produkt jest w innych przepisach (żeby pozycje sumowały się na liście).
+export default function RecipeForm({ recipe, recipes, products, productUnits, sections, householdId, onClose }) {
+  const isNew = !recipe
+  // W formularzu liczby trzymamy jako tekst (żeby dało się wpisać np. „1,5”); zamieniamy je przy zapisie
+  const [form, setForm] = useState(() => ({
+    nazwa: recipe?.nazwa ?? '',
+    skrot: recipe?.skrot ?? '',
+    porcje: recipe?.porcje != null ? String(recipe.porcje) : '',
+    naPorcje: Object.fromEntries(MACROS.map((m) => [m.id, recipe?.naPorcje?.[m.id] != null ? String(recipe.naPorcje[m.id]) : ''])),
+    skladniki: recipe?.skladniki.map((s) => ({ ...s, key: crypto.randomUUID(), ilosc: String(s.ilosc) })) ?? [
+      emptyIngredient(),
+    ],
+  }))
+  // Gdy dodajemy nowy produkt z poziomu składnika: { index, nazwa }
+  const [newProduct, setNewProduct] = useState(null)
+  const [error, setError] = useState(null)
+
+  function update(field, value) {
+    setForm({ ...form, [field]: value })
+  }
+
+  function updateIngredient(index, changes) {
+    update('skladniki', form.skladniki.map((s, i) => (i === index ? { ...s, ...changes } : s)))
+  }
+
+  function selectProduct(index, productId) {
+    // Podpowiadamy jednostkę, w której ten produkt jest już w innych przepisach
+    const changes = { produktId: productId, nazwaFitatu: null }
+    if (productUnits[productId]) changes.jednostka = productUnits[productId]
+    updateIngredient(index, changes)
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    const nazwa = form.nazwa.trim()
+    const porcje = parseNumber(form.porcje)
+    // Pomijamy całkiem puste wiersze składników
+    const filled = form.skladniki.filter((s) => s.produktId || s.ilosc.trim())
+
+    if (!nazwa) return setError('Podaj nazwę przepisu.')
+    if (!porcje || porcje <= 0) return setError('Podaj liczbę porcji (potrzebna do przeliczania listy zakupów).')
+    if (filled.some((s) => !s.produktId)) return setError('Każdy składnik musi mieć wybrany produkt.')
+    if (filled.some((s) => !(parseNumber(s.ilosc) > 0))) return setError('Każdy składnik musi mieć ilość większą od zera.')
+
+    const macros = Object.fromEntries(MACROS.map((m) => [m.id, parseNumber(form.naPorcje[m.id])]))
+    const data = {
+      nazwa,
+      skrot: form.skrot.trim() || nazwa.toLowerCase(),
+      porcje,
+      naPorcje: Object.values(macros).every((v) => v === null) ? null : macros,
+      skladniki: filled.map((s) => ({
+        produktId: s.produktId,
+        ilosc: parseNumber(s.ilosc),
+        jednostka: s.jednostka,
+        nazwaFitatu: s.nazwaFitatu ?? null,
+      })),
+      dlaKogo: recipe?.dlaKogo ?? 'wspolne',
+      zrodlo: recipe?.zrodlo ?? 'reczne',
+    }
+
+    const id = isNew ? makeUniqueId(nazwa, new Set(recipes.map((r) => r.id))) : recipe.id
+    // Jak przy produkcie: nie czekamy na serwer, zapis dojdzie, gdy będzie internet
+    setDoc(doc(db, 'gospodarstwa', householdId, 'przepisy', id), data).catch((e) =>
+      alert('Nie udało się zapisać: ' + e.message),
+    )
+    onClose(id)
+  }
+
+  function handleDelete() {
+    if (!confirm(`Usunąć przepis „${recipe.nazwa}”? Tego nie da się cofnąć.`)) return
+    deleteDoc(doc(db, 'gospodarstwa', householdId, 'przepisy', recipe.id)).catch((e) =>
+      alert('Nie udało się usunąć: ' + e.message),
+    )
+    onClose(null)
+  }
+
+  // Ekran dodawania nowego produktu — formularz przepisu czeka „pod spodem” ze wszystkim, co już wpisane
+  if (newProduct) {
+    return (
+      <ProductForm
+        product={{ nazwa: newProduct.nazwa }}
+        sections={sections}
+        householdId={householdId}
+        takenIds={new Set(products.map((p) => p.id))}
+        backLabel="← Wróć do przepisu"
+        onClose={(productId) => {
+          if (productId) selectProduct(newProduct.index, productId)
+          setNewProduct(null)
+        }}
+      />
+    )
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <button type="button" className="btn" onClick={() => onClose(recipe?.id ?? null)}>
+        ← Wróć
+      </button>
+      <h1 style={{ marginTop: 16 }}>{isNew ? 'Nowy przepis' : 'Edycja przepisu'}</h1>
+
+      <label className="field">
+        Nazwa
+        <input className="input" value={form.nazwa} onChange={(e) => update('nazwa', e.target.value)} required />
+      </label>
+
+      <div className="field-row">
+        <label className="field">
+          Skrót na liście
+          <input
+            className="input"
+            value={form.skrot}
+            placeholder="np. makaron"
+            onChange={(e) => update('skrot', e.target.value)}
+          />
+        </label>
+        <label className="field field-small">
+          Porcje
+          <input
+            className="input"
+            inputMode="decimal"
+            value={form.porcje}
+            onChange={(e) => update('porcje', e.target.value)}
+          />
+        </label>
+      </div>
+
+      <p className="field-label">Na porcję (opcjonalnie)</p>
+      <div className="macros">
+        {MACROS.map((m) => (
+          <label key={m.id} className="field">
+            {m.nazwa}
+            <input
+              className="input"
+              inputMode="decimal"
+              value={form.naPorcje[m.id]}
+              onChange={(e) => update('naPorcje', { ...form.naPorcje, [m.id]: e.target.value })}
+            />
+          </label>
+        ))}
+      </div>
+
+      <p className="field-label">Składniki</p>
+      {form.skladniki.map((ingredient, index) => {
+        const expectedUnit = productUnits[ingredient.produktId]
+        return (
+          <div key={ingredient.key} className="card ingredient">
+            <ProductPicker
+              products={products}
+              productId={ingredient.produktId}
+              onSelect={(productId) => selectProduct(index, productId)}
+              onCreate={(nazwa) => setNewProduct({ index, nazwa })}
+            />
+            <div className="ingredient-amount">
+              <input
+                className="input"
+                inputMode="decimal"
+                placeholder="Ilość"
+                value={ingredient.ilosc}
+                onChange={(e) => updateIngredient(index, { ilosc: e.target.value })}
+              />
+              <select
+                className="input"
+                value={ingredient.jednostka}
+                onChange={(e) => updateIngredient(index, { jednostka: e.target.value })}
+              >
+                {Object.entries(UNIT_LABELS).map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="btn"
+                aria-label="Usuń składnik"
+                onClick={() => update('skladniki', form.skladniki.filter((_, i) => i !== index))}
+              >
+                ✕
+              </button>
+            </div>
+            {expectedUnit && expectedUnit !== ingredient.jednostka && (
+              <small className="warning">
+                W innych przepisach ten produkt jest w „{UNIT_LABELS[expectedUnit]}” — na liście się nie zsumują.
+              </small>
+            )}
+          </div>
+        )
+      })}
+      <button type="button" className="btn" onClick={() => update('skladniki', [...form.skladniki, emptyIngredient()])}>
+        + Dodaj składnik
+      </button>
+
+      {error && <p className="warning">{error}</p>}
+
+      <div className="actions">
+        <button type="submit" className="btn btn-primary">
+          {isNew ? 'Dodaj przepis' : 'Zapisz'}
+        </button>
+        <button type="button" className="btn" onClick={() => onClose(recipe?.id ?? null)}>
+          Anuluj
+        </button>
+      </div>
+
+      {!isNew && (
+        <button type="button" className="btn btn-danger" onClick={handleDelete}>
+          Usuń przepis
+        </button>
+      )}
+    </form>
+  )
+}

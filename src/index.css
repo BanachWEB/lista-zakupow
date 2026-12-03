@@ -221,6 +221,82 @@ button.row {
   margin-top: 24px;
 }
 
+.field-label {
+  font-weight: 600;
+  font-size: 14px;
+  margin: 20px 0 4px;
+}
+
+.field-row {
+  display: flex;
+  gap: 8px;
+}
+
+.field-row .field {
+  flex: 1;
+}
+
+.field-row .field-small {
+  flex: 0 0 96px;
+}
+
+.macros {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0 8px;
+}
+
+.macros .field {
+  margin: 4px 0;
+  font-weight: 400;
+}
+
+.ingredient {
+  padding: 10px;
+  margin: 8px 0;
+}
+
+.ingredient-amount {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ingredient-amount select {
+  flex: 0 0 90px;
+}
+
+.picker-value {
+  text-align: left;
+  cursor: pointer;
+}
+
+.picker-list {
+  margin: 6px 0;
+}
+
+.picker-new {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.picker-cancel {
+  margin-top: 6px;
+}
+
+.warning {
+  display: block;
+  color: var(--red);
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.btn-danger {
+  margin-top: 32px;
+  color: var(--red);
+  border-color: var(--red);
+}
+
 /* Dolne menu: w zasięgu kciuka */
 .wrap {
   padding-bottom: 96px;

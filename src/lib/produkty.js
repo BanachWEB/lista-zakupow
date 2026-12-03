@@ -30,3 +30,17 @@ export function normalizeText(text) {
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
 }
+
+// Czytelne id z nazwy, np. „Ser żółty” → „ser-zolty”; gdy zajęte, dokleja -2, -3…
+export function makeUniqueId(name, takenIds) {
+  const base = normalizeText(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'bez-nazwy'
+  let id = base
+  for (let n = 2; takenIds.has(id); n++) id = `${base}-${n}`
+  return id
+}
+
+// Liczba z pola tekstowego: przyjmuje przecinek („1,5”); puste lub błędne → null
+export function parseNumber(text) {
+  const value = Number(String(text).trim().replace(',', '.'))
+  return String(text).trim() === '' || Number.isNaN(value) ? null : value
+}

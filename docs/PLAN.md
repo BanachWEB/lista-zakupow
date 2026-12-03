@@ -16,10 +16,10 @@ Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestow
 - [x] Gospodarstwo domowe: ja + partnerka, reguły bezpieczeństwa
 - [x] Skrypt jednorazowego załadowania `dane-startowe/` do Firestore
 
-## Etap 2 — Przepisy ⬅️ teraz
+## Etap 2 — Przepisy ✅
 
 - [x] Lista przepisów + podgląd przepisu (składniki, porcje, makro)
-- [ ] Dodawanie i edycja przepisu
+- [x] Dodawanie i edycja przepisu
 - [x] Edycja produktu: nazwa, sekcja, kategoria, „masz w domu?”, odznaczanie „do sprawdzenia” (miejsca zgadywane przy imporcie — 41 produktów)
 - [x] Import przepisów z `dane-startowe/fitatu-eksport.json` (42 przepisy, już pobrane z Fitatu):
   - połączyć duplikaty składników w jeden produkt (np. 3 warianty jaj, kilka olejów, sosów sojowych, bulionów)
@@ -28,7 +28,7 @@ Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestow
   - nowe produkty (np. ziemniaki, cukinia, papryka, awokado) przypisać do sekcji sklepu i kategorii — pytać mnie, gdy nie wiadomo, gdzie leżą
   - zastąpić tymczasowe przepisy z `dane-startowe/przepisy/` wersjami z Fitatu
 
-## Etap 3 — Plan tygodniowy
+## Etap 3 — Plan tygodniowy ⬅️ teraz
 
 - [ ] Widok tygodnia (dni × posiłki), przewijanie tygodni
 - [ ] Dodawanie przepisu do posiłku, liczba osób (z domyślnymi wartościami)

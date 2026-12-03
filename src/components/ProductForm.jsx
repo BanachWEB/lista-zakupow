@@ -1,14 +1,17 @@
 import { useState } from 'react'
-import { doc, updateDoc } from 'firebase/firestore'
+import { doc, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
-import { CATEGORIES } from '../lib/produkty.js'
+import { CATEGORIES, makeUniqueId } from '../lib/produkty.js'
 
-export default function ProductForm({ product, sections, householdId, onClose }) {
+// Edycja produktu (product ma id) albo nowy produkt (product bez id, np. { nazwa: 'Cukinia' }).
+// takenIds — id istniejących produktów, potrzebne tylko przy nowym (żeby nie nadpisać innego).
+export default function ProductForm({ product, sections, householdId, takenIds, onClose, backLabel = '← Produkty' }) {
+  const isNew = !product.id
   // Formularz pracuje na kopii — baza zmienia się dopiero po „Zapisz”
   const [form, setForm] = useState({
-    nazwa: product.nazwa,
-    sekcja: product.sekcja,
-    kategoria: product.kategoria,
+    nazwa: product.nazwa ?? '',
+    sekcja: product.sekcja ?? '',
+    kategoria: product.kategoria ?? 'inne',
     wDomu: product.wDomu ?? false,
     niepotwierdzone: product.niepotwierdzone ?? false,
     niekupowany: product.niekupowany ?? false,
@@ -20,23 +23,28 @@ export default function ProductForm({ product, sections, householdId, onClose })
 
   function handleSubmit(event) {
     event.preventDefault() // bez tego przeglądarka przeładowałaby stronę
-    const nazwa = form.nazwa.trim()
-    if (!nazwa) return
+    const data = { ...form, nazwa: form.nazwa.trim() }
+    if (!data.nazwa || !data.sekcja) return
 
     // Nie czekamy na serwer: Firestore zapisuje zmianę od razu u nas i wysyła ją,
     // gdy jest internet (np. w sklepie bez zasięgu wyśle później).
-    updateDoc(doc(db, 'gospodarstwa', householdId, 'produkty', product.id), { ...form, nazwa }).catch((e) =>
-      alert('Nie udało się zapisać: ' + e.message),
-    )
-    onClose()
+    const showError = (e) => alert('Nie udało się zapisać: ' + e.message)
+    if (isNew) {
+      const id = makeUniqueId(data.nazwa, takenIds)
+      setDoc(doc(db, 'gospodarstwa', householdId, 'produkty', id), data).catch(showError)
+      onClose(id)
+    } else {
+      updateDoc(doc(db, 'gospodarstwa', householdId, 'produkty', product.id), data).catch(showError)
+      onClose(product.id)
+    }
   }
 
   return (
     <form onSubmit={handleSubmit}>
-      <button type="button" className="btn" onClick={onClose}>
-        ← Produkty
+      <button type="button" className="btn" onClick={() => onClose(null)}>
+        {backLabel}
       </button>
-      <h1 style={{ marginTop: 16 }}>Edycja produktu</h1>
+      <h1 style={{ marginTop: 16 }}>{isNew ? 'Nowy produkt' : 'Edycja produktu'}</h1>
 
       <label className="field">
         Nazwa
@@ -45,7 +53,10 @@ export default function ProductForm({ product, sections, householdId, onClose })
 
       <label className="field">
         Miejsce w sklepie
-        <select className="input" value={form.sekcja} onChange={(e) => update('sekcja', e.target.value)}>
+        <select className="input" value={form.sekcja} onChange={(e) => update('sekcja', e.target.value)} required>
+          <option value="" disabled>
+            Wybierz sekcję…
+          </option>
           {sections.map((s) => (
             <option key={s.id} value={s.id}>
               {s.nazwa}
@@ -86,9 +97,9 @@ export default function ProductForm({ product, sections, householdId, onClose })
 
       <div className="actions">
         <button type="submit" className="btn btn-primary">
-          Zapisz
+          {isNew ? 'Dodaj produkt' : 'Zapisz'}
         </button>
-        <button type="button" className="btn" onClick={onClose}>
+        <button type="button" className="btn" onClick={() => onClose(null)}>
           Anuluj
         </button>
       </div>

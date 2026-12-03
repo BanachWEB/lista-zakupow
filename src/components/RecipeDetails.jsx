@@ -1,13 +1,18 @@
 import { UNIT_LABELS } from '../lib/produkty.js'
 
-export default function RecipeDetails({ recipe, products, onBack }) {
+export default function RecipeDetails({ recipe, products, onBack, onEdit }) {
   const macros = recipe.naPorcje
 
   return (
     <>
-      <button className="btn" onClick={onBack}>
-        ← Przepisy
-      </button>
+      <div className="actions" style={{ marginTop: 0, justifyContent: 'space-between' }}>
+        <button className="btn" onClick={onBack}>
+          ← Przepisy
+        </button>
+        <button className="btn" onClick={onEdit}>
+          Edytuj
+        </button>
+      </div>
       <h1 style={{ marginTop: 16 }}>{recipe.nazwa}</h1>
       <p className="sub">{recipe.porcje ? `Porcje: ${recipe.porcje}` : 'Liczba porcji nieuzupełniona'}</p>
 
