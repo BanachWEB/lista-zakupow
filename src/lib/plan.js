@@ -1,0 +1,48 @@
+// Posiłki i daty dla planu tygodniowego.
+
+export const MEALS = [
+  { id: 'sniadanie', nazwa: 'Śniadanie' },
+  { id: 'obiad', nazwa: 'Obiad' },
+  { id: 'kolacja', nazwa: 'Kolacja' },
+  { id: 'przekaska', nazwa: 'Przekąska' },
+]
+
+// Data jako tekst „2026-12-07” według czasu lokalnego (toISOString liczy w UTC i potrafi przesunąć dzień)
+export function toDateString(date) {
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+export function addDays(date, days) {
+  const result = new Date(date)
+  result.setDate(result.getDate() + days)
+  return result
+}
+
+// Poniedziałek tygodnia, w którym jest podana data
+export function startOfWeek(date) {
+  const result = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  const daysSinceMonday = (result.getDay() + 6) % 7 // getDay: niedziela = 0
+  return addDays(result, -daysSinceMonday)
+}
+
+const dayFormat = new Intl.DateTimeFormat('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' })
+const shortFormat = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short' })
+
+export function formatDay(date) {
+  return dayFormat.format(date) // „poniedziałek, 7 grudnia”
+}
+
+export function formatWeek(monday) {
+  return `${shortFormat.format(monday)} – ${shortFormat.format(addDays(monday, 6))}` // „7 gru – 13 gru”
+}
+
+// „1 osoba”, „2 osoby”, „5 osób”
+export function peopleLabel(count) {
+  if (count === 1) return '1 osoba'
+  const lastDigit = count % 10
+  const lastTwo = count % 100
+  const few = lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14)
+  return `${count} ${few ? 'osoby' : 'osób'}`
+}

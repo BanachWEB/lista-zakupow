@@ -28,13 +28,13 @@ Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestow
   - nowe produkty (np. ziemniaki, cukinia, papryka, awokado) przypisać do sekcji sklepu i kategorii — pytać mnie, gdy nie wiadomo, gdzie leżą
   - zastąpić tymczasowe przepisy z `dane-startowe/przepisy/` wersjami z Fitatu
 
-## Etap 3 — Plan tygodniowy ⬅️ teraz
+## Etap 3 — Plan tygodniowy ✅
 
-- [ ] Widok tygodnia (dni × posiłki), przewijanie tygodni
-- [ ] Dodawanie przepisu do posiłku, liczba osób (z domyślnymi wartościami)
-- [ ] Zaznaczanie posiłków „do zakupów”
+- [x] Widok tygodnia (dni × posiłki), przewijanie tygodni
+- [x] Dodawanie przepisu do posiłku, liczba osób (z domyślnymi wartościami)
+- [x] Zaznaczanie posiłków „do zakupów”
 
-## Etap 4 — Lista zakupów
+## Etap 4 — Lista zakupów ⬅️ teraz
 
 - [ ] Tworzenie listy z zaznaczonych posiłków (sumowanie, przeliczanie porcji)
 - [ ] Odhaczanie „mam w domu” przy tworzeniu listy, dopisywanie ręcznych pozycji
@@ -61,3 +61,4 @@ Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestow
 - Przypomnienia o kończących się produktach (np. oliwa)
 - Pamiętanie zapasów w domu
 - Kilka sklepów z różnymi trasami
+- Druga jednostka produktu z przelicznikiem (np. bajgle: kupujemy w szt., 1 szt. = 85 g) — przepisy mogą mieć g albo szt., lista przelicza i sumuje. Rozważyć przy etapie 4, gdy zobaczymy pierwszą prawdziwą listę.

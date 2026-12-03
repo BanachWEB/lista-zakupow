@@ -5,9 +5,11 @@ import { auth, db } from './lib/firebase.js'
 import LoginScreen from './components/LoginScreen.jsx'
 import RecipesPage from './pages/RecipesPage.jsx'
 import ProductsPage from './pages/ProductsPage.jsx'
+import PlanPage from './pages/PlanPage.jsx'
 
-// Zakładki w dolnym menu (kolejne strony dojdą w następnych etapach)
+// Zakładki w dolnym menu (Lista dojdzie w etapie 4)
 const PAGES = [
+  { id: 'plan', nazwa: 'Plan' },
   { id: 'przepisy', nazwa: 'Przepisy' },
   { id: 'produkty', nazwa: 'Produkty' },
 ]
@@ -18,7 +20,7 @@ export default function App() {
   // undefined = jeszcze szukamy, null = brak gospodarstwa, tekst = id gospodarstwa
   const [householdId, setHouseholdId] = useState(undefined)
   const [error, setError] = useState(null)
-  const [page, setPage] = useState('przepisy')
+  const [page, setPage] = useState('plan')
 
   useEffect(() => {
     // Firebase woła tę funkcję przy starcie i przy każdym zalogowaniu/wylogowaniu
@@ -48,7 +50,8 @@ export default function App() {
       {error && <p>Błąd dostępu do bazy: {error}</p>}
       {householdId === undefined && !error && <p>Ładowanie…</p>}
       {householdId === null && <p>Nie należysz do żadnego gospodarstwa.</p>}
-      {householdId && page === 'przepisy' && <RecipesPage householdId={householdId} />}
+      {householdId && page === 'plan' && <PlanPage householdId={householdId} />}
+      {householdId && page === 'przepisy' &&<RecipesPage householdId={householdId} />}
       {householdId && page === 'produkty' && <ProductsPage householdId={householdId} />}
 
       {householdId && (
