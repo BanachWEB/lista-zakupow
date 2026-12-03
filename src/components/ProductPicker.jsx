@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { normalizeText } from '../lib/produkty.js'
 
 // Wybór produktu do składnika: pokazuje wybrany produkt, a po stuknięciu — szukajkę z podpowiedziami.
-export default function ProductPicker({ products, productId, onSelect, onCreate }) {
+export default function ProductPicker({ products, productId, onSelect, onCreate, createLabel = 'Nowy produkt' }) {
   const selected = products.find((p) => p.id === productId)
   const [searching, setSearching] = useState(!selected)
   const [query, setQuery] = useState('')
@@ -46,7 +46,7 @@ export default function ProductPicker({ products, productId, onSelect, onCreate 
             </button>
           ))}
           <button type="button" className="row picker-new" onClick={() => onCreate(query.trim())}>
-            + Nowy produkt „{query.trim()}”
+            + {createLabel} „{query.trim()}”
           </button>
         </div>
       )}

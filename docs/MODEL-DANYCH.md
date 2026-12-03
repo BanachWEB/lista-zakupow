@@ -122,8 +122,11 @@ gospodarstwa/{gospodarstwoId}
 }
 ```
 - **Każda pozycja to osobny dokument** — dzięki temu, gdy oboje odhaczamy różne rzeczy w tej samej sekundzie, zapisy się nie nadpisują.
-- `sekcja` i `kategoria` skopiowane z produktu w chwili tworzenia listy (lista działa offline bez dodatkowych zapytań).
-- `reczna: true` — pozycja dopisana ręcznie, spoza przepisów.
+- `sekcja`, `kategoria` i `wDomu` skopiowane z produktu w chwili tworzenia listy (lista działa offline bez dodatkowych zapytań).
+- `ilosc` zaokrąglona w górę do pełnych jednostek (0,5 główki czosnku → 1 szt.); `zrodla[].ilosc` z dokładnością do 0,1.
+- `kupilKto` — uid osoby, która odhaczyła pozycję.
+- `reczna: true` — pozycja dopisana ręcznie, spoza przepisów. Może nie mieć produktu (`produktId: null`, wtedy grupa „Inne”) ani ilości (`ilosc`, `jednostka`: `null`).
+- Aktywna jest naraz jedna lista. Utworzenie listy oznacza jej posiłki w planie jako `kupione: true` z `listaId`.
 
 ## Reguły bezpieczeństwa (zasada)
 

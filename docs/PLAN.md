@@ -38,11 +38,11 @@ Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestow
 
 ## Etap 4 — Lista zakupów ⬅️ teraz
 
-- [ ] Tworzenie listy z zaznaczonych posiłków (sumowanie, przeliczanie porcji)
-- [ ] Odhaczanie „mam w domu” przy tworzeniu listy, dopisywanie ręcznych pozycji
-- [ ] Sortowanie: trasa / tematycznie
+- [x] Tworzenie listy z zaznaczonych posiłków (sumowanie, przeliczanie porcji)
+- [x] Odhaczanie „mam w domu” przy tworzeniu listy, dopisywanie ręcznych pozycji
+- [x] Sortowanie: trasa / tematycznie
 - [ ] Odhaczanie na żywo na dwóch telefonach, „Kupione” na dole
-- [ ] Oznaczanie posiłków w planie jako kupione
+- [x] Oznaczanie posiłków w planie jako kupione
 
 ## Etap 5 — PWA i offline
 

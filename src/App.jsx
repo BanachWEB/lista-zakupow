@@ -6,10 +6,12 @@ import LoginScreen from './components/LoginScreen.jsx'
 import RecipesPage from './pages/RecipesPage.jsx'
 import ProductsPage from './pages/ProductsPage.jsx'
 import PlanPage from './pages/PlanPage.jsx'
+import ListPage from './pages/ListPage.jsx'
 
-// Zakładki w dolnym menu (Lista dojdzie w etapie 4)
+// Zakładki w dolnym menu
 const PAGES = [
   { id: 'plan', nazwa: 'Plan' },
+  { id: 'lista', nazwa: 'Lista' },
   { id: 'przepisy', nazwa: 'Przepisy' },
   { id: 'produkty', nazwa: 'Produkty' },
 ]
@@ -63,6 +65,7 @@ export default function App() {
       {householdId === undefined && !error && <p>Ładowanie…</p>}
       {householdId === null && <p>Nie należysz do żadnego gospodarstwa.</p>}
       {householdId && page === 'plan' && <PlanPage householdId={householdId} userId={user.uid} />}
+      {householdId && page === 'lista' && <ListPage householdId={householdId} userId={user.uid} />}
       {householdId && page === 'przepisy' &&<RecipesPage householdId={householdId} />}
       {householdId && page === 'produkty' && <ProductsPage householdId={householdId} />}
 

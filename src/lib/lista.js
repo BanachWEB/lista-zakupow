@@ -1,0 +1,101 @@
+// Obliczanie listy zakupów z posiłków zaznaczonych w planie (zasady: CLAUDE.md → „Logika listy zakupów”).
+import { UNIT_LABELS } from './produkty.js'
+
+// Zamienia wpisy planu na pozycje listy.
+// entries  — wpisy planu (z doZakupow), recipes/products — obiekty { id: dane }
+// Zwraca { items, warnings }. Pozycja: { produktId, nazwa, ilosc, jednostka, zrodla, sekcja, kategoria, wDomu }.
+export function buildShoppingItems(entries, recipes, products) {
+  const warnings = []
+
+  // 1. „Porcje do kupienia”: gotowanie na kilka dni liczy się raz (porcjeGotowania),
+  //    pojedynczy posiłek — tyle porcji, ile osób.
+  const cookings = new Map()
+  for (const entry of entries) {
+    if (entry.gotowanieId) {
+      if (!cookings.has(entry.gotowanieId)) {
+        cookings.set(entry.gotowanieId, { przepisId: entry.przepisId, porcje: entry.porcjeGotowania })
+      }
+    } else {
+      cookings.set(entry.id, { przepisId: entry.przepisId, porcje: entry.osoby })
+    }
+  }
+
+  // 2. Składniki × (porcje do kupienia / porcje w przepisie), sumowane po produkcie i jednostce
+  const items = new Map()
+  for (const { przepisId, porcje } of cookings.values()) {
+    const recipe = recipes[przepisId]
+    if (!recipe) {
+      warnings.push('W planie jest usunięty przepis — pominięty.')
+      continue
+    }
+    if (!recipe.porcje) {
+      warnings.push(`„${recipe.nazwa}” nie ma liczby porcji — pominięty. Uzupełnij ją w edycji przepisu.`)
+      continue
+    }
+    const factor = porcje / recipe.porcje
+
+    for (const ingredient of recipe.skladniki) {
+      const product = products[ingredient.produktId]
+      if (product?.niekupowany) continue // np. woda
+
+      const key = `${ingredient.produktId}|${ingredient.jednostka}`
+      if (!items.has(key)) {
+        items.set(key, {
+          produktId: ingredient.produktId,
+          nazwa: product?.nazwa ?? ingredient.produktId,
+          ilosc: 0,
+          jednostka: ingredient.jednostka,
+          zrodla: [],
+          sekcja: product?.sekcja ?? null,
+          kategoria: product?.kategoria ?? 'inne',
+          wDomu: product?.wDomu ?? false,
+        })
+      }
+      const item = items.get(key)
+      const amount = ingredient.ilosc * factor
+      item.ilosc += amount
+
+      // To samo danie dwa razy (np. dwa osobne obiady) → jedno źródło z sumą
+      const source = item.zrodla.find((s) => s.skrot === recipe.skrot)
+      if (source) source.ilosc += amount
+      else item.zrodla.push({ skrot: recipe.skrot, ilosc: amount })
+    }
+  }
+
+  // 3. Zaokrąglenie: kupujemy w górę (0,5 główki czosnku → 1 szt., 312,5 g → 313 g)
+  const result = [...items.values()].map((item) => ({
+    ...item,
+    ilosc: Math.ceil(item.ilosc - 1e-9),
+    zrodla: item.zrodla.map((s) => ({ ...s, ilosc: Math.round(s.ilosc * 10) / 10 })),
+  }))
+  result.sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl'))
+  return { items: result, warnings: [...new Set(warnings)] }
+}
+
+// „750 g”, „2 szt.”; pusta ilość (ręczna pozycja bez ilości) → ''
+export function formatAmount(ilosc, jednostka) {
+  if (ilosc == null) return ''
+  return `${String(ilosc).replace('.', ',')} ${UNIT_LABELS[jednostka] ?? jednostka ?? ''}`.trim()
+}
+
+// „jajka 250 · makaron 500” — skąd pochodzi pozycja (jednostka jest przy ilości łącznej)
+export function formatSources(zrodla) {
+  return (zrodla ?? []).map((s) => `${s.skrot} ${String(s.ilosc).replace('.', ',')}`).join(' · ')
+}
+
+// Nazwa listy z zakresu dat posiłków, np. „Zakupy 7–9 gru”
+export function listName(entries) {
+  const dates = entries.map((e) => e.data).sort()
+  if (!dates.length) return 'Zakupy'
+  const format = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short' })
+  const toDate = (text) => {
+    const [y, m, d] = text.split('-').map(Number)
+    return new Date(y, m - 1, d)
+  }
+  const first = format.format(toDate(dates[0]))
+  const last = format.format(toDate(dates[dates.length - 1]))
+  return first === last ? `Zakupy ${first}` : `Zakupy ${first} – ${last}`
+}
+
+// Kolory sekcji na liście (jak w docs/referencja-wygladu-listy.html), po kolei w kółko
+export const GROUP_COLORS = ['#b07a3c', '#3f9b4f', '#c98a2e', '#5f9e5a', '#3a8fc2']

@@ -415,6 +415,127 @@ button.row {
   font-size: 22px;
 }
 
+/* Lista zakupów — charakter z docs/referencja-wygladu-listy.html */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+  padding: 10px 0 12px;
+}
+
+.prog {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.prog b {
+  font-size: 22px;
+  color: var(--green);
+}
+
+.track {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 99px;
+  transition: width 0.3s;
+}
+
+.tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.sep {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.sep i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  flex: none;
+}
+
+.sep.done {
+  padding-top: 18px;
+}
+
+/* Pozycja listy: kolorowy pasek sekcji z lewej, duży kwadrat do odhaczania */
+label.row.item {
+  border-left: 4px solid var(--c, transparent);
+  cursor: pointer;
+}
+
+.sep + label.row.item,
+.sep + div label.row.item {
+  border-top: 0;
+}
+
+label.row.item input {
+  appearance: none;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 2px solid var(--green);
+  margin: 0;
+  display: grid;
+  place-items: center;
+}
+
+label.row.item input:checked {
+  background: var(--green);
+}
+
+label.row.item input:checked::after {
+  content: '';
+  width: 7px;
+  height: 13px;
+  border: solid #fff;
+  border-width: 0 3px 3px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.qty small {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+label.row.item.ok {
+  border-left-color: transparent;
+}
+
+label.row.item.ok .row-main,
+label.row.item.ok .qty {
+  color: var(--muted);
+}
+
+label.row.item.ok .item-name {
+  text-decoration: line-through;
+}
+
 /* Dolne menu: w zasięgu kciuka */
 .wrap {
   padding-bottom: 96px;
