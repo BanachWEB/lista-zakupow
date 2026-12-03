@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
-import { collection, getDocs, query, where } from 'firebase/firestore'
+import { collection, getDocs, query, updateDoc, where } from 'firebase/firestore'
 import { auth, db } from './lib/firebase.js'
 import LoginScreen from './components/LoginScreen.jsx'
 import RecipesPage from './pages/RecipesPage.jsx'
@@ -32,7 +32,19 @@ export default function App() {
     if (!user) return
     // Szukamy gospodarstwa, na którego liście członków jest zalogowana osoba
     getDocs(query(collection(db, 'gospodarstwa'), where('czlonkowie', 'array-contains', user.uid)))
-      .then((households) => setHouseholdId(households.empty ? null : households.docs[0].id))
+      .then((households) => {
+        if (households.empty) return setHouseholdId(null)
+        const household = households.docs[0]
+        setHouseholdId(household.id)
+
+        // Imię do planu: jeśli w gospodarstwie jest jeszcze zastępcze („Ja”, „Partnerka”),
+        // wpisujemy imię z konta Google. Zapis „osoby.<uid>” zmienia tylko to jedno pole mapy.
+        const currentName = household.data().osoby?.[user.uid]
+        const firstName = user.displayName?.split(' ')[0]
+        if (firstName && (!currentName || currentName === 'Ja' || currentName === 'Partnerka')) {
+          updateDoc(household.ref, { [`osoby.${user.uid}`]: firstName }).catch(() => {})
+        }
+      })
       .catch((e) => setError(e.message))
   }, [user])
 
@@ -50,7 +62,7 @@ export default function App() {
       {error && <p>Błąd dostępu do bazy: {error}</p>}
       {householdId === undefined && !error && <p>Ładowanie…</p>}
       {householdId === null && <p>Nie należysz do żadnego gospodarstwa.</p>}
-      {householdId && page === 'plan' && <PlanPage householdId={householdId} />}
+      {householdId && page === 'plan' && <PlanPage householdId={householdId} userId={user.uid} />}
       {householdId && page === 'przepisy' &&<RecipesPage householdId={householdId} />}
       {householdId && page === 'produkty' && <ProductsPage householdId={householdId} />}
 

@@ -34,6 +34,7 @@ Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestow
 - [x] Dodawanie przepisu do posiłku, liczba osób (z domyślnymi wartościami)
 - [x] Zaznaczanie posiłków „do zakupów”
 - [x] Dodawanie posiłku na kilka dni z rzędu (jedno gotowanie, resztki porcji)
+- [x] Podział planu na domowników: „Dla kogo” (wspólne / osoba), kolory na planie, filtr osób
 
 ## Etap 4 — Lista zakupów ⬅️ teraz
 
@@ -57,7 +58,6 @@ Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestow
 
 (pomysły spoza bieżącego etapu — zapisujemy tutaj, nie wdrażamy od razu)
 
-- Widoczny podział moje / jej / wspólne
 - Kalorie i makro w planie (moja porcja)
 - Przypomnienia o kończących się produktach (np. oliwa)
 - Pamiętanie zapasów w domu

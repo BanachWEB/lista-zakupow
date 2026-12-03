@@ -7,17 +7,20 @@ import {
   formatDay,
   formatWeek,
   peopleLabel,
+  planOwners,
   portionsLabel,
   startOfWeek,
   toDateString,
 } from '../lib/plan.js'
 import PlanEntryForm from '../components/PlanEntryForm.jsx'
 
-export default function PlanPage({ householdId }) {
+export default function PlanPage({ householdId, userId }) {
   const [monday, setMonday] = useState(() => startOfWeek(new Date()))
   const [entries, setEntries] = useState(null)
   const [recipes, setRecipes] = useState([])
-  const [defaultPeople, setDefaultPeople] = useState({})
+  const [household, setHousehold] = useState(null)
+  // Filtr planu: 'wszyscy' albo uid osoby (wtedy widać jej posiłki i wspólne)
+  const [filter, setFilter] = useState('wszyscy')
   // Otwarty formularz: { slot: { data, posilek }, entry } albo null
   const [editing, setEditing] = useState(null)
   const [error, setError] = useState(null)
@@ -25,12 +28,12 @@ export default function PlanPage({ householdId }) {
   const weekStart = toDateString(monday)
   const weekEnd = toDateString(addDays(monday, 6))
 
-  // Przepisy i domyślna liczba osób — niezależne od oglądanego tygodnia
+  // Przepisy i gospodarstwo (domowników, domyślną liczbę osób) — niezależne od oglądanego tygodnia
   useEffect(() => {
     const householdRef = doc(db, 'gospodarstwa', householdId)
     const stopHousehold = onSnapshot(
       householdRef,
-      (snapshot) => setDefaultPeople(snapshot.data().domyslneOsoby ?? {}),
+      (snapshot) => setHousehold(snapshot.data()),
       (e) => setError(e.message),
     )
     const stopRecipes = onSnapshot(
@@ -65,13 +68,19 @@ export default function PlanPage({ householdId }) {
 
   if (error) return <p>Błąd: {error}</p>
 
+  const owners = planOwners(household)
+  const ownerOf = (entry) => owners.find((o) => o.id === entry.dlaKogo) ?? owners[0]
+
   if (editing) {
     return (
       <PlanEntryForm
         entry={editing.entry}
         slot={editing.slot}
         recipes={recipes}
-        defaultPeople={defaultPeople}
+        defaultPeople={household?.domyslneOsoby ?? {}}
+        owners={owners}
+        // Gdy oglądasz plan jednej osoby, nowy posiłek podpowiada się dla niej
+        defaultOwner={filter === 'wszyscy' ? 'wspolne' : filter}
         householdId={householdId}
         onClose={() => setEditing(null)}
       />
@@ -101,7 +110,9 @@ export default function PlanPage({ householdId }) {
   const recipeName = (id) => recipes.find((r) => r.id === id)?.nazwa ?? '(usunięty przepis)'
   const today = toDateString(new Date())
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
+  // Licznik zakupów zawsze dla wszystkich — lista zakupów jest wspólna
   const shoppingCount = entries?.filter((e) => e.doZakupow && !e.kupione).length ?? 0
+  const isVisible = (entry) => filter === 'wszyscy' || entry.dlaKogo === 'wspolne' || entry.dlaKogo === filter
 
   return (
     <>
@@ -117,7 +128,26 @@ export default function PlanPage({ householdId }) {
           ›
         </button>
       </div>
-      <p className="sub">Do zakupów w tym tygodniu: {shoppingCount}</p>
+      <div className="segmented">
+        <button className="btn" aria-pressed={filter === 'wszyscy'} onClick={() => setFilter('wszyscy')}>
+          Wszyscy
+        </button>
+        {owners.slice(1).map((o) => (
+          <button
+            key={o.id}
+            className="btn"
+            style={{ '--c': o.color }}
+            aria-pressed={filter === o.id}
+            onClick={() => setFilter(o.id)}
+          >
+            {o.nazwa}
+            {o.id === userId && ' (ja)'}
+          </button>
+        ))}
+      </div>
+      <p className="sub" style={{ marginTop: 8 }}>
+        Do zakupów w tym tygodniu: {shoppingCount}
+      </p>
 
       {entries === null && <p>Ładowanie planu…</p>}
       {entries &&
@@ -131,7 +161,9 @@ export default function PlanPage({ householdId }) {
               </h2>
               <div className="card">
                 {MEALS.map((meal) => {
-                  const mealEntries = entries.filter((e) => e.data === date && e.posilek === meal.id)
+                  const mealEntries = entries.filter(
+                    (e) => e.data === date && e.posilek === meal.id && isVisible(e),
+                  )
                   return (
                     <div key={meal.id} className="meal">
                       <div className="meal-head">
@@ -145,14 +177,18 @@ export default function PlanPage({ householdId }) {
                         </button>
                       </div>
                       {mealEntries.map((entry) => (
-                        <div key={entry.id} className={`plan-entry${entry.kupione ? ' bought' : ''}`}>
+                        <div
+                          key={entry.id}
+                          className={`plan-entry${entry.kupione ? ' bought' : ''}`}
+                          style={{ '--c': ownerOf(entry).color }}
+                        >
                           <button
                             className="plan-entry-main"
                             onClick={() => setEditing({ slot: { data: date, posilek: meal.id }, entry })}
                           >
                             {recipeName(entry.przepisId)}
                             <small>
-                              {peopleLabel(entry.osoby)}
+                              <span className="owner">{ownerOf(entry).nazwa}</span> · {peopleLabel(entry.osoby)}
                               {entry.gotowanieId && ` · gotowanie na ${portionsLabel(entry.porcjeGotowania)}`}
                             </small>
                           </button>

@@ -7,6 +7,17 @@ export const MEALS = [
   { id: 'przekaska', nazwa: 'Przekąska' },
 ]
 
+// „Dla kogo” jest posiłek: wspólne albo któryś z członków gospodarstwa (w kolejności z `czlonkowie`).
+// color — zmienna CSS z index.css; wspólne zielone, osoby po kolei niebieska i pomarańczowa.
+export function planOwners(household) {
+  const members = (household?.czlonkowie ?? []).map((uid, index) => ({
+    id: uid,
+    nazwa: household.osoby?.[uid] ?? 'Osoba',
+    color: `var(--person-${index % 2})`,
+  }))
+  return [{ id: 'wspolne', nazwa: 'Wspólne', color: 'var(--green)' }, ...members]
+}
+
 // Data jako tekst „2026-12-07” według czasu lokalnego (toISOString liczy w UTC i potrafi przesunąć dzień)
 export function toDateString(date) {
   const month = String(date.getMonth() + 1).padStart(2, '0')

@@ -9,6 +9,9 @@
   --green: light-dark(#1f6b45, #5cc58e);
   --red: light-dark(#d2452f, #ff7a63);
   --line: light-dark(#e6dfd0, #2c332e);
+  /* kolory domowników w planie */
+  --person-0: light-dark(#2f6db5, #6aa8f0);
+  --person-1: light-dark(#c06a1f, #f0a35e);
 }
 
 * {
@@ -334,6 +337,30 @@ button.row {
   align-items: center;
   gap: 8px;
   min-height: 48px;
+}
+
+/* Kolorowy pasek z lewej = dla kogo (jak sekcje w referencji listy) */
+.plan-entry {
+  border-left: 4px solid var(--c, var(--green));
+  padding-left: 10px;
+  margin: 4px 0;
+}
+
+.plan-entry .owner {
+  color: var(--c);
+  font-weight: 600;
+}
+
+/* Przełącznik z kilku przycisków (Wszyscy / osoby, Dla kogo) */
+.segmented {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.segmented .btn[aria-pressed='true'] {
+  background: var(--c, var(--green));
+  border-color: var(--c, var(--green));
 }
 
 .plan-entry-main {

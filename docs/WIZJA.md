@@ -29,7 +29,7 @@ Planuję posiłki na tydzień, zaznaczam, z których chcę zrobić zakupy, i dos
 
 ### 5. Dla dwóch osób
 - Logowanie kontem Google, wspólne dane dla mnie i partnerki.
-- Docelowo podział: moje / jej / wspólne (posiłki, plan).
+- Podział planu: wspólne / moje / jej — każdy posiłek ma „dla kogo”, widoczne kolorami na planie, z filtrem osób.
 
 ## Wersja 1 (MVP) — tylko to
 
@@ -42,7 +42,6 @@ Planuję posiłki na tydzień, zaznaczam, z których chcę zrobić zakupy, i dos
 
 ## Później (nie w wersji 1)
 
-- Widoczny podział moje / jej / wspólne
 - Kalorie i makro w planie (tylko dla mojej porcji)
 - Przypomnienia, że coś się kończy (np. oliwa)
 - Pamiętanie, co jest w domu

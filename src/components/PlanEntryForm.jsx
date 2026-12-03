@@ -7,10 +7,14 @@ import { MEALS, addDays, daysLabel, formatDay, peopleLabel, portionsLabel, toDat
 // Dodawanie posiłku do planu (entry = null) albo zmiana istniejącego wpisu.
 // slot — { data: '2026-12-07', posilek: 'obiad' }
 // Nowy posiłek można dodać od razu na kilka dni z rzędu — to jedno „gotowanie” (patrz docs/MODEL-DANYCH.md).
-export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, householdId, onClose }) {
+// owners — lista „dla kogo” z planOwners(); defaultOwner — podpowiedź dla nowego posiłku.
+export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, owners, defaultOwner, householdId, onClose }) {
   const isNew = !entry
+  // Wspólny posiłek: domyślna liczba osób z ustawień gospodarstwa; posiłek jednej osoby: 1
+  const peopleFor = (ownerId) => (ownerId === 'wspolne' ? (defaultPeople[slot.posilek] ?? 1) : 1)
   const [recipeId, setRecipeId] = useState(entry?.przepisId ?? null)
-  const [people, setPeople] = useState(entry?.osoby ?? defaultPeople[slot.posilek] ?? 1)
+  const [owner, setOwner] = useState(entry?.dlaKogo ?? defaultOwner)
+  const [people, setPeople] = useState(entry?.osoby ?? peopleFor(entry?.dlaKogo ?? defaultOwner))
   // null = liczba dni podpowiadana automatycznie (porcje ÷ osoby); liczba = wybrana ręcznie
   const [chosenDays, setChosenDays] = useState(null)
   const [search, setSearch] = useState('')
@@ -32,6 +36,12 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, hou
     setChosenDays(null) // nowy przepis → znowu podpowiadamy liczbę dni
   }
 
+  function chooseOwner(ownerId) {
+    setOwner(ownerId)
+    setPeople(peopleFor(ownerId))
+    setChosenDays(null)
+  }
+
   function handleSave() {
     // Jak w innych formularzach: nie czekamy na serwer, zapis dojdzie, gdy będzie internet
     const newEntry = {
@@ -41,11 +51,11 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, hou
       doZakupow: false,
       kupione: false,
       listaId: null,
-      dlaKogo: 'wspolne',
+      dlaKogo: owner,
     }
 
     if (!isNew) {
-      updateDoc(doc(planRef, entry.id), { przepisId: recipeId, osoby: people }).catch(showError)
+      updateDoc(doc(planRef, entry.id), { przepisId: recipeId, osoby: people, dlaKogo: owner }).catch(showError)
     } else if (days === 1) {
       addDoc(planRef, { ...newEntry, data: slot.data }).catch(showError)
     } else {
@@ -141,6 +151,21 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, hou
                 Zmień
               </button>
             </div>
+          </div>
+
+          <p className="field-label">Dla kogo?</p>
+          <div className="segmented">
+            {owners.map((o) => (
+              <button
+                key={o.id}
+                className="btn"
+                style={{ '--c': o.color }}
+                aria-pressed={owner === o.id}
+                onClick={() => chooseOwner(o.id)}
+              >
+                {o.nazwa}
+              </button>
+            ))}
           </div>
 
           <p className="field-label">Dla ilu osób?</p>
