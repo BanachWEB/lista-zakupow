@@ -1,38 +1,68 @@
 import { useState } from 'react'
-import { addDoc, collection, deleteDoc, doc, updateDoc } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, doc, updateDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { normalizeText } from '../lib/produkty.js'
-import { MEALS, formatDay, peopleLabel } from '../lib/plan.js'
+import { MEALS, addDays, daysLabel, formatDay, peopleLabel, portionsLabel, toDateString } from '../lib/plan.js'
 
 // Dodawanie posiłku do planu (entry = null) albo zmiana istniejącego wpisu.
 // slot — { data: '2026-12-07', posilek: 'obiad' }
+// Nowy posiłek można dodać od razu na kilka dni z rzędu — to jedno „gotowanie” (patrz docs/MODEL-DANYCH.md).
 export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, householdId, onClose }) {
   const isNew = !entry
   const [recipeId, setRecipeId] = useState(entry?.przepisId ?? null)
   const [people, setPeople] = useState(entry?.osoby ?? defaultPeople[slot.posilek] ?? 1)
+  // null = liczba dni podpowiadana automatycznie (porcje ÷ osoby); liczba = wybrana ręcznie
+  const [chosenDays, setChosenDays] = useState(null)
   const [search, setSearch] = useState('')
 
   const planRef = collection(db, 'gospodarstwa', householdId, 'plan')
   const recipe = recipes.find((r) => r.id === recipeId)
   const mealName = MEALS.find((m) => m.id === slot.posilek)?.nazwa
   const [year, month, day] = slot.data.split('-').map(Number)
+  const slotDate = new Date(year, month - 1, day)
   const showError = (e) => alert('Nie udało się zapisać: ' + e.message)
+
+  // Np. 4 porcje dla 2 osób → 2 dni; chili 5 porcji dla 1 osoby → 5 dni
+  const suggestedDays = recipe?.porcje ? Math.max(1, Math.floor(recipe.porcje / people)) : 1
+  const days = chosenDays ?? suggestedDays
+  const eaten = people * days
+
+  function chooseRecipe(id) {
+    setRecipeId(id)
+    setChosenDays(null) // nowy przepis → znowu podpowiadamy liczbę dni
+  }
 
   function handleSave() {
     // Jak w innych formularzach: nie czekamy na serwer, zapis dojdzie, gdy będzie internet
-    if (isNew) {
-      addDoc(planRef, {
-        data: slot.data,
-        posilek: slot.posilek,
-        przepisId: recipeId,
-        osoby: people,
-        doZakupow: false,
-        kupione: false,
-        listaId: null,
-        dlaKogo: 'wspolne',
-      }).catch(showError)
-    } else {
+    const newEntry = {
+      posilek: slot.posilek,
+      przepisId: recipeId,
+      osoby: people,
+      doZakupow: false,
+      kupione: false,
+      listaId: null,
+      dlaKogo: 'wspolne',
+    }
+
+    if (!isNew) {
       updateDoc(doc(planRef, entry.id), { przepisId: recipeId, osoby: people }).catch(showError)
+    } else if (days === 1) {
+      addDoc(planRef, { ...newEntry, data: slot.data }).catch(showError)
+    } else {
+      // Kilka dni = jedno gotowanie: wspólne id i liczba ugotowanych porcji (cały przepis albo więcej,
+      // jeśli zjecie więcej, niż daje przepis). Lista zakupów kupi składniki raz, na całe gotowanie.
+      const cookingId = doc(planRef).id // doc() bez id losuje nowe id, nic nie zapisując
+      const cookedPortions = Math.max(recipe.porcje ?? 0, eaten)
+      const batch = writeBatch(db)
+      for (let i = 0; i < days; i++) {
+        batch.set(doc(planRef), {
+          ...newEntry,
+          data: toDateString(addDays(slotDate, i)),
+          gotowanieId: cookingId,
+          porcjeGotowania: cookedPortions,
+        })
+      }
+      batch.commit().catch(showError)
     }
     onClose()
   }
@@ -40,6 +70,24 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, hou
   function handleDelete() {
     deleteDoc(doc(planRef, entry.id)).catch(showError)
     onClose()
+  }
+
+  // Podsumowanie pod liczbą dni: ile porcji zostaje albo brakuje
+  function portionsSummary() {
+    if (!recipe.porcje) return 'Przepis nie ma liczby porcji — uzupełnij ją w edycji przepisu.'
+    if (days === 1) {
+      return eaten >= recipe.porcje
+        ? `Kupisz składniki na ${portionsLabel(eaten)}.`
+        : `Kupisz składniki na ${eaten} z ${portionsLabel(recipe.porcje)} (część przepisu).`
+    }
+    const leftover = recipe.porcje - eaten
+    if (leftover > 0) {
+      const label = portionsLabel(leftover)
+      const verb = label.endsWith('porcje') ? 'Zostaną' : 'Zostanie' // „zostaną 2 porcje”, „zostanie 5 porcji”
+      return `Gotujesz cały przepis. ${verb} ${label} (np. do zamrażarki).`
+    }
+    if (leftover === 0) return 'Gotujesz cały przepis — nic nie zostaje.'
+    return `To więcej niż przepis (${portionsLabel(recipe.porcje)}) — kupisz składniki na ${portionsLabel(eaten)}.`
   }
 
   const query = normalizeText(search.trim())
@@ -51,7 +99,7 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, hou
         ← Plan
       </button>
       <h1 style={{ marginTop: 16 }}>{mealName}</h1>
-      <p className="sub">{formatDay(new Date(year, month - 1, day))}</p>
+      <p className="sub">{formatDay(slotDate)}</p>
 
       {!recipe ? (
         <>
@@ -66,7 +114,7 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, hou
           </div>
           <div className="card">
             {matches.map((r) => (
-              <button key={r.id} className="row" onClick={() => setRecipeId(r.id)}>
+              <button key={r.id} className="row" onClick={() => chooseRecipe(r.id)}>
                 <span className="row-main">
                   {r.nazwa}
                   <small>{r.porcje ? `porcje w przepisie: ${r.porcje}` : 'brak liczby porcji'}</small>
@@ -105,6 +153,31 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, hou
               +
             </button>
           </div>
+
+          {isNew && (
+            <>
+              <p className="field-label">Na ile dni z rzędu?</p>
+              <div className="stepper">
+                <button className="btn" aria-label="Mniej dni" onClick={() => setChosenDays(Math.max(1, days - 1))}>
+                  −
+                </button>
+                <strong>{daysLabel(days)}</strong>
+                <button className="btn" aria-label="Więcej dni" onClick={() => setChosenDays(days + 1)}>
+                  +
+                </button>
+              </div>
+              <p className="sub" style={{ marginTop: 8 }}>
+                {days > 1 && `${mealName} od ${formatDay(slotDate)} do ${formatDay(addDays(slotDate, days - 1))}. `}
+                {portionsSummary()}
+              </p>
+            </>
+          )}
+
+          {entry?.gotowanieId && (
+            <p className="sub" style={{ marginTop: 8 }}>
+              Ten posiłek jest częścią gotowania na kilka dni. Zmiana dotyczy tylko tego dnia.
+            </p>
+          )}
 
           <div className="actions">
             <button className="btn btn-primary" onClick={handleSave}>

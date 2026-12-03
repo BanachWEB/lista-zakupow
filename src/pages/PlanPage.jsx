@@ -1,7 +1,16 @@
 import { useEffect, useState } from 'react'
-import { collection, doc, onSnapshot, query, updateDoc, where } from 'firebase/firestore'
+import { collection, doc, getDocs, onSnapshot, query, updateDoc, where, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
-import { MEALS, addDays, formatDay, formatWeek, peopleLabel, startOfWeek, toDateString } from '../lib/plan.js'
+import {
+  MEALS,
+  addDays,
+  formatDay,
+  formatWeek,
+  peopleLabel,
+  portionsLabel,
+  startOfWeek,
+  toDateString,
+} from '../lib/plan.js'
 import PlanEntryForm from '../components/PlanEntryForm.jsx'
 
 export default function PlanPage({ householdId }) {
@@ -70,9 +79,23 @@ export default function PlanPage({ householdId }) {
   }
 
   function toggleShopping(entry) {
-    updateDoc(doc(db, 'gospodarstwa', householdId, 'plan', entry.id), { doZakupow: !entry.doZakupow }).catch((e) =>
-      alert('Nie udało się zapisać: ' + e.message),
-    )
+    const planRef = collection(db, 'gospodarstwa', householdId, 'plan')
+    const showError = (e) => alert('Nie udało się zapisać: ' + e.message)
+    const doZakupow = !entry.doZakupow
+
+    if (!entry.gotowanieId) {
+      updateDoc(doc(planRef, entry.id), { doZakupow }).catch(showError)
+      return
+    }
+    // Gotowanie na kilka dni kupujemy w całości — zaznaczamy wszystkie jego dni naraz
+    // (także te z innego tygodnia, dlatego szukamy po gotowanieId, a nie w oglądanym tygodniu)
+    getDocs(query(planRef, where('gotowanieId', '==', entry.gotowanieId)))
+      .then((snapshot) => {
+        const batch = writeBatch(db)
+        snapshot.docs.forEach((d) => batch.update(d.ref, { doZakupow }))
+        return batch.commit()
+      })
+      .catch(showError)
   }
 
   const recipeName = (id) => recipes.find((r) => r.id === id)?.nazwa ?? '(usunięty przepis)'
@@ -128,7 +151,10 @@ export default function PlanPage({ householdId }) {
                             onClick={() => setEditing({ slot: { data: date, posilek: meal.id }, entry })}
                           >
                             {recipeName(entry.przepisId)}
-                            <small>{peopleLabel(entry.osoby)}</small>
+                            <small>
+                              {peopleLabel(entry.osoby)}
+                              {entry.gotowanieId && ` · gotowanie na ${portionsLabel(entry.porcjeGotowania)}`}
+                            </small>
                           </button>
                           {entry.kupione ? (
                             <span className="badge badge-done">kupione</span>

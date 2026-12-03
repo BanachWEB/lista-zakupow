@@ -33,6 +33,7 @@ Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestow
 - [x] Widok tygodnia (dni × posiłki), przewijanie tygodni
 - [x] Dodawanie przepisu do posiłku, liczba osób (z domyślnymi wartościami)
 - [x] Zaznaczanie posiłków „do zakupów”
+- [x] Dodawanie posiłku na kilka dni z rzędu (jedno gotowanie, resztki porcji)
 
 ## Etap 4 — Lista zakupów ⬅️ teraz
 
@@ -61,4 +62,5 @@ Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestow
 - Przypomnienia o kończących się produktach (np. oliwa)
 - Pamiętanie zapasów w domu
 - Kilka sklepów z różnymi trasami
+- Zamrażarka: pamiętanie porcji, które zostały z gotowania (np. 2 porcje chili), i dodawanie ich do planu bez kupowania
 - Druga jednostka produktu z przelicznikiem (np. bajgle: kupujemy w szt., 1 szt. = 85 g) — przepisy mogą mieć g albo szt., lista przelicza i sumuje. Rozważyć przy etapie 4, gdy zobaczymy pierwszą prawdziwą listę.

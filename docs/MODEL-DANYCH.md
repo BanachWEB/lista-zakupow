@@ -89,6 +89,9 @@ gospodarstwa/{gospodarstwoId}
 - `osoby` — ile porcji tego dnia (domyślnie z `domyslneOsoby`).
 - `doZakupow` — zaznaczone do najbliższej listy.
 - `kupione` / `listaId` — ustawiane po wygenerowaniu listy (żeby nie kupić drugi raz).
+- `gotowanieId` (opcjonalne) — wspólne dla wpisów dodanych naraz „na kilka dni z rzędu” (jedno gotowanie, np. chili na 3 kolacje). Wpisy bez tego pola to pojedyncze posiłki.
+- `porcjeGotowania` (tylko z `gotowanieId`) — ile porcji ugotujemy: cały przepis (`przepis.porcje`), a gdy zjemy więcej — tyle, ile zjemy. Reszta (np. 2 porcje chili) zostaje, np. do zamrażarki.
+- Zaznaczenie `doZakupow` przy gotowaniu zmienia się naraz dla wszystkich jego wpisów.
 
 ## listy/{listaId}
 

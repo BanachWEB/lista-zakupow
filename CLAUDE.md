@@ -67,6 +67,7 @@ docs/              WIZJA, PLAN, MODEL-DANYCH, referencje
 ## Logika listy zakupów (kluczowe)
 
 - Liczba porcji do kupienia dla posiłku z planu = `osoby`. Składniki przepisu przeliczane: `ilosc_skladnika × osoby / przepis.porcje`.
+- **Gotowanie na kilka dni** (wpisy z tym samym `gotowanieId`) liczy się **raz**, na całe gotowanie: `ilosc_skladnika × porcjeGotowania / przepis.porcje` — zamiast sumować `osoby` z każdego dnia (bo gotujemy cały garnek, resztki idą np. do zamrażarki).
 - Pozycje z wielu posiłków **sumują się po produkcie** (ten sam `produktId`, ta sama jednostka). Pod pozycją widać, z jakich dań pochodzi (np. „jajka 15 ml · makaron 10 ml”).
 - Lista ma **przełącznik sortowania**: według trasy w sklepie (kolejność sekcji) albo tematycznie (kategoria produktu).
 - Produkty z `wDomu: true` mają dopisek „masz w domu?”.
@@ -83,3 +84,4 @@ docs/              WIZJA, PLAN, MODEL-DANYCH, referencje
 - 2026-12: Skrypty administracyjne (ładowanie danych, później kopia zapasowa) na `firebase-admin` z kluczem `serviceAccount.json` (tylko lokalnie / w Secrets, nigdy w repo). uid członków w `.env.local` (`UID_JA`, `UID_PARTNERKA`).
 - 2026-12: Logowanie przez `signInWithPopup` (przekierowanie nie działa dobrze, gdy aplikacja jest na github.io, a Auth na firebaseapp.com).
 - 2026-12: Import z Fitatu przez `dane-startowe/mapowanie-fitatu.json` + `importuj-fitatu.js` (próba bez `--zapisz`). Produkty ogólne bez marek; każdy rodzaj ryżu i makaronu osobno; czosnek w główkach (8 ząbków = 1 szt); jaja, cebula, cytryna, papryka itp. w sztukach. Zgadywane miejsca w sklepie → `niepotwierdzone: true`.
+- 2026-12: Posiłek można dodać od razu na kilka dni z rzędu (podpowiedź: porcje ÷ osoby). Takie wpisy to jedno „gotowanie” (`gotowanieId`, `porcjeGotowania`) — lista kupuje cały przepis raz. Pojedynczy dzień kupuje tylko część przepisu (osoby/porcje).
