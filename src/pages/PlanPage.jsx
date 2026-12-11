@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { collection, doc, getDocs, onSnapshot, query, updateDoc, where, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import {
@@ -14,9 +14,17 @@ import {
 } from '../lib/plan.js'
 import PlanEntryForm from '../components/PlanEntryForm.jsx'
 import { goBack, navigate, useRoute } from '../lib/nawigacja.js'
+import Icon from '../components/Icon.jsx'
+
+// Skróty dni tygodnia na pasku (od poniedziałku)
+const WEEKDAYS = ['pn', 'wt', 'śr', 'czw', 'pt', 'sb', 'nd']
+const todayIndex = () => (new Date().getDay() + 6) % 7
 
 export default function PlanPage({ householdId, userId }) {
   const [monday, setMonday] = useState(() => startOfWeek(new Date()))
+  // Który dzień tygodnia oglądamy (0 = poniedziałek). Na start dzisiejszy.
+  const [dayIndex, setDayIndex] = useState(todayIndex)
+  const touchStart = useRef(null)
   const [entries, setEntries] = useState(null)
   const [recipes, setRecipes] = useState([])
   const [household, setHousehold] = useState(null)
@@ -115,32 +123,84 @@ export default function PlanPage({ householdId, userId }) {
   const recipeName = (id) => recipes.find((r) => r.id === id)?.nazwa ?? '(usunięty przepis)'
   const today = toDateString(new Date())
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
+  const day = days[dayIndex]
+  const date = toDateString(day)
   // Licznik zakupów zawsze dla wszystkich — lista zakupów jest wspólna
   const shoppingCount = entries?.filter((e) => e.doZakupow && !e.kupione).length ?? 0
   const isVisible = (entry) => filter === 'wszyscy' || entry.dlaKogo === 'wspolne' || entry.dlaKogo === filter
+  const visibleOn = (d) => entries?.filter((e) => e.data === d && isVisible(e)) ?? []
+
+  // Przejście o dzień (przesunięcie palcem) — przy końcu tygodnia przechodzi do sąsiedniego tygodnia
+  function moveDay(step) {
+    const next = dayIndex + step
+    if (next < 0 || next > 6) setMonday(addDays(monday, step * 7))
+    setDayIndex((next + 7) % 7)
+  }
+
+  function goToday() {
+    setMonday(startOfWeek(new Date()))
+    setDayIndex(todayIndex())
+  }
+
+  // Przesunięcie palcem w bok o co najmniej 60 px (i bardziej w bok niż w pionie) = następny/poprzedni dzień
+  function handleTouchEnd(event) {
+    if (!touchStart.current) return
+    const touch = event.changedTouches[0]
+    const dx = touch.clientX - touchStart.current.x
+    const dy = touch.clientY - touchStart.current.y
+    touchStart.current = null
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) moveDay(dx < 0 ? 1 : -1)
+  }
 
   return (
     <>
-      <h1>Plan</h1>
-      <div className="toolbar week-nav">
-        <button className="btn" aria-label="Poprzedni tydzień" onClick={() => setMonday(addDays(monday, -7))}>
-          ‹
+      <div className="plan-head">
+        <h1>Plan</h1>
+        {date !== today && (
+          <button className="btn btn-small" onClick={goToday}>
+            Dziś
+          </button>
+        )}
+      </div>
+
+      <div className="week-nav">
+        <button className="btn btn-small btn-icon" aria-label="Poprzedni tydzień" onClick={() => setMonday(addDays(monday, -7))}>
+          <Icon name="wstecz" size={20} />
         </button>
-        <button className="btn week-label" onClick={() => setMonday(startOfWeek(new Date()))}>
-          {formatWeek(monday)}
-        </button>
-        <button className="btn" aria-label="Następny tydzień" onClick={() => setMonday(addDays(monday, 7))}>
-          ›
+        <span className="week-label">{formatWeek(monday)}</span>
+        <button className="btn btn-small btn-icon" aria-label="Następny tydzień" onClick={() => setMonday(addDays(monday, 7))}>
+          <Icon name="dalej" size={20} />
         </button>
       </div>
-      <div className="segmented">
-        <button className="btn" style={{ '--fill': owners[0].fill }} aria-pressed={filter === 'wszyscy'} onClick={() => setFilter('wszyscy')}>
+
+      {/* Pasek tygodnia: stuknij dzień; kropka = są posiłki tego dnia */}
+      <div className="week-strip">
+        {days.map((d, i) => {
+          const dString = toDateString(d)
+          return (
+            <button
+              key={dString}
+              className={`week-day${dString === today ? ' today' : ''}`}
+              aria-pressed={i === dayIndex}
+              aria-label={formatDay(d)}
+              onClick={() => setDayIndex(i)}
+            >
+              <small>{WEEKDAYS[i]}</small>
+              <b>{d.getDate()}</b>
+              <i className={visibleOn(dString).length ? 'dot' : 'dot off'} />
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="segmented owner-filter">
+        <button className="btn btn-small" style={{ '--fill': owners[0].fill }} aria-pressed={filter === 'wszyscy'} onClick={() => setFilter('wszyscy')}>
           Wszyscy
         </button>
         {owners.slice(1).map((o) => (
           <button
             key={o.id}
-            className="btn"
+            className="btn btn-small"
             style={{ '--fill': o.fill }}
             aria-pressed={filter === o.id}
             onClick={() => setFilter(o.id)}
@@ -150,73 +210,69 @@ export default function PlanPage({ householdId, userId }) {
           </button>
         ))}
       </div>
-      <p className="sub" style={{ marginTop: 8 }}>
-        Do zakupów w tym tygodniu: {shoppingCount}
-      </p>
+
+      {shoppingCount > 0 && (
+        <button className="shopping-cta" onClick={() => navigate('lista')}>
+          <span>
+            <Icon name="lista" size={20} /> {shoppingCount} do zakupów w tym tygodniu
+          </span>
+          <b>Lista →</b>
+        </button>
+      )}
+
+      <h2 className={`group-title${date === today ? ' today' : ''}`}>
+        {formatDay(day)}
+        {date === today && ' · dziś'}
+      </h2>
 
       {entries === null && <p>Ładowanie planu…</p>}
-      {entries &&
-        days.map((day) => {
-          const date = toDateString(day)
-          return (
-            <section key={date}>
-              <h2 className={`group-title${date === today ? ' today' : ''}`}>
-                {formatDay(day)}
-                {date === today && ' · dziś'}
-              </h2>
-              <div className="card">
-                {MEALS.map((meal) => {
-                  const mealEntries = entries.filter(
-                    (e) => e.data === date && e.posilek === meal.id && isVisible(e),
-                  )
-                  return (
-                    <div key={meal.id} className="meal">
-                      <div className="meal-head">
-                        <span>{meal.nazwa}</span>
-                        <button
-                          className="btn btn-small"
-                          aria-label={`Dodaj: ${meal.nazwa}`}
-                          onClick={() => navigate(`plan/${date}/${meal.id}/nowy`)}
-                        >
-                          +
-                        </button>
-                      </div>
-                      {mealEntries.map((entry) => (
-                        <div
-                          key={entry.id}
-                          className={`plan-entry${entry.kupione ? ' bought' : ''}`}
-                          style={{ '--c': ownerOf(entry).color, '--stripe': ownerOf(entry).stripe }}
-                        >
-                          <button
-                            className="plan-entry-main"
-                            onClick={() => navigate(`plan/${date}/${meal.id}/${entry.id}`)}
-                          >
-                            {recipeName(entry.przepisId)}
-                            <small>
-                              <span className="owner">{ownerOf(entry).nazwa}</span> · {peopleLabel(entry.osoby)}
-                              {entry.gotowanieId && ` · gotowanie na ${portionsForLabel(entry.porcjeGotowania)}`}
-                            </small>
-                          </button>
-                          {entry.kupione ? (
-                            <span className="badge badge-done">kupione</span>
-                          ) : (
-                            <button
-                              className="btn btn-small"
-                              aria-pressed={entry.doZakupow}
-                              onClick={() => toggleShopping(entry)}
-                            >
-                              do zakupów
-                            </button>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )
-                })}
+      {entries && (
+        <div
+          className="card day-card"
+          onTouchStart={(e) => (touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
+          onTouchEnd={handleTouchEnd}
+        >
+          {MEALS.map((meal) => {
+            const mealEntries = visibleOn(date).filter((e) => e.posilek === meal.id)
+            return (
+              <div key={meal.id} className="meal">
+                <div className="meal-head">{meal.nazwa}</div>
+                {mealEntries.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className={`plan-entry${entry.kupione ? ' bought' : ''}`}
+                    style={{ '--c': ownerOf(entry).color, '--stripe': ownerOf(entry).stripe }}
+                  >
+                    <button className="plan-entry-main" onClick={() => navigate(`plan/${date}/${meal.id}/${entry.id}`)}>
+                      {recipeName(entry.przepisId)}
+                      <small>
+                        <span className="owner">{ownerOf(entry).nazwa}</span> · {peopleLabel(entry.osoby)}
+                        {entry.gotowanieId && ` · gotowanie na ${portionsForLabel(entry.porcjeGotowania)}`}
+                      </small>
+                    </button>
+                    {entry.kupione ? (
+                      <span className="badge badge-done">kupione</span>
+                    ) : (
+                      <button
+                        className="cart-toggle"
+                        aria-pressed={entry.doZakupow}
+                        aria-label={entry.doZakupow ? 'Do zakupów — odznacz' : 'Dodaj do zakupów'}
+                        onClick={() => toggleShopping(entry)}
+                      >
+                        <Icon name="lista" size={22} />
+                      </button>
+                    )}
+                  </div>
+                ))}
+                <button className="add-meal" onClick={() => navigate(`plan/${date}/${meal.id}/nowy`)}>
+                  + Dodaj {meal.biernik}
+                </button>
               </div>
-            </section>
-          )
-        })}
+            )
+          })}
+        </div>
+      )}
+      <p className="sub swipe-hint">Przesuń palcem w bok, żeby zmienić dzień.</p>
     </>
   )
 }

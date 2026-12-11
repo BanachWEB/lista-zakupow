@@ -30,8 +30,9 @@ const PATHS = {
       <circle cx="18.5" cy="12" r="1.2" />
     </>
   ),
-  // strzałka „dalej”
+  // strzałki „dalej” i „wstecz”
   dalej: <path d="M9 5l7 7-7 7" />,
+  wstecz: <path d="M15 5l-7 7 7 7" />,
 }
 
 export default function Icon({ name, size = 24 }) {

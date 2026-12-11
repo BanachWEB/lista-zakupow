@@ -1,10 +1,11 @@
 // Posiłki i daty dla planu tygodniowego.
 
+// biernik — do napisu „Dodaj kolację”
 export const MEALS = [
-  { id: 'sniadanie', nazwa: 'Śniadanie' },
-  { id: 'obiad', nazwa: 'Obiad' },
-  { id: 'kolacja', nazwa: 'Kolacja' },
-  { id: 'przekaska', nazwa: 'Przekąska' },
+  { id: 'sniadanie', nazwa: 'Śniadanie', biernik: 'śniadanie' },
+  { id: 'obiad', nazwa: 'Obiad', biernik: 'obiad' },
+  { id: 'kolacja', nazwa: 'Kolacja', biernik: 'kolację' },
+  { id: 'przekaska', nazwa: 'Przekąska', biernik: 'przekąskę' },
 ]
 
 // Czy przepis pasuje do filtra (komponent MealFilter).
