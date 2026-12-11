@@ -75,7 +75,7 @@ export default function App() {
       {householdId && page === 'lista' && <ListPage householdId={householdId} userId={user.uid} />}
       {householdId && page === 'przepisy' && <RecipesPage householdId={householdId} />}
       {householdId && page === 'produkty' && <ProductsPage householdId={householdId} />}
-      {householdId && page === 'wiecej' && <MorePage user={user} />}
+      {householdId && page === 'wiecej' && <MorePage user={user} householdId={householdId} />}
 
       {householdId && (
         <nav className="bottom-nav">

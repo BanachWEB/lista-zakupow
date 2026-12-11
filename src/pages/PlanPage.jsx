@@ -6,15 +6,18 @@ import {
   addDays,
   formatDay,
   formatWeek,
+  macrosLabel,
   peopleLabel,
   planOwners,
   portionsForLabel,
   startOfWeek,
+  sumMacros,
   toDateString,
 } from '../lib/plan.js'
 import PlanEntryForm from '../components/PlanEntryForm.jsx'
 import { goBack, navigate, useRoute } from '../lib/nawigacja.js'
 import Icon from '../components/Icon.jsx'
+import DayNutrition from '../components/DayNutrition.jsx'
 
 // Skróty dni tygodnia na pasku (od poniedziałku)
 const WEEKDAYS = ['pn', 'wt', 'śr', 'czw', 'pt', 'sb', 'nd']
@@ -120,7 +123,8 @@ export default function PlanPage({ householdId, userId }) {
       .catch(showError)
   }
 
-  const recipeName = (id) => recipes.find((r) => r.id === id)?.nazwa ?? '(usunięty przepis)'
+  const recipeOf = (id) => recipes.find((r) => r.id === id)
+  const recipeName = (id) => recipeOf(id)?.nazwa ?? '(usunięty przepis)'
   const today = toDateString(new Date())
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
   const day = days[dayIndex]
@@ -129,6 +133,17 @@ export default function PlanPage({ householdId, userId }) {
   const shoppingCount = entries?.filter((e) => e.doZakupow && !e.kupione).length ?? 0
   const isVisible = (entry) => filter === 'wszyscy' || entry.dlaKogo === 'wspolne' || entry.dlaKogo === filter
   const visibleOn = (d) => entries?.filter((e) => e.data === d && isVisible(e)) ?? []
+
+  // Podsumowanie dnia dla każdej osoby: jej posiłki + wspólne, po jednej porcji z każdego.
+  // Przy filtrze osoby — tylko ta osoba.
+  const dayTotals = owners
+    .slice(1)
+    .filter((o) => filter === 'wszyscy' || o.id === filter)
+    .map((o) => {
+      const own = (entries ?? []).filter((e) => e.data === date && (e.dlaKogo === 'wspolne' || e.dlaKogo === o.id))
+      return { owner: o, count: own.length, totals: sumMacros(own.map((e) => recipeOf(e.przepisId))) }
+    })
+    .filter((t) => t.count > 0)
 
   // Przejście o dzień (przesunięcie palcem) — przy końcu tygodnia przechodzi do sąsiedniego tygodnia
   function moveDay(step) {
@@ -225,6 +240,14 @@ export default function PlanPage({ householdId, userId }) {
         {date === today && ' · dziś'}
       </h2>
 
+      {dayTotals.length > 0 && (
+        <div className="card day-totals">
+          {dayTotals.map((t) => (
+            <DayNutrition key={t.owner.id} owner={t.owner} totals={t.totals} goal={household?.cele?.[t.owner.id]} />
+          ))}
+        </div>
+      )}
+
       {entries === null && <p>Ładowanie planu…</p>}
       {entries && (
         <div
@@ -249,6 +272,7 @@ export default function PlanPage({ householdId, userId }) {
                         <span className="owner">{ownerOf(entry).nazwa}</span> · {peopleLabel(entry.osoby)}
                         {entry.gotowanieId && ` · gotowanie na ${portionsForLabel(entry.porcjeGotowania)}`}
                       </small>
+                      <small className="entry-macros">{macrosLabel(recipeOf(entry.przepisId)?.naPorcje)}</small>
                     </button>
                     {entry.kupione ? (
                       <span className="badge badge-done">kupione</span>

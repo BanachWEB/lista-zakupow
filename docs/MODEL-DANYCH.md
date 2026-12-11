@@ -19,6 +19,7 @@ gospodarstwa/{gospodarstwoId}
   "czlonkowie": ["<uid moje>", "<uid partnerki>"],
   "osoby": { "<uid moje>": "Ja", "<uid partnerki>": "Partnerka" },
   "domyslneOsoby": { "sniadanie": 2, "obiad": 2, "kolacja": 1, "przekaska": 1 },
+  "cele": { "<uid moje>": { "kcal": 2400, "bialko": 150, "tluszcz": 80, "wegle": 260 } },
   "sklep": {
     "nazwa": "Lidl",
     "sekcje": [
@@ -29,6 +30,7 @@ gospodarstwa/{gospodarstwoId}
 }
 ```
 - `sklep.sekcje` — kolejność w tablicy = kolejność trasy przez sklep. Źródło: `dane-startowe/sklep.json`.
+- `cele` — cele dzienne każdej osoby (kcal, makro w gramach) do pasków postępu na planie; ustawiane w „Więcej → Cele dzienne”. Puste pole = `null` (bez paska).
 
 ## produkty/{produktId}
 

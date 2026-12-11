@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { addDoc, collection, deleteDoc, doc, updateDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { normalizeText } from '../lib/produkty.js'
-import { MEALS, addDays, daysLabel, formatDay, matchesMeal, peopleLabel, portionsForLabel, portionsLabel, toDateString } from '../lib/plan.js'
+import { MEALS, addDays, macrosLabel, daysLabel, formatDay, matchesMeal, peopleLabel, portionsForLabel, portionsLabel, toDateString } from '../lib/plan.js'
 import MealFilter from './MealFilter.jsx'
 import { useFormScreen } from '../lib/nawigacja.js'
 
@@ -117,7 +117,7 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
     <button key={r.id} className="row" onClick={() => chooseRecipe(r.id)}>
       <span className="row-main">
         {r.nazwa}
-        <small>{r.porcje ? `porcje w przepisie: ${r.porcje}` : 'brak liczby porcji'}</small>
+        <small>{macrosLabel(r.naPorcje)}</small>
       </span>
     </button>
   )
@@ -166,7 +166,11 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
             <div className="row">
               <span className="row-main">
                 {recipe.nazwa}
-                <small>{recipe.porcje ? `porcje w przepisie: ${recipe.porcje}` : 'brak liczby porcji'}</small>
+                <small>
+                  {macrosLabel(recipe.naPorcje)} na porcję
+                  <br />
+                  {recipe.porcje ? `porcje w przepisie: ${recipe.porcje}` : 'brak liczby porcji'}
+                </small>
               </span>
               <button className="btn" onClick={() => setRecipeId(null)}>
                 Zmień

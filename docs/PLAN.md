@@ -60,6 +60,7 @@ Dopracowanie tego, jak wszystko działa i wygląda, zanim zajmiemy się instalac
   - [x] Fundamenty: przycisk Wstecz, menu z ikonami i „Więcej”, przyklejone przyciski, większe przyciski, bezpieczny obszar ekranu
   - [x] Lista zakupów: dopisywanie przy dolnej krawędzi, „Cofnij” po odhaczeniu, tworzenie listy z grupą „sprawdź w domu”, pusty stan z przyciskiem do planu
   - [x] Plan: pasek tygodnia i widok dnia
+  - [x] Plan: kcal i makro przy posiłku, podsumowanie dnia dla każdej osoby z paskami postępu względem celów dziennych (cele w „Więcej”; przeniesione z „Na później”, 2026-12-11)
   - [x] Przepisy i produkty: wyszukiwarka, dodawanie produktu, bogatsze wiersze, makro w podglądzie zaokrąglone i z przecinkiem
   - [ ] Wykończenie: panele od dołu, komunikaty zamiast okienek, animacje, ekran logowania
 - [ ] Zdecydować o drugiej jednostce z przelicznikiem (z „Na później”), jeśli przeszkadza na prawdziwych listach
@@ -76,7 +77,7 @@ Odłożone na później (decyzja 2026-12-11). Do tego czasu aplikacja działa w 
 
 (pomysły spoza bieżącego etapu — zapisujemy tutaj, nie wdrażamy od razu)
 
-- Kalorie i makro w planie (moja porcja)
+- Automatyczne układanie planu albo podpowiadanie, co wstawić w dany posiłek (np. pod kcal i makro)
 - Przypomnienia o kończących się produktach (np. oliwa)
 - Pamiętanie zapasów w domu
 - Kilka sklepów z różnymi trasami

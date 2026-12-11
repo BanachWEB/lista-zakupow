@@ -1034,3 +1034,126 @@ label.row.item input:checked::after {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Plan: kcal i makro dnia dla każdej osoby (paski jak w Fitatu) */
+.day-totals {
+  margin-bottom: 12px;
+  padding: 4px 16px;
+}
+
+.nutrition {
+  padding: 12px 0;
+}
+
+.nutrition + .nutrition {
+  border-top: 1px solid var(--line);
+}
+
+.nutrition-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.nutrition-head .owner {
+  color: var(--c);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.nutrition-head b {
+  color: var(--ink);
+  font-size: 20px;
+}
+
+.nutrition-left {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.nutrition-left.over {
+  color: var(--red);
+}
+
+.fill.over {
+  background: var(--red);
+}
+
+.macro-bars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.macro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.macro small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.macro .track {
+  height: 6px;
+}
+
+.nutrition-set {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+/* kcal i makro porcji pod nazwą posiłku */
+.plan-entry .entry-macros {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cele dzienne: kcal + podział w procentach */
+.goal-card {
+  padding: 4px 16px 12px;
+}
+
+.goal-macro {
+  display: grid;
+  grid-template-columns: 1fr auto 64px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.goal-macro b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.percent-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.percent-input .input {
+  width: 64px;
+  text-align: center;
+}
+
+.goal-sum {
+  margin: 6px 0 0;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.goal-sum.over {
+  color: var(--red);
+}

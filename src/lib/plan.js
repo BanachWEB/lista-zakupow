@@ -1,4 +1,26 @@
 // Posiłki i daty dla planu tygodniowego.
+import { formatNumber } from './produkty.js'
+
+// Kcal i makro jednej porcji przepisu, krótko: „518 kcal · B 47,9 · T 23,3 · W 24,8”
+export function macrosLabel(m) {
+  if (m?.kcal == null) return 'brak kcal'
+  const part = (letter, value) => (value != null ? ` · ${letter} ${formatNumber(value)}` : '')
+  return `${formatNumber(m.kcal, 0)} kcal${part('B', m.bialko)}${part('T', m.tluszcz)}${part('W', m.wegle)}`
+}
+
+// Suma kcal i makro z kilku przepisów — każdy liczony jako jedna porcja (tyle zjada jedna osoba).
+// missing = ile przepisów nie ma wpisanych kcal (suma jest wtedy niepełna).
+export function sumMacros(recipes) {
+  const total = { kcal: 0, bialko: 0, tluszcz: 0, wegle: 0, missing: 0 }
+  for (const r of recipes) {
+    if (r?.naPorcje?.kcal == null) {
+      total.missing++
+      continue
+    }
+    for (const key of ['kcal', 'bialko', 'tluszcz', 'wegle']) total[key] += r.naPorcje[key] ?? 0
+  }
+  return total
+}
 
 // biernik — do napisu „Dodaj kolację”
 export const MEALS = [
