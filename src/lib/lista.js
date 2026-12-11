@@ -78,9 +78,12 @@ export function formatAmount(ilosc, jednostka) {
   return `${String(ilosc).replace('.', ',')} ${UNIT_LABELS[jednostka] ?? jednostka ?? ''}`.trim()
 }
 
-// „jajka 250 · makaron 500” — skąd pochodzi pozycja (jednostka jest przy ilości łącznej)
+// Skąd pochodzi pozycja. Jedno danie → sama nazwa („hawajska”), bo ilość jest już obok.
+// Kilka dań → z podziałem ilości („jajka 250 · makaron 500”; jednostka jest przy ilości łącznej).
 export function formatSources(zrodla) {
-  return (zrodla ?? []).map((s) => `${s.skrot} ${String(s.ilosc).replace('.', ',')}`).join(' · ')
+  const sources = zrodla ?? []
+  if (sources.length === 1) return sources[0].skrot
+  return sources.map((s) => `${s.skrot} ${String(s.ilosc).replace('.', ',')}`).join(' · ')
 }
 
 // Nazwa listy z zakresu dat posiłków, np. „Zakupy 7–9 gru”
