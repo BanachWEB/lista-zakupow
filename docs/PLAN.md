@@ -36,13 +36,20 @@ Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestow
 - [x] Dodawanie posiłku na kilka dni z rzędu (jedno gotowanie, resztki porcji)
 - [x] Podział planu na domowników: „Dla kogo” (wspólne / osoba), kolory na planie, filtr osób
 
-## Etap 4 — Lista zakupów ⬅️ teraz
+## Etap 4 — Lista zakupów ✅
 
 - [x] Tworzenie listy z zaznaczonych posiłków (sumowanie, przeliczanie porcji)
 - [x] Odhaczanie „mam w domu” przy tworzeniu listy, dopisywanie ręcznych pozycji
 - [x] Sortowanie: trasa / tematycznie
-- [ ] Odhaczanie na żywo na dwóch telefonach, „Kupione” na dole
+- [x] Odhaczanie na żywo na dwóch telefonach, „Kupione” na dole
 - [x] Oznaczanie posiłków w planie jako kupione
+
+## Przegląd wyglądu ⬅️ teraz
+
+Po etapie 4, z doświadczeniem z prawdziwych zakupów. Uwagi do wyglądu zbieramy tutaj.
+
+- [ ] Zebrać uwagi po pierwszych zakupach z aplikacją
+- [ ] Poprawić wygląd i wygodę (plan, lista, formularze)
 
 ## Etap 5 — PWA i offline
 
