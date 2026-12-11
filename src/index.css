@@ -1434,3 +1434,25 @@ label.row.item input:checked::after {
 .scale-box b {
   color: var(--green);
 }
+
+.scale-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.scale-field {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.scale-field .input {
+  flex: 1;
+  min-width: 0;
+}

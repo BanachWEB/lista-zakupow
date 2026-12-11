@@ -42,6 +42,9 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
   const [error, setError] = useState(null)
   // Ile razy przeliczono przepis w tym formularzu (do podpowiedzi „Przeliczono ×3”)
   const [scaled, setScaled] = useState(1)
+  // Pola przeliczania: własny mnożnik (np. „1,5”) albo docelowe kcal na porcję (np. „600”)
+  const [customFactor, setCustomFactor] = useState('')
+  const [targetKcal, setTargetKcal] = useState('')
 
   function update(field, value) {
     setForm({ ...form, [field]: value })
@@ -60,12 +63,33 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
       const rounded = Math.round(value * factor * 10 ** digits) / 10 ** digits
       return String(rounded).replace('.', ',')
     }
+    // Zaokrąglenie składników: gramy i mililitry od 10 w górę do pełnych, sztuki do 0,1
+    const ingredientDigits = (s) => {
+      if (s.jednostka === 'szt' || s.jednostka === 'opak') return 1
+      return (parseNumber(s.ilosc) ?? 0) * factor >= 10 ? 0 : 1
+    }
     setForm({
       ...form,
-      skladniki: form.skladniki.map((s) => ({ ...s, ilosc: scale(s.ilosc, 2) })),
+      skladniki: form.skladniki.map((s) => ({ ...s, ilosc: scale(s.ilosc, ingredientDigits(s)) })),
       naPorcje: Object.fromEntries(MACROS.map((m) => [m.id, scale(form.naPorcje[m.id], m.id === 'kcal' ? 0 : 1)])),
     })
     setScaled(scaled * factor)
+  }
+
+  function applyCustomFactor() {
+    const factor = parseNumber(customFactor)
+    if (!(factor > 0)) return
+    scaleRecipe(factor)
+    setCustomFactor('')
+  }
+
+  // Porcja dopasowana do kcal: mnożnik = docelowe kcal ÷ obecne kcal porcji
+  function applyTargetKcal() {
+    const target = parseNumber(targetKcal)
+    const current = parseNumber(form.naPorcje.kcal)
+    if (!(target > 0) || !(current > 0)) return
+    scaleRecipe(target / current)
+    setTargetKcal('')
   }
 
   function selectProduct(index, productId) {
@@ -240,20 +264,73 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
       <div className="scale-box">
         <p>
           Porcja za mała albo za duża? Przelicz cały przepis — składniki i kcal na porcję.
-          {scaled !== 1 && <b> Przeliczono ×{String(Math.round(scaled * 100) / 100).replace('.', ',')} — sprawdź i zapisz.</b>}
+          {scaled !== 1 && (
+            <b> Przeliczono ×{String(Math.round(scaled * 100) / 100).replace('.', ',')} — sprawdź i zapisz.</b>
+          )}
         </p>
         <div className="segmented">
           {[
             { factor: 0.5, label: '×½' },
+            { factor: 1.5, label: '×1½' },
             { factor: 2, label: '×2' },
             { factor: 3, label: '×3' },
-            { factor: 4, label: '×4' },
           ].map((option) => (
             <button key={option.label} type="button" className="btn btn-small" onClick={() => scaleRecipe(option.factor)}>
               {option.label}
             </button>
           ))}
         </div>
+
+        {/* Dowolny mnożnik, np. 2,5 albo 0,75 */}
+        <div className="scale-row">
+          <label className="scale-field">
+            <span>×</span>
+            <input
+              className="input"
+              inputMode="decimal"
+              placeholder="np. 2,5"
+              aria-label="Własny mnożnik"
+              value={customFactor}
+              onChange={(e) => setCustomFactor(e.target.value)}
+              // Enter przelicza zamiast zapisywać cały formularz
+              onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), applyCustomFactor())}
+            />
+          </label>
+          <button
+            type="button"
+            className="btn btn-small"
+            disabled={!(parseNumber(customFactor) > 0)}
+            onClick={applyCustomFactor}
+          >
+            Przelicz
+          </button>
+        </div>
+
+        {/* Porcja dopasowana do kcal (np. „chcę 600 kcal na porcję”) */}
+        {parseNumber(form.naPorcje.kcal) > 0 && (
+          <div className="scale-row">
+            <label className="scale-field">
+              <input
+                className="input"
+                inputMode="numeric"
+                placeholder="np. 600"
+                aria-label="Docelowe kcal na porcję"
+                value={targetKcal}
+                onChange={(e) => setTargetKcal(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), applyTargetKcal())}
+              />
+              <span>kcal na porcję</span>
+            </label>
+            <button
+              type="button"
+              className="btn btn-small"
+              disabled={!(parseNumber(targetKcal) > 0)}
+              onClick={applyTargetKcal}
+            >
+              Dopasuj
+            </button>
+          </div>
+        )}
       </div>
 
       <p className="field-label">Składniki</p>
