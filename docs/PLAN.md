@@ -44,13 +44,13 @@ Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestow
 - [x] Odhaczanie na żywo na dwóch telefonach, „Kupione” na dole
 - [x] Oznaczanie posiłków w planie jako kupione
 
-## Etap 5 — Kopia zapasowa ⬅️ teraz
+## Etap 5 — Kopia zapasowa ✅
 
 Najpierw, bo chroni dane, które już wpisujemy (przepisy, produkty, plan).
 
-- [ ] GitHub Actions: codzienny eksport Firestore → JSON do prywatnego repozytorium `lista-zakupow-dane`
+- [x] GitHub Actions: codzienny eksport Firestore → JSON do prywatnego repozytorium `lista-zakupow-dane`
 
-## Etap 6 — PWA i offline
+## Etap 6 — PWA i offline ⬅️ teraz
 
 W międzyczasie robimy pierwsze zakupy z aplikacją i zapisujemy uwagi do wyglądu.
 

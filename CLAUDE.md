@@ -60,8 +60,9 @@ src/
   lib/             firebase.js, obliczenia (np. sumowanie listy), pomocnicze funkcje
 public/            ikony PWA
 dane-startowe/     JSON do jednorazowego załadowania do Firestore (sklep, przepisy)
+skrypty/           skrypt kopii zapasowej (uruchamiany z repozytorium lista-zakupow-dane)
 docs/              WIZJA, PLAN, MODEL-DANYCH, referencje
-.github/workflows/ wdrażanie na Pages + kopia zapasowa
+.github/workflows/ wdrażanie na Pages (workflow kopii jest w lista-zakupow-dane)
 ```
 
 ## Logika listy zakupów (kluczowe)
@@ -86,3 +87,4 @@ docs/              WIZJA, PLAN, MODEL-DANYCH, referencje
 - 2026-12: Import z Fitatu przez `dane-startowe/mapowanie-fitatu.json` + `importuj-fitatu.js` (próba bez `--zapisz`). Produkty ogólne bez marek; każdy rodzaj ryżu i makaronu osobno; czosnek w główkach (8 ząbków = 1 szt); jaja, cebula, cytryna, papryka itp. w sztukach. Zgadywane miejsca w sklepie → `niepotwierdzone: true`.
 - 2026-12: Posiłek można dodać od razu na kilka dni z rzędu (podpowiedź: porcje ÷ osoby). Takie wpisy to jedno „gotowanie” (`gotowanieId`, `porcjeGotowania`) — lista kupuje cały przepis raz. Pojedynczy dzień kupuje tylko część przepisu (osoby/porcje).
 - 2026-12: Podział planu na domowników przeniesiony z „Na później” do wersji 1: wybór „Dla kogo” (wspólne / osoba) przy posiłku, kolor osoby na planie, filtr „Wszyscy / osoba”. Imiona w `gospodarstwo.osoby` wpisują się same z konta Google przy logowaniu. Lista zakupów pozostaje wspólna.
+- 2026-12: Kopia zapasowa: workflow w prywatnym repozytorium `lista-zakupow-dane` (nie tutaj), bo GitHub wyłącza zaplanowane workflowy w publicznych repo po 60 dniach bez zmian. Codziennie 2:30 UTC pobiera `skrypty/kopia-zapasowa.js` z tego repo, zapisuje całą bazę do `kopia.json` i commituje tylko przy zmianach. Klucz w Secret `FIREBASE_SERVICE_ACCOUNT` tego prywatnego repo.
