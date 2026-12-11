@@ -56,8 +56,8 @@ Mam skłonność do bałaganu w projektach i do rozbudowywania wszystkiego za wc
 ```
 src/
   components/      komponenty React (jeden komponent = jeden plik)
-  pages/           główne widoki: Przepisy, Plan, Lista
-  lib/             firebase.js, obliczenia (np. sumowanie listy), pomocnicze funkcje
+  pages/           główne widoki: Plan, Lista, Przepisy, Produkty, Więcej
+  lib/             firebase.js, nawigacja.js, obliczenia (np. sumowanie listy), pomocnicze funkcje
 public/            ikony PWA
 dane-startowe/     JSON do jednorazowego załadowania do Firestore (sklep, przepisy)
 skrypty/           skrypt kopii zapasowej (uruchamiany z repozytorium lista-zakupow-dane)
@@ -88,3 +88,5 @@ docs/              WIZJA, PLAN, MODEL-DANYCH, referencje
 - 2026-12: Posiłek można dodać od razu na kilka dni z rzędu (podpowiedź: porcje ÷ osoby). Takie wpisy to jedno „gotowanie” (`gotowanieId`, `porcjeGotowania`) — lista kupuje cały przepis raz. Pojedynczy dzień kupuje tylko część przepisu (osoby/porcje).
 - 2026-12: Podział planu na domowników przeniesiony z „Na później” do wersji 1: wybór „Dla kogo” (wspólne / osoba) przy posiłku, kolor osoby na planie, filtr „Wszyscy / osoba”. Imiona w `gospodarstwo.osoby` wpisują się same z konta Google przy logowaniu. Lista zakupów pozostaje wspólna.
 - 2026-12: Kopia zapasowa: workflow w prywatnym repozytorium `lista-zakupow-dane` (nie tutaj), bo GitHub wyłącza zaplanowane workflowy w publicznych repo po 60 dniach bez zmian. Codziennie 2:30 UTC pobiera `skrypty/kopia-zapasowa.js` z tego repo, zapisuje całą bazę do `kopia.json` i commituje tylko przy zmianach. Klucz w Secret `FIREBASE_SERVICE_ACCOUNT` tego prywatnego repo.
+- 2026-12: Nawigacja przez adres po „#” (`src/lib/nawigacja.js`, bez biblioteki): każdy ekran ma adres (np. `#/przepisy/<id>/edycja`, `#/plan/<data>/<posiłek>/nowy`), więc „Wstecz” w telefonie cofa o ekran. Przyciski „Wróć”/„Anuluj” używają `goBack(fallback)`. Formularze wołają `useFormScreen()` — chowa dolne menu, przyciski w `.action-bar` przyklejone do dołu.
+- 2026-12: Dolne menu: Plan, Lista, Przepisy, Więcej (ikony SVG w `Icon.jsx`, bez biblioteki). Produkty i konto (wylogowanie) są w „Więcej”.

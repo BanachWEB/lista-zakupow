@@ -4,12 +4,14 @@ import { db } from '../lib/firebase.js'
 import { CATEGORIES } from '../lib/produkty.js'
 import { GROUP_COLORS, formatAmount, formatSources } from '../lib/lista.js'
 import ManualItemForm from './ManualItemForm.jsx'
+import { goBack, navigate, useRoute } from '../lib/nawigacja.js'
 
 // Lista w sklepie: odhaczanie na żywo na obu telefonach, sortowanie trasa/tematycznie, „Kupione” na dole.
 export default function ShoppingList({ householdId, list, sections, people, products, userId }) {
   const [items, setItems] = useState(null)
   const [hideBought, setHideBought] = useState(false)
-  const [adding, setAdding] = useState(false)
+  // Dopisywanie pozycji: #/lista/dopisz
+  const adding = useRoute()[1] === 'dopisz'
   const [error, setError] = useState(null)
 
   const listRef = doc(db, 'gospodarstwa', householdId, 'listy', list.id)
@@ -124,9 +126,9 @@ export default function ShoppingList({ householdId, list, sections, people, prod
       </div>
 
       {adding ? (
-        <ManualItemForm listRef={listRef} products={products} onClose={() => setAdding(false)} />
+        <ManualItemForm listRef={listRef} products={products} onClose={() => goBack('lista')} />
       ) : (
-        <button className="btn" onClick={() => setAdding(true)}>
+        <button className="btn" onClick={() => navigate('lista/dopisz')}>
           + Dopisz
         </button>
       )}

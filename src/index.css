@@ -29,7 +29,8 @@ body {
 .wrap {
   max-width: 640px;
   margin: 0 auto;
-  padding: 20px max(4vw, 14px) 60px;
+  /* env(safe-area-inset-*) = margines na wycięcie ekranu / pasek gestów w telefonie */
+  padding: calc(20px + env(safe-area-inset-top)) max(4vw, 14px) 60px;
 }
 
 h1 {
@@ -45,26 +46,32 @@ h1 {
   font-size: 15px;
 }
 
-.topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
 /* Przyciski: zaokrąglone „pigułki” jak w referencji */
 .btn {
   font: 600 14px Figtree, system-ui, sans-serif;
-  min-height: 40px;
-  padding: 0 14px;
+  min-height: 44px; /* minimalny wygodny cel dla palca */
+  padding: 0 16px;
   border-radius: 99px;
   border: 1.5px solid var(--line);
   background: var(--paper);
   color: var(--ink);
+  white-space: nowrap;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s;
+}
+
+/* Reakcja pod palcem: przycisk lekko się „wciska”, wiersz listy podświetla */
+.btn:active {
+  transform: scale(0.97);
+}
+
+button.row {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.row:active {
+  background: var(--bg);
 }
 
 .btn-primary {
@@ -328,8 +335,8 @@ button.row {
 }
 
 .btn-small {
-  min-height: 36px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 14px;
 }
 
 .plan-entry {
@@ -541,6 +548,7 @@ label.row.item.ok .item-name {
   padding-bottom: 96px;
 }
 
+/* Dolne menu: ikona + podpis, aktywna zakładka z „pigułką” pod ikoną */
 .bottom-nav {
   position: fixed;
   left: 0;
@@ -549,30 +557,105 @@ label.row.item.ok .item-name {
   z-index: 10;
   display: flex;
   justify-content: center;
-  gap: 8px;
-  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   background: var(--paper);
   border-top: 1px solid var(--line);
 }
 
 .bottom-nav button {
   flex: 1;
-  max-width: 200px;
-  min-height: 48px;
+  max-width: 160px;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   border: 0;
-  border-radius: 12px;
   background: none;
   color: var(--muted);
-  font: 600 15px Figtree, system-ui, sans-serif;
+  font: 600 12px Figtree, system-ui, sans-serif;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 30px;
+  border-radius: 99px;
+  transition: background 0.2s;
 }
 
 .bottom-nav button[aria-current='page'] {
-  background: var(--bg);
   color: var(--green);
 }
 
-/* Filtr rodzaju posiłku nad listą przepisów */
+.bottom-nav button[aria-current='page'] .nav-icon {
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+}
+
+/* Filtr rodzaju posiłku: jedna linia przewijana w bok (zamiast zawijania na dwie) */
 .meal-filter {
-  margin: 16px 0 4px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 16px calc(-1 * max(4vw, 14px)) 4px;
+  padding: 0 max(4vw, 14px);
+}
+
+.meal-filter::-webkit-scrollbar {
+  display: none;
+}
+
+/* Przyciski filtra nie ściskają się (napisy całe) — rząd przewija się w bok */
+.meal-filter .btn {
+  flex: none;
+}
+
+/* Konto w zakładce „Więcej” */
+.avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--line);
+  font-weight: 800;
+  object-fit: cover;
+}
+
+.row-danger {
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* Przyciski formularza na stałe przy dolnej krawędzi ekranu — zawsze w tym samym miejscu pod kciukiem.
+   Boczne odstępy jak w .wrap (na szerokim ekranie przyciski zostają w kolumnie 640 px). */
+.action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 12px max(4vw, 14px, calc(50% - 320px + 14px)) calc(12px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+
+.action-bar .btn-primary {
+  flex: 1;
+}
+
+/* W formularzu dolne menu znika (lib/nawigacja.js → useFormScreen) */
+.form-open .bottom-nav {
+  display: none;
+}
+
+/* miejsce na przyklejone przyciski, żeby nie zasłaniały końca formularza */
+.form-open .wrap {
+  padding-bottom: calc(100px + env(safe-area-inset-bottom));
 }

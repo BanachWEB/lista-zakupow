@@ -3,6 +3,7 @@ import { deleteDoc, doc, setDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { UNIT_LABELS, makeUniqueId, parseNumber } from '../lib/produkty.js'
 import { MEALS } from '../lib/plan.js'
+import { currentPath, goBack, navigate, useFormScreen, useRoute } from '../lib/nawigacja.js'
 import ProductPicker from './ProductPicker.jsx'
 import ProductForm from './ProductForm.jsx'
 
@@ -18,8 +19,11 @@ const emptyIngredient = () => ({ key: crypto.randomUUID(), produktId: null, ilos
 
 // Dodawanie (recipe = null) albo edycja przepisu.
 // productUnits — w jakiej jednostce produkt jest w innych przepisach (żeby pozycje sumowały się na liście).
-export default function RecipeForm({ recipe, recipes, products, productUnits, sections, householdId, onClose }) {
+export default function RecipeForm({ recipe, recipes, products, productUnits, sections, householdId, onClose, onCancel }) {
   const isNew = !recipe
+  useFormScreen()
+  // Nowy produkt otwiera się jako osobny ekran (…/produkt), żeby „Wstecz” wracało do przepisu
+  const productScreen = useRoute().at(-1) === 'produkt'
   // W formularzu liczby trzymamy jako tekst (żeby dało się wpisać np. „1,5”); zamieniamy je przy zapisie
   const [form, setForm] = useState(() => ({
     nazwa: recipe?.nazwa ?? '',
@@ -98,8 +102,13 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
     onClose(null)
   }
 
+  function openNewProduct(index, nazwa) {
+    setNewProduct({ index, nazwa })
+    navigate(`${currentPath()}/produkt`)
+  }
+
   // Ekran dodawania nowego produktu — formularz przepisu czeka „pod spodem” ze wszystkim, co już wpisane
-  if (newProduct) {
+  if (newProduct && productScreen) {
     return (
       <ProductForm
         product={{ nazwa: newProduct.nazwa }}
@@ -110,6 +119,7 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
         onClose={(productId) => {
           if (productId) selectProduct(newProduct.index, productId)
           setNewProduct(null)
+          goBack(currentPath().replace(/\/produkt$/, ''))
         }}
       />
     )
@@ -117,7 +127,7 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
 
   return (
     <form onSubmit={handleSubmit}>
-      <button type="button" className="btn" onClick={() => onClose(recipe?.id ?? null)}>
+      <button type="button" className="btn" onClick={onCancel}>
         ← Wróć
       </button>
       <h1 style={{ marginTop: 16 }}>{isNew ? 'Nowy przepis' : 'Edycja przepisu'}</h1>
@@ -194,7 +204,7 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
               products={products}
               productId={ingredient.produktId}
               onSelect={(productId) => selectProduct(index, productId)}
-              onCreate={(nazwa) => setNewProduct({ index, nazwa })}
+              onCreate={(nazwa) => openNewProduct(index, nazwa)}
             />
             <div className="ingredient-amount">
               <input
@@ -238,11 +248,11 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
 
       {error && <p className="warning">{error}</p>}
 
-      <div className="actions">
+      <div className="actions action-bar">
         <button type="submit" className="btn btn-primary">
           {isNew ? 'Dodaj przepis' : 'Zapisz'}
         </button>
-        <button type="button" className="btn" onClick={() => onClose(recipe?.id ?? null)}>
+        <button type="button" className="btn" onClick={onCancel}>
           Anuluj
         </button>
       </div>

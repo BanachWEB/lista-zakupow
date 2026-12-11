@@ -55,8 +55,13 @@ Najpierw, bo chroni dane, które już wpisujemy (przepisy, produkty, plan).
 
 Dopracowanie tego, jak wszystko działa i wygląda, zanim zajmiemy się instalacją na telefonie.
 
-- [ ] Przejść przez aplikację ekran po ekranie i zebrać uwagi (plan, lista, przepisy, produkty, formularze)
-- [ ] Poprawić wygląd i wygodę
+- [x] Przejść przez aplikację ekran po ekranie i zebrać uwagi (plan, lista, przepisy, produkty, formularze)
+- [ ] Poprawić wygląd i wygodę, po kolei:
+  - [x] Fundamenty: przycisk Wstecz, menu z ikonami i „Więcej”, przyklejone przyciski, większe przyciski, bezpieczny obszar ekranu
+  - [ ] Lista zakupów: dopisywanie przy dolnej krawędzi, „Cofnij” po odhaczeniu, tworzenie listy z grupą „sprawdź w domu”, pusty stan z przyciskiem do planu
+  - [ ] Plan: pasek tygodnia i widok dnia
+  - [ ] Przepisy i produkty: wyszukiwarka, dodawanie produktu, bogatsze wiersze, makro w podglądzie zaokrąglone i z przecinkiem
+  - [ ] Wykończenie: panele od dołu, komunikaty zamiast okienek, animacje, ekran logowania
 - [ ] Zdecydować o drugiej jednostce z przelicznikiem (z „Na później”), jeśli przeszkadza na prawdziwych listach
 
 ## Etap 7 — PWA i offline

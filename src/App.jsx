@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { onAuthStateChanged, signOut } from 'firebase/auth'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { onAuthStateChanged } from 'firebase/auth'
 import { collection, getDocs, query, updateDoc, where } from 'firebase/firestore'
 import { auth, db } from './lib/firebase.js'
 import LoginScreen from './components/LoginScreen.jsx'
@@ -7,14 +7,18 @@ import RecipesPage from './pages/RecipesPage.jsx'
 import ProductsPage from './pages/ProductsPage.jsx'
 import PlanPage from './pages/PlanPage.jsx'
 import ListPage from './pages/ListPage.jsx'
+import MorePage from './pages/MorePage.jsx'
+import Icon from './components/Icon.jsx'
+import { currentPath, navigate, savedScroll, useRoute } from './lib/nawigacja.js'
 
-// Zakładki w dolnym menu
-const PAGES = [
+// Zakładki w dolnym menu. Produkty są w „Więcej” (rzadziej używane), więc wtedy podświetla się „Więcej”.
+const TABS = [
   { id: 'plan', nazwa: 'Plan' },
   { id: 'lista', nazwa: 'Lista' },
   { id: 'przepisy', nazwa: 'Przepisy' },
-  { id: 'produkty', nazwa: 'Produkty' },
+  { id: 'wiecej', nazwa: 'Więcej', pages: ['wiecej', 'produkty'] },
 ]
+const PAGE_IDS = ['plan', 'lista', 'przepisy', 'wiecej', 'produkty']
 
 export default function App() {
   // undefined = jeszcze sprawdzamy, null = niezalogowany, obiekt = zalogowany użytkownik
@@ -22,7 +26,16 @@ export default function App() {
   // undefined = jeszcze szukamy, null = brak gospodarstwa, tekst = id gospodarstwa
   const [householdId, setHouseholdId] = useState(undefined)
   const [error, setError] = useState(null)
-  const [page, setPage] = useState('plan')
+  // Ekran z adresu po „#” (np. #/przepisy/frittata) — patrz lib/nawigacja.js
+  const route = useRoute()
+  const page = PAGE_IDS.includes(route[0]) ? route[0] : 'plan'
+  const path = route.join('/')
+
+  // Po zmianie ekranu: powrót „Wstecz” wraca do zapamiętanego miejsca listy, nowy ekran — na górę.
+  // useLayoutEffect działa przed narysowaniem ekranu, więc nie widać przeskoku.
+  useLayoutEffect(() => {
+    window.scrollTo(0, savedScroll(currentPath()))
+  }, [path])
 
   useEffect(() => {
     // Firebase woła tę funkcję przy starcie i przy każdym zalogowaniu/wylogowaniu
@@ -55,27 +68,33 @@ export default function App() {
 
   return (
     <main className="wrap">
-      <div className="topbar">
-        <span>{user.displayName}</span>
-        <button className="btn" onClick={() => signOut(auth)}>
-          Wyloguj
-        </button>
-      </div>
       {error && <p>Błąd dostępu do bazy: {error}</p>}
       {householdId === undefined && !error && <p>Ładowanie…</p>}
       {householdId === null && <p>Nie należysz do żadnego gospodarstwa.</p>}
       {householdId && page === 'plan' && <PlanPage householdId={householdId} userId={user.uid} />}
       {householdId && page === 'lista' && <ListPage householdId={householdId} userId={user.uid} />}
-      {householdId && page === 'przepisy' &&<RecipesPage householdId={householdId} />}
+      {householdId && page === 'przepisy' && <RecipesPage householdId={householdId} />}
       {householdId && page === 'produkty' && <ProductsPage householdId={householdId} />}
+      {householdId && page === 'wiecej' && <MorePage user={user} />}
 
       {householdId && (
         <nav className="bottom-nav">
-          {PAGES.map((p) => (
-            <button key={p.id} aria-current={page === p.id ? 'page' : undefined} onClick={() => setPage(p.id)}>
-              {p.nazwa}
-            </button>
-          ))}
+          {TABS.map((tab) => {
+            const active = (tab.pages ?? [tab.id]).includes(page)
+            return (
+              <button
+                key={tab.id}
+                aria-current={active ? 'page' : undefined}
+                // Stuknięcie w aktywną zakładkę wraca na jej główny ekran (np. z podglądu przepisu do listy)
+                onClick={() => (path !== tab.id ? navigate(tab.id) : window.scrollTo({ top: 0, behavior: 'smooth' }))}
+              >
+                <span className="nav-icon">
+                  <Icon name={tab.id} />
+                </span>
+                {tab.nazwa}
+              </button>
+            )
+          })}
         </nav>
       )}
     </main>

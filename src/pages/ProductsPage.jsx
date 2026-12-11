@@ -3,13 +3,15 @@ import { collection, doc, onSnapshot } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { categoryName, normalizeText } from '../lib/produkty.js'
 import ProductForm from '../components/ProductForm.jsx'
+import { goBack, navigate, useRoute } from '../lib/nawigacja.js'
 
 export default function ProductsPage({ householdId }) {
   const [products, setProducts] = useState(null)
   const [sections, setSections] = useState([])
   const [search, setSearch] = useState('')
   const [onlyUnconfirmed, setOnlyUnconfirmed] = useState(false)
-  const [editingId, setEditingId] = useState(null)
+  // #/produkty = lista, #/produkty/<id> = edycja produktu
+  const [, editingId] = useRoute()
   const [error, setError] = useState(null)
 
   useEffect(() => {
@@ -41,7 +43,7 @@ export default function ProductsPage({ householdId }) {
         product={editing}
         sections={sections}
         householdId={householdId}
-        onClose={() => setEditingId(null)}
+        onClose={() => goBack('produkty')}
       />
     )
   }
@@ -60,7 +62,10 @@ export default function ProductsPage({ householdId }) {
 
   return (
     <>
-      <h1>Produkty</h1>
+      <button className="btn" onClick={() => goBack('wiecej')}>
+        ← Więcej
+      </button>
+      <h1 style={{ marginTop: 16 }}>Produkty</h1>
       <p className="sub">
         {products.length} w bazie · {unconfirmedCount} z miejscem do sprawdzenia
       </p>
@@ -85,7 +90,7 @@ export default function ProductsPage({ householdId }) {
             <h2 className="group-title">{group.nazwa}</h2>
             <div className="card">
               {group.items.map((product) => (
-                <button key={product.id} className="row" onClick={() => setEditingId(product.id)}>
+                <button key={product.id} className="row" onClick={() => navigate(`produkty/${product.id}`)}>
                   <span className="row-main">
                     {product.nazwa}
                     <small>

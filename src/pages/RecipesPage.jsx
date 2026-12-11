@@ -5,14 +5,16 @@ import RecipeDetails from '../components/RecipeDetails.jsx'
 import RecipeForm from '../components/RecipeForm.jsx'
 import MealFilter from '../components/MealFilter.jsx'
 import { matchesMeal, mealsLabel } from '../lib/plan.js'
+import { goBack, navigate, useRoute } from '../lib/nawigacja.js'
 
 export default function RecipesPage({ householdId }) {
   const [recipes, setRecipes] = useState(null)
   const [products, setProducts] = useState([])
   const [sections, setSections] = useState([])
-  const [selectedId, setSelectedId] = useState(null)
-  // null = nie edytujemy, 'nowy' = nowy przepis, inaczej id edytowanego przepisu
-  const [editingId, setEditingId] = useState(null)
+  // Ekran z adresu: #/przepisy (lista), #/przepisy/nowy, #/przepisy/<id> (podgląd), #/przepisy/<id>/edycja
+  const [, routeId, routeAction] = useRoute()
+  const editingId = routeId === 'nowy' ? 'nowy' : routeAction === 'edycja' ? routeId : null
+  const selectedId = editingId ? null : routeId
   const [mealFilter, setMealFilter] = useState('wszystkie')
   const [error, setError] = useState(null)
 
@@ -68,9 +70,11 @@ export default function RecipesPage({ householdId }) {
         sections={sections}
         householdId={householdId}
         onClose={(recipeId) => {
-          setEditingId(null)
-          setSelectedId(recipeId) // po zapisie pokazujemy podgląd przepisu
+          if (!recipeId) navigate('przepisy', { replace: true }) // przepis usunięty
+          else if (editingId === 'nowy') navigate(`przepisy/${recipeId}`, { replace: true }) // podgląd nowego
+          else goBack(`przepisy/${recipeId}`) // z edycji z powrotem do podglądu
         }}
+        onCancel={() => goBack(editingId === 'nowy' ? 'przepisy' : `przepisy/${editingId}`)}
       />
     )
   }
@@ -82,8 +86,8 @@ export default function RecipesPage({ householdId }) {
       <RecipeDetails
         recipe={selected}
         products={productsById}
-        onBack={() => setSelectedId(null)}
-        onEdit={() => setEditingId(selected.id)}
+        onBack={() => goBack('przepisy')}
+        onEdit={() => navigate(`przepisy/${selected.id}/edycja`)}
       />
     )
   }
@@ -97,14 +101,14 @@ export default function RecipesPage({ householdId }) {
       <p className="sub">
         {recipes.length} w bazie{untaggedCount > 0 && ` · ${untaggedCount} bez rodzaju posiłku`}
       </p>
-      <button className="btn btn-primary" onClick={() => setEditingId('nowy')}>
+      <button className="btn btn-primary" onClick={() => navigate('przepisy/nowy')}>
         + Dodaj przepis
       </button>
       <MealFilter value={mealFilter} onChange={setMealFilter} showUntagged={untaggedCount > 0 || mealFilter === 'bez'} />
       <div className="card">
         {visible.length === 0 && <p className="row">Brak przepisów w tym filtrze.</p>}
         {visible.map((recipe) => (
-          <button key={recipe.id} className="row" onClick={() => setSelectedId(recipe.id)}>
+          <button key={recipe.id} className="row" onClick={() => navigate(`przepisy/${recipe.id}`)}>
             <span className="row-main">
               {recipe.nazwa}
               <small>

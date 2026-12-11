@@ -13,6 +13,7 @@ import {
   toDateString,
 } from '../lib/plan.js'
 import PlanEntryForm from '../components/PlanEntryForm.jsx'
+import { goBack, navigate, useRoute } from '../lib/nawigacja.js'
 
 export default function PlanPage({ householdId, userId }) {
   const [monday, setMonday] = useState(() => startOfWeek(new Date()))
@@ -21,8 +22,8 @@ export default function PlanPage({ householdId, userId }) {
   const [household, setHousehold] = useState(null)
   // Filtr planu: 'wszyscy' albo uid osoby (wtedy widać jej posiłki i wspólne)
   const [filter, setFilter] = useState('wszyscy')
-  // Otwarty formularz: { slot: { data, posilek }, entry } albo null
-  const [editing, setEditing] = useState(null)
+  // Otwarty formularz z adresu: #/plan/<data>/<posiłek>/nowy albo #/plan/<data>/<posiłek>/<id wpisu>
+  const [, routeDate, routeMeal, routeEntry] = useRoute()
   const [error, setError] = useState(null)
 
   const weekStart = toDateString(monday)
@@ -71,18 +72,22 @@ export default function PlanPage({ householdId, userId }) {
   const owners = planOwners(household)
   const ownerOf = (entry) => owners.find((o) => o.id === entry.dlaKogo) ?? owners[0]
 
+  // Wpis szukamy w oglądanym tygodniu; jeśli go nie ma (np. po odświeżeniu na innym tygodniu), pokazujemy plan
+  const editingEntry = routeEntry && routeEntry !== 'nowy' ? entries?.find((e) => e.id === routeEntry) : null
+  const editing = routeEntry === 'nowy' || editingEntry
   if (editing) {
     return (
       <PlanEntryForm
-        entry={editing.entry}
-        slot={editing.slot}
+        key={routeEntry}
+        entry={editingEntry ?? null}
+        slot={{ data: routeDate, posilek: routeMeal }}
         recipes={recipes}
         defaultPeople={household?.domyslneOsoby ?? {}}
         owners={owners}
         // Gdy oglądasz plan jednej osoby, nowy posiłek podpowiada się dla niej
         defaultOwner={filter === 'wszyscy' ? 'wspolne' : filter}
         householdId={householdId}
-        onClose={() => setEditing(null)}
+        onClose={() => goBack('plan')}
       />
     )
   }
@@ -171,7 +176,7 @@ export default function PlanPage({ householdId, userId }) {
                         <button
                           className="btn btn-small"
                           aria-label={`Dodaj: ${meal.nazwa}`}
-                          onClick={() => setEditing({ slot: { data: date, posilek: meal.id }, entry: null })}
+                          onClick={() => navigate(`plan/${date}/${meal.id}/nowy`)}
                         >
                           +
                         </button>
@@ -184,7 +189,7 @@ export default function PlanPage({ householdId, userId }) {
                         >
                           <button
                             className="plan-entry-main"
-                            onClick={() => setEditing({ slot: { data: date, posilek: meal.id }, entry })}
+                            onClick={() => navigate(`plan/${date}/${meal.id}/${entry.id}`)}
                           >
                             {recipeName(entry.przepisId)}
                             <small>

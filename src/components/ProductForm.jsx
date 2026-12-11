@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { doc, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { CATEGORIES, makeUniqueId } from '../lib/produkty.js'
+import { useFormScreen } from '../lib/nawigacja.js'
 
 // Edycja produktu (product ma id) albo nowy produkt (product bez id, np. { nazwa: 'Cukinia' }).
 // takenIds — id istniejących produktów, potrzebne tylko przy nowym (żeby nie nadpisać innego).
 export default function ProductForm({ product, sections, householdId, takenIds, onClose, backLabel = '← Produkty' }) {
   const isNew = !product.id
+  useFormScreen()
   // Formularz pracuje na kopii — baza zmienia się dopiero po „Zapisz”
   const [form, setForm] = useState({
     nazwa: product.nazwa ?? '',
@@ -95,7 +97,7 @@ export default function ProductForm({ product, sections, householdId, takenIds, 
         Nie kupujemy (nie trafia na listę, np. woda)
       </label>
 
-      <div className="actions">
+      <div className="actions action-bar">
         <button type="submit" className="btn btn-primary">
           {isNew ? 'Dodaj produkt' : 'Zapisz'}
         </button>

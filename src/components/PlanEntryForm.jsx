@@ -4,6 +4,7 @@ import { db } from '../lib/firebase.js'
 import { normalizeText } from '../lib/produkty.js'
 import { MEALS, addDays, daysLabel, formatDay, matchesMeal, peopleLabel, portionsLabel, toDateString } from '../lib/plan.js'
 import MealFilter from './MealFilter.jsx'
+import { useFormScreen } from '../lib/nawigacja.js'
 
 // Dodawanie posiłku do planu (entry = null) albo zmiana istniejącego wpisu.
 // slot — { data: '2026-12-07', posilek: 'obiad' }
@@ -11,6 +12,7 @@ import MealFilter from './MealFilter.jsx'
 // owners — lista „dla kogo” z planOwners(); defaultOwner — podpowiedź dla nowego posiłku.
 export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, owners, defaultOwner, householdId, onClose }) {
   const isNew = !entry
+  useFormScreen()
   // Wspólny posiłek: domyślna liczba osób z ustawień gospodarstwa; posiłek jednej osoby: 1
   const peopleFor = (ownerId) => (ownerId === 'wspolne' ? (defaultPeople[slot.posilek] ?? 1) : 1)
   const [recipeId, setRecipeId] = useState(entry?.przepisId ?? null)
@@ -223,7 +225,7 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
             </p>
           )}
 
-          <div className="actions">
+          <div className="actions action-bar">
             <button className="btn btn-primary" onClick={handleSave}>
               {isNew ? 'Dodaj do planu' : 'Zapisz'}
             </button>
