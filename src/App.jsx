@@ -90,14 +90,15 @@ function Messages() {
 }
 
 function Screen({ user, householdId, error, page, path }) {
-  if (user === undefined) return <p className="wrap">Ładowanie…</p>
+  if (user === undefined) return <LoginScreen loading />
   if (user === null) return <LoginScreen />
+  // Zanim znajdziemy gospodarstwo — ten sam ekran startowy zamiast pustej strony z menu
+  if (householdId === undefined && !error) return <LoginScreen loading />
+  if (householdId === null) return <LoginScreen message="To konto nie należy do żadnego gospodarstwa." />
 
   return (
     <main className="wrap">
       {error && <p>Błąd dostępu do bazy: {error}</p>}
-      {householdId === undefined && !error && <p>Ładowanie…</p>}
-      {householdId === null && <p>Nie należysz do żadnego gospodarstwa.</p>}
       {householdId && page === 'plan' && <PlanPage householdId={householdId} userId={user.uid} />}
       {householdId && page === 'lista' && <ListPage householdId={householdId} userId={user.uid} />}
       {householdId && page === 'przepisy' && <RecipesPage householdId={householdId} />}

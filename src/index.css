@@ -1573,3 +1573,73 @@ label.row.item input:checked::after {
     transition: none;
   }
 }
+
+/* ===== Ekran startowy / logowania ===== */
+.wrap.login {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+}
+
+.login-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.login-logo {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 20px;
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--green) 20%, var(--paper));
+  font-size: 52px;
+  box-shadow: 0 12px 32px -16px color-mix(in srgb, var(--green) 70%, transparent);
+}
+
+.login-logo.pulse {
+  animation: login-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes login-pulse {
+  50% {
+    transform: scale(0.94);
+    opacity: 0.7;
+  }
+}
+
+.login-hero .sub {
+  margin: 8px 0 0;
+}
+
+.login-message {
+  min-height: 56px;
+  margin: 0;
+  text-align: center;
+}
+
+/* Przycisk Google: biały z kolorowym „G” (wygląd zgodny z zasadami Google) */
+.btn-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  border-color: var(--line);
+  background: #fff;
+  color: #1f1f1f;
+  font-size: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-logo.pulse {
+    animation: none;
+  }
+}
