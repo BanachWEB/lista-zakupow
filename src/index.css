@@ -471,45 +471,17 @@ button.row {
   margin-top: 10px;
 }
 
-.sep {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px 4px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.sep i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--c);
-  flex: none;
-}
-
-.sep.done {
-  padding-top: 18px;
-}
-
-/* Pozycja listy: kolorowy pasek sekcji z lewej, duży kwadrat do odhaczania */
+/* Pozycja listy: duże okrągłe pole do odhaczania */
 label.row.item {
-  border-left: 4px solid var(--c, transparent);
   cursor: pointer;
-}
-
-.sep + label.row.item,
-.sep + div label.row.item {
-  border-top: 0;
 }
 
 label.row.item input {
   appearance: none;
   flex: none;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   border: 2px solid var(--green);
   margin: 0;
   display: grid;
@@ -534,10 +506,6 @@ label.row.item input:checked::after {
   font-weight: 600;
   font-size: 13px;
   color: var(--muted);
-}
-
-.row.item.ok {
-  border-left-color: transparent;
 }
 
 .row.item.ok .row-main,
@@ -871,22 +839,6 @@ label.row.item input:checked::after {
 .tag-missing {
   background: none;
   border: 1px dashed var(--line);
-}
-
-/* kcal na porcję po prawej stronie wiersza */
-.kcal {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.kcal small {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 500;
 }
 
 /* Przycisk wyglądający jak link (w tekście) */
@@ -1264,4 +1216,157 @@ label.row.item input:checked::after {
 .emoji-btn[aria-pressed='true'] {
   border-color: var(--green);
   background: color-mix(in srgb, var(--green) 16%, transparent);
+}
+
+/* ===== Lista zakupów: karta na sekcję ===== */
+.shop-group {
+  margin: 12px 0;
+}
+
+.shop-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 16px 6px;
+  font-size: 15px;
+}
+
+.shop-group-head + .row {
+  border-top: 0;
+}
+
+.group-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--c, var(--green)) 18%, transparent);
+  font-size: 18px;
+}
+
+.group-tile.done {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.shop-group-name {
+  flex: 1;
+}
+
+.shop-group-count {
+  min-width: 26px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.bought-group {
+  opacity: 0.85;
+}
+
+.dish-tile.small {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 22px;
+}
+
+/* ===== Przepisy: siatka kart ===== */
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.recipe-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 8px 12px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  box-shadow: 0 1px 0 var(--line), 0 6px 18px -12px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.recipe-card-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 92px;
+  border-radius: 12px;
+  font-size: 44px;
+}
+
+.recipe-card-kcal {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.recipe-card-name {
+  padding: 0 4px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.recipe-card .tags {
+  padding: 0 4px;
+  margin-top: 0;
+}
+
+/* ===== Podgląd przepisu ===== */
+.recipe-hero {
+  display: grid;
+  place-items: center;
+  height: 140px;
+  margin-top: 16px;
+  border-radius: 20px;
+  font-size: 72px;
+}
+
+.macro-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.macro-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 4px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--c, var(--green)) 15%, var(--paper));
+}
+
+.macro-tile b {
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.macro-tile small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.macro-note {
+  margin-top: 4px;
+  text-align: right;
 }

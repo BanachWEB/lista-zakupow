@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { collection, deleteDoc, doc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { CATEGORIES } from '../lib/produkty.js'
-import { GROUP_COLORS, formatAmount, formatSources } from '../lib/lista.js'
+import { GROUP_COLORS, formatAmount, formatSources, groupEmoji } from '../lib/lista.js'
 import QuickAddBar from './QuickAddBar.jsx'
 import Toast from './Toast.jsx'
 
@@ -68,7 +68,6 @@ export default function ShoppingList({ householdId, list, sections, people, prod
       .filter((item) => (group.id === null ? !knownIds.has(groupOf(item)) : groupOf(item) === group.id))
       .sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')),
   }))
-  const colorOf = (item) => groups.find((g) => g.items.includes(item))?.color
 
   const boughtCount = items.filter((i) => i.kupione).length
   const bought = groups.flatMap((g) => g.items.filter((i) => i.kupione))
@@ -76,7 +75,7 @@ export default function ShoppingList({ householdId, list, sections, people, prod
 
   function renderItem(item) {
     return (
-      <label key={item.id} className={`row item${item.kupione ? ' ok' : ''}`} style={{ '--c': colorOf(item) }}>
+      <label key={item.id} className={`row item${item.kupione ? ' ok' : ''}`}>
         <input type="checkbox" checked={item.kupione} onChange={() => toggleItem(item)} />
         <span className="row-main">
           <span className="item-name">{item.nazwa}</span>
@@ -150,28 +149,36 @@ export default function ShoppingList({ householdId, list, sections, people, prod
         </div>
       )}
 
-      <div className="card">
-        {groups.map((group) => {
-          const open = group.items.filter((i) => !i.kupione)
-          if (!open.length) return null
-          return (
-            <div key={group.id ?? 'inne'}>
-              <div className="sep" style={{ '--c': group.color }}>
-                <i />
-                {group.nazwa}
-              </div>
-              {open.map(renderItem)}
-            </div>
-          )
-        })}
-        {boughtCount > 0 && !hideBought && (
-          <>
-            <div className="sep done">Kupione · {boughtCount}</div>
-            {bought.map(renderItem)}
-          </>
-        )}
-        {items.length === 0 && <p className="row">Lista jest pusta — dopisz coś poniżej.</p>}
-      </div>
+      {/* Każda sekcja sklepu (albo kategoria) w osobnej karcie z emoji */}
+      {groups.map((group) => {
+        const open = group.items.filter((i) => !i.kupione)
+        if (!open.length) return null
+        return (
+          <section key={group.id ?? 'inne'} className="card shop-group">
+            <h2 className="shop-group-head">
+              <span className="group-tile" style={{ '--c': group.color }} aria-hidden="true">
+                {groupEmoji(group.id ?? 'inne')}
+              </span>
+              <span className="shop-group-name">{group.nazwa}</span>
+              <span className="shop-group-count">{open.length}</span>
+            </h2>
+            {open.map(renderItem)}
+          </section>
+        )
+      })}
+      {boughtCount > 0 && !hideBought && (
+        <section className="card shop-group bought-group">
+          <h2 className="shop-group-head">
+            <span className="group-tile done" aria-hidden="true">
+              ✓
+            </span>
+            <span className="shop-group-name">Kupione</span>
+            <span className="shop-group-count">{boughtCount}</span>
+          </h2>
+          {bought.map(renderItem)}
+        </section>
+      )}
+      {items.length === 0 && <p className="sub">Lista jest pusta — dopisz coś poniżej.</p>}
 
       {!allBought && (
         <button className="btn finish-link" onClick={() => finishList(false)}>

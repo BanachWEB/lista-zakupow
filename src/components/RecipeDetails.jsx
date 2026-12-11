@@ -1,4 +1,4 @@
-import { mealsLabel } from '../lib/plan.js'
+import { mealsLabel, recipeEmoji, recipeTile } from '../lib/plan.js'
 import { UNIT_LABELS, formatNumber } from '../lib/produkty.js'
 
 export default function RecipeDetails({ recipe, products, onBack, onEdit }) {
@@ -14,6 +14,9 @@ export default function RecipeDetails({ recipe, products, onBack, onEdit }) {
           Edytuj
         </button>
       </div>
+      <div className="recipe-hero" style={{ background: recipeTile(recipe) }} aria-hidden="true">
+        {recipeEmoji(recipe)}
+      </div>
       <h1 style={{ marginTop: 16 }}>{recipe.nazwa}</h1>
       <p className="sub">
         {recipe.porcje ? `Porcje: ${recipe.porcje}` : 'Liczba porcji nieuzupełniona'}
@@ -21,20 +24,32 @@ export default function RecipeDetails({ recipe, products, onBack, onEdit }) {
         {mealsLabel(recipe) || 'rodzaj posiłku nieuzupełniony'}
       </p>
 
+      {/* Kcal i makro jednej porcji: kolory makro takie same jak na planie */}
       {macros ? (
-        <div className="chips">
-          <span className="chip">
-            <b>{formatNumber(macros.kcal, 0)}</b> kcal
-          </span>
-          <span className="chip">B {formatNumber(macros.bialko)} g</span>
-          <span className="chip">T {formatNumber(macros.tluszcz)} g</span>
-          <span className="chip">W {formatNumber(macros.wegle)} g</span>
-          <span className="chip">na porcję</span>
+        <div className="macro-tiles">
+          <div className="macro-tile">
+            <b>{formatNumber(macros.kcal, 0)}</b>
+            <small>kcal</small>
+          </div>
+          <div className="macro-tile" style={{ '--c': 'var(--macro-b)' }}>
+            <b>{formatNumber(macros.bialko)} g</b>
+            <small>białko</small>
+          </div>
+          <div className="macro-tile" style={{ '--c': 'var(--macro-t)' }}>
+            <b>{formatNumber(macros.tluszcz)} g</b>
+            <small>tłuszcz</small>
+          </div>
+          <div className="macro-tile" style={{ '--c': 'var(--macro-w)' }}>
+            <b>{formatNumber(macros.wegle)} g</b>
+            <small>węgle</small>
+          </div>
         </div>
       ) : (
         <p className="sub">Kalorie i makro nieuzupełnione</p>
       )}
+      {macros && <p className="sub macro-note">na porcję</p>}
 
+      <p className="field-label">Składniki</p>
       <div className="card">
         {recipe.skladniki.map((ingredient, index) => (
           <div key={index} className="row">

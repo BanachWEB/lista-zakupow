@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { collection, doc, onSnapshot, query, serverTimestamp, where, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { buildShoppingItems, formatAmount, formatSources, listName } from '../lib/lista.js'
-import { MEALS, peopleLabel, portionsForLabel } from '../lib/plan.js'
+import { MEALS, peopleLabel, portionsForLabel, recipeEmoji, recipeTile } from '../lib/plan.js'
 import { navigate } from '../lib/nawigacja.js'
 
 // Tworzenie listy z posiłków zaznaczonych „do zakupów”: podgląd, odhaczanie „mam w domu”, zapis.
@@ -111,6 +111,9 @@ export default function ListCreator({ householdId, recipes, products }) {
       <div className="card">
         {meals.map((e) => (
           <div key={e.id} className="row">
+            <span className="dish-tile small" style={{ background: recipeTile({ id: e.przepisId }) }} aria-hidden="true">
+              {recipeEmoji(recipes[e.przepisId])}
+            </span>
             <span className="row-main">
               {recipes[e.przepisId]?.nazwa ?? '(usunięty przepis)'}
               <small>
@@ -127,16 +130,33 @@ export default function ListCreator({ householdId, recipes, products }) {
         </p>
       ))}
 
+      <p className="sub" style={{ marginTop: 16 }}>
+        Masz coś z tego? Stuknij „Mam” — nie trafi na listę.
+      </p>
+
       {toCheck.length > 0 && (
-        <>
-          <p className="field-label">Sprawdź, czy masz w domu</p>
-          <div className="card">{toCheck.map(renderItem)}</div>
-        </>
+        <section className="card shop-group">
+          <h2 className="shop-group-head">
+            <span className="group-tile" style={{ '--c': '#c98a2e' }} aria-hidden="true">
+              🏠
+            </span>
+            <span className="shop-group-name">Sprawdź, czy masz w domu</span>
+            <span className="shop-group-count">{toCheck.length}</span>
+          </h2>
+          {toCheck.map(renderItem)}
+        </section>
       )}
 
-      <p className="field-label">Do kupienia</p>
-      <p className="sub">Masz coś z tego? Stuknij „Mam” — nie trafi na listę.</p>
-      <div className="card">{rest.map(renderItem)}</div>
+      <section className="card shop-group">
+        <h2 className="shop-group-head">
+          <span className="group-tile" style={{ '--c': '#3f9b4f' }} aria-hidden="true">
+            🛒
+          </span>
+          <span className="shop-group-name">Do kupienia</span>
+          <span className="shop-group-count">{rest.length}</span>
+        </h2>
+        {rest.map(renderItem)}
+      </section>
 
       <p className="sub" style={{ marginTop: 12 }}>
         Posiłki zostaną oznaczone w planie jako kupione.

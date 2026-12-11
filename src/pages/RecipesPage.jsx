@@ -4,7 +4,7 @@ import { db } from '../lib/firebase.js'
 import RecipeDetails from '../components/RecipeDetails.jsx'
 import RecipeForm from '../components/RecipeForm.jsx'
 import MealFilter from '../components/MealFilter.jsx'
-import { MEALS, matchesMeal } from '../lib/plan.js'
+import { MEALS, matchesMeal, recipeEmoji, recipeTile } from '../lib/plan.js'
 import { formatNumber, normalizeText } from '../lib/produkty.js'
 import { goBack, navigate, useRoute } from '../lib/nawigacja.js'
 
@@ -122,29 +122,28 @@ export default function RecipesPage({ householdId }) {
         />
       </div>
       <MealFilter value={mealFilter} onChange={setMealFilter} showUntagged={untaggedCount > 0 || mealFilter === 'bez'} />
-      <div className="card">
-        {visible.length === 0 && <p className="row">Nic nie pasuje.</p>}
+      {visible.length === 0 && <p className="sub">Nic nie pasuje.</p>}
+      {/* Siatka kart po 2 w rzędzie: emoji na kolorowym tle, nazwa, kcal, etykiety */}
+      <div className="recipe-grid">
         {visible.map((recipe) => (
-          <button key={recipe.id} className="row" onClick={() => navigate(`przepisy/${recipe.id}`)}>
-            <span className="row-main">
-              {recipe.nazwa}
-              {/* Etykiety: rodzaje posiłku i „do pracy” */}
-              <span className="tags">
-                {MEALS.filter((m) => recipe.posilki?.includes(m.id)).map((m) => (
-                  <span key={m.id} className="tag">
-                    {m.nazwa}
-                  </span>
-                ))}
-                {recipe.doPracy && <span className="tag tag-work">do pracy</span>}
-                {!recipe.posilki?.length && <span className="tag tag-missing">bez rodzaju</span>}
-              </span>
+          <button key={recipe.id} className="recipe-card" onClick={() => navigate(`przepisy/${recipe.id}`)}>
+            <span className="recipe-card-tile" style={{ background: recipeTile(recipe) }} aria-hidden="true">
+              {recipeEmoji(recipe)}
+              {recipe.naPorcje?.kcal != null && (
+                <span className="recipe-card-kcal">{formatNumber(recipe.naPorcje.kcal, 0)} kcal</span>
+              )}
             </span>
-            {recipe.naPorcje?.kcal != null && (
-              <span className="kcal">
-                {formatNumber(recipe.naPorcje.kcal, 0)}
-                <small>kcal</small>
-              </span>
-            )}
+            <span className="recipe-card-name">{recipe.nazwa}</span>
+            {/* Etykiety: rodzaje posiłku i „do pracy” */}
+            <span className="tags">
+              {MEALS.filter((m) => recipe.posilki?.includes(m.id)).map((m) => (
+                <span key={m.id} className="tag">
+                  {m.nazwa}
+                </span>
+              ))}
+              {recipe.doPracy && <span className="tag tag-work">do pracy</span>}
+              {!recipe.posilki?.length && <span className="tag tag-missing">bez rodzaju</span>}
+            </span>
           </button>
         ))}
       </div>

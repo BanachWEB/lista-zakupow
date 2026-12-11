@@ -100,6 +100,39 @@ export function listName(entries) {
 // Kolory sekcji na liście (jak w docs/referencja-wygladu-listy.html), po kolei w kółko
 export const GROUP_COLORS = ['#b07a3c', '#3f9b4f', '#c98a2e', '#5f9e5a', '#3a8fc2']
 
+// Emoji grupy na liście: sekcje sklepu (trasa) i kategorie (tematycznie). Nieznana grupa → 🛒
+const GROUP_EMOJI = {
+  // sekcje Lidla (dane-startowe/sklep.json)
+  wejscie: '🥜',
+  pieczywo: '🥖',
+  'owoce-warzywa': '🥦',
+  puszki: '🥫',
+  'lewa-sciana': '🍝',
+  'mieso-ryby': '🥩',
+  'lodowka-kiszonki': '🥒',
+  'lodowka-lisciaste': '🥬',
+  'lodowka-dania': '🍱',
+  'lodowka-kielbasy': '🌭',
+  'lodowka-wedliny': '🥓',
+  nabial: '🧀',
+  fit: '🥣',
+  zamrazarka: '🧊',
+  napoje: '🥤',
+  chemia: '🧴',
+  // kategorie (src/lib/produkty.js)
+  'warzywa-owoce': '🥦',
+  wedliny: '🥓',
+  suche: '🍝',
+  'puszki-sloiki': '🥫',
+  'tluszcze-przyprawy': '🫒',
+  mrozonki: '🧊',
+  'napoje-przekaski': '🥤',
+}
+
+export function groupEmoji(id) {
+  return GROUP_EMOJI[id] ?? '🛒'
+}
+
 // Wpis z pola „Dopisz produkt…” rozbity na nazwę i (opcjonalnie) ilość z jednostką.
 // „mleko 2 l” → { nazwa: 'mleko', ilosc: 2000, jednostka: 'ml' }; „papier toaletowy” → bez ilości.
 // Liczba bez jednostki = sztuki. kg i l zamieniamy na g i ml (jak w produktach).
