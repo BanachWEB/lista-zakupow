@@ -1643,3 +1643,102 @@ label.row.item input:checked::after {
     animation: none;
   }
 }
+
+/* ===== Panel od dołu (Sheet) ===== */
+.sheet-open {
+  overflow: hidden; /* ekran pod panelem się nie przewija */
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  animation: fade-in 0.2s ease-out;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 640px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 max(4vw, 14px);
+  border-radius: 24px 24px 0 0;
+  background: var(--bg);
+  box-shadow: 0 -12px 40px -12px rgba(0, 0, 0, 0.5);
+  animation: sheet-in 0.25s cubic-bezier(0.2, 0.8, 0.3, 1);
+  transition: transform 0.2s;
+}
+
+/* Uchwyt: duży obszar do przeciągnięcia, mała kreska na środku */
+.sheet-handle {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  height: 28px;
+  margin: 0 calc(-1 * max(4vw, 14px));
+  background: var(--bg);
+  touch-action: none;
+}
+
+.sheet-handle span {
+  width: 40px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--line);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sheet-head h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+/* W panelu wyszukiwarka przykleja się pod uchwytem */
+.sheet .toolbar {
+  top: 28px;
+}
+
+/* Przyciski zapisu przyklejone do dołu panelu (nie ekranu) */
+.sheet .action-bar {
+  position: sticky;
+  margin: 16px calc(-1 * max(4vw, 14px)) 0;
+  padding: 12px max(4vw, 14px) calc(12px + env(safe-area-inset-bottom));
+}
+
+.sheet .btn-danger {
+  margin-top: 24px;
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet-backdrop {
+    animation: none;
+    transition: none;
+  }
+}

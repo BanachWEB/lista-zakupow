@@ -15,6 +15,7 @@ import {
   toDateString,
 } from '../lib/plan.js'
 import PlanEntryForm from '../components/PlanEntryForm.jsx'
+import Sheet from '../components/Sheet.jsx'
 import { goBack, navigate, useRoute } from '../lib/nawigacja.js'
 import Icon from '../components/Icon.jsx'
 import DayNutrition from '../components/DayNutrition.jsx'
@@ -87,8 +88,10 @@ export default function PlanPage({ householdId, userId }) {
   // Wpis szukamy w oglądanym tygodniu; jeśli go nie ma (np. po odświeżeniu na innym tygodniu), pokazujemy plan
   const editingEntry = routeEntry && routeEntry !== 'nowy' ? entries?.find((e) => e.id === routeEntry) : null
   const editing = routeEntry === 'nowy' || editingEntry
-  if (editing) {
-    return (
+  // Dodawanie / edycja posiłku w panelu od dołu, nad planem (plan widać pod spodem)
+  const closeForm = () => goBack('plan')
+  const sheet = editing && (
+    <Sheet label="Posiłek w planie" onClose={closeForm}>
       <PlanEntryForm
         key={routeEntry}
         entry={editingEntry ?? null}
@@ -99,10 +102,10 @@ export default function PlanPage({ householdId, userId }) {
         // Gdy oglądasz plan jednej osoby, nowy posiłek podpowiada się dla niej
         defaultOwner={filter === 'wszyscy' ? 'wspolne' : filter}
         householdId={householdId}
-        onClose={() => goBack('plan')}
+        onClose={closeForm}
       />
-    )
-  }
+    </Sheet>
+  )
 
   function toggleShopping(entry) {
     const planRef = collection(db, 'gospodarstwa', householdId, 'plan')
@@ -331,6 +334,7 @@ export default function PlanPage({ householdId, userId }) {
             )
           })}
       </div>
+      {sheet}
     </>
   )
 }

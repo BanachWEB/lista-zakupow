@@ -5,7 +5,6 @@ import { showError, showMessage } from '../lib/komunikaty.js'
 import { normalizeText } from '../lib/produkty.js'
 import { MEALS, addDays, macrosLabel, daysLabel, formatDay, matchesMeal, peopleLabel, portionsForLabel, portionsLabel, toDateString } from '../lib/plan.js'
 import MealFilter from './MealFilter.jsx'
-import { useFormScreen } from '../lib/nawigacja.js'
 
 // Dodawanie posiłku do planu (entry = null) albo zmiana istniejącego wpisu.
 // slot — { data: '2026-12-07', posilek: 'obiad' }
@@ -13,7 +12,6 @@ import { useFormScreen } from '../lib/nawigacja.js'
 // owners — lista „dla kogo” z planOwners(); defaultOwner — podpowiedź dla nowego posiłku.
 export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, owners, defaultOwner, householdId, onClose }) {
   const isNew = !entry
-  useFormScreen()
   // Wspólny posiłek: domyślna liczba osób z ustawień gospodarstwa; posiłek jednej osoby: 1
   const peopleFor = (ownerId) => (ownerId === 'wspolne' ? (defaultPeople[slot.posilek] ?? 1) : 1)
   const [recipeId, setRecipeId] = useState(entry?.przepisId ?? null)
@@ -130,11 +128,16 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
 
   return (
     <>
-      <button className="btn" onClick={onClose}>
-        ← Plan
-      </button>
-      <h1 style={{ marginTop: 16 }}>{mealName}</h1>
-      <p className="sub">{formatDay(slotDate)}</p>
+      {/* Formularz jest w panelu od dołu (Sheet) — nagłówek z „✕” zamiast „← Plan” */}
+      <div className="sheet-head">
+        <div>
+          <h2>{mealName}</h2>
+          <p className="sub">{formatDay(slotDate)}</p>
+        </div>
+        <button className="round-add" aria-label="Zamknij" onClick={onClose}>
+          ✕
+        </button>
+      </div>
 
       {!recipe ? (
         <>
@@ -235,6 +238,12 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
             </p>
           )}
 
+          {!isNew && (
+            <button className="btn btn-danger" onClick={handleDelete}>
+              Usuń z planu
+            </button>
+          )}
+
           <div className="actions action-bar">
             <button className="btn btn-primary" onClick={handleSave}>
               {isNew ? 'Dodaj do planu' : 'Zapisz'}
@@ -244,12 +253,6 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
             </button>
           </div>
         </>
-      )}
-
-      {!isNew && (
-        <button className="btn btn-danger" onClick={handleDelete}>
-          Usuń z planu
-        </button>
       )}
     </>
   )
