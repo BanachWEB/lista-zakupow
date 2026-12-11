@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { addDoc, collection, deleteDoc, doc, updateDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { normalizeText } from '../lib/produkty.js'
-import { MEALS, addDays, daysLabel, formatDay, matchesMeal, peopleLabel, portionsLabel, toDateString } from '../lib/plan.js'
+import { MEALS, addDays, daysLabel, formatDay, matchesMeal, peopleLabel, portionsForLabel, portionsLabel, toDateString } from '../lib/plan.js'
 import MealFilter from './MealFilter.jsx'
 import { useFormScreen } from '../lib/nawigacja.js'
 
@@ -92,8 +92,8 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
     if (!recipe.porcje) return 'Przepis nie ma liczby porcji — uzupełnij ją w edycji przepisu.'
     if (days === 1) {
       return eaten >= recipe.porcje
-        ? `Kupisz składniki na ${portionsLabel(eaten)}.`
-        : `Kupisz składniki na ${eaten} z ${portionsLabel(recipe.porcje)} (część przepisu).`
+        ? `Kupisz składniki na ${portionsForLabel(eaten)}.`
+        : `Kupisz składniki na ${eaten} z ${recipe.porcje} porcji (część przepisu).`
     }
     const leftover = recipe.porcje - eaten
     if (leftover > 0) {
@@ -102,7 +102,7 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
       return `Gotujesz cały przepis. ${verb} ${label} (np. do zamrażarki).`
     }
     if (leftover === 0) return 'Gotujesz cały przepis — nic nie zostaje.'
-    return `To więcej niż przepis (${portionsLabel(recipe.porcje)}) — kupisz składniki na ${portionsLabel(eaten)}.`
+    return `To więcej niż przepis (${portionsLabel(recipe.porcje)}) — kupisz składniki na ${portionsForLabel(eaten)}.`
   }
 
   const query = normalizeText(search.trim())

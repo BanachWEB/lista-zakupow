@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { collection, doc, onSnapshot, query, serverTimestamp, where, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { buildShoppingItems, formatAmount, formatSources, listName } from '../lib/lista.js'
-import { MEALS, peopleLabel, portionsLabel } from '../lib/plan.js'
+import { MEALS, peopleLabel, portionsForLabel } from '../lib/plan.js'
+import { navigate } from '../lib/nawigacja.js'
 
 // Tworzenie listy z posiłków zaznaczonych „do zakupów”: podgląd, odhaczanie „mam w domu”, zapis.
 export default function ListCreator({ householdId, recipes, products }) {
@@ -32,9 +33,13 @@ export default function ListCreator({ householdId, recipes, products }) {
     return (
       <>
         <h1>Lista zakupów</h1>
-        <p className="sub">
-          Brak posiłków do zakupów. W planie zaznacz „do zakupów” przy posiłkach, z których ma powstać lista.
-        </p>
+        <div className="empty">
+          <p className="empty-title">Zaplanuj, co jecie</p>
+          <p className="sub">Lista powstaje z posiłków zaznaczonych w planie jako „do zakupów”.</p>
+          <button className="btn btn-primary" onClick={() => navigate('plan')}>
+            Przejdź do planu
+          </button>
+        </div>
       </>
     )
   }
@@ -70,6 +75,26 @@ export default function ListCreator({ householdId, recipes, products }) {
     batch.commit().catch((e) => alert('Nie udało się utworzyć listy: ' + e.message))
   }
 
+  // Produkty, które zwykle są w domu („masz w domu?”), osobno u góry — reszta pod spodem
+  const toCheck = items.filter((item) => item.wDomu)
+  const rest = items.filter((item) => !item.wDomu)
+
+  function renderItem(item) {
+    const have = haveAtHome.has(keyOf(item))
+    return (
+      <div key={keyOf(item)} className={`row item${have ? ' ok' : ''}`}>
+        <span className="row-main">
+          <span className="item-name">{item.nazwa}</span>
+          <small>{formatSources(item.zrodla)}</small>
+        </span>
+        <span className="qty">{formatAmount(item.ilosc, item.jednostka)}</span>
+        <button className="btn btn-small have-btn" aria-pressed={have} onClick={() => toggleHome(item)}>
+          Mam
+        </button>
+      </div>
+    )
+  }
+
   // Posiłki, z których powstaje lista (gotowanie na kilka dni pokazujemy raz)
   const shown = new Set()
   const meals = entries
@@ -90,7 +115,7 @@ export default function ListCreator({ householdId, recipes, products }) {
               {recipes[e.przepisId]?.nazwa ?? '(usunięty przepis)'}
               <small>
                 {e.data.slice(8)}.{e.data.slice(5, 7)} · {MEALS.find((m) => m.id === e.posilek)?.nazwa} ·{' '}
-                {e.gotowanieId ? `gotowanie na ${portionsLabel(e.porcjeGotowania)}` : peopleLabel(e.osoby)}
+                {e.gotowanieId ? `gotowanie na ${portionsForLabel(e.porcjeGotowania)}` : peopleLabel(e.osoby)}
               </small>
             </span>
           </div>
@@ -102,31 +127,28 @@ export default function ListCreator({ householdId, recipes, products }) {
         </p>
       ))}
 
-      <p className="field-label">Odhacz, co masz w domu — nie trafi na listę</p>
-      <div className="card">
-        {items.map((item) => (
-          <label key={keyOf(item)} className={`row item${haveAtHome.has(keyOf(item)) ? ' ok' : ''}`}>
-            <input type="checkbox" checked={haveAtHome.has(keyOf(item))} onChange={() => toggleHome(item)} />
-            <span className="row-main">
-              <span className="item-name">{item.nazwa}</span>
-              <small>{formatSources(item.zrodla)}</small>
-            </span>
-            <span className="qty">
-              {formatAmount(item.ilosc, item.jednostka)}
-              {item.wDomu && <small>masz w domu?</small>}
-            </span>
-          </label>
-        ))}
-      </div>
+      {toCheck.length > 0 && (
+        <>
+          <p className="field-label">Sprawdź, czy masz w domu</p>
+          <div className="card">{toCheck.map(renderItem)}</div>
+        </>
+      )}
 
-      <div className="actions">
+      <p className="field-label">Do kupienia</p>
+      <p className="sub">Masz coś z tego? Stuknij „Mam” — nie trafi na listę.</p>
+      <div className="card">{rest.map(renderItem)}</div>
+
+      <p className="sub" style={{ marginTop: 12 }}>
+        Posiłki zostaną oznaczone w planie jako kupione.
+      </p>
+
+      {/* Przycisk przyklejony nad dolnym menu */}
+      <div className="action-bar above-nav">
         <button className="btn btn-primary" onClick={handleCreate} disabled={toBuy.length === 0}>
           Utwórz listę ({toBuy.length})
         </button>
       </div>
-      <p className="sub" style={{ marginTop: 8 }}>
-        Posiłki zostaną oznaczone w planie jako kupione.
-      </p>
+      <div className="quick-add-space" />
     </>
   )
 }

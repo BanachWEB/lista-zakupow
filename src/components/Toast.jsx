@@ -1,0 +1,27 @@
+import { useEffect } from 'react'
+
+// Krótki komunikat przy dolnej krawędzi, np. „Odhaczono: Pomidory · Cofnij”.
+// Znika sam po kilku sekundach. key w rodzicu = każdy nowy komunikat liczy czas od nowa.
+export default function Toast({ message, actionLabel, onAction, onClose, duration = 6000 }) {
+  useEffect(() => {
+    const timer = setTimeout(onClose, duration)
+    return () => clearTimeout(timer)
+  }, [onClose, duration])
+
+  return (
+    <div className="toast" role="status">
+      <span>{message}</span>
+      {actionLabel && (
+        <button
+          type="button"
+          onClick={() => {
+            onAction()
+            onClose()
+          }}
+        >
+          {actionLabel}
+        </button>
+      )}
+    </div>
+  )
+}

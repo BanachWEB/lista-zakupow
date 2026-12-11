@@ -1,18 +1,19 @@
-import { useEffect, useState } from 'react'
-import { collection, deleteDoc, doc, onSnapshot, updateDoc } from 'firebase/firestore'
+import { useCallback, useEffect, useState } from 'react'
+import { collection, deleteDoc, doc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { CATEGORIES } from '../lib/produkty.js'
 import { GROUP_COLORS, formatAmount, formatSources } from '../lib/lista.js'
-import ManualItemForm from './ManualItemForm.jsx'
-import { goBack, navigate, useRoute } from '../lib/nawigacja.js'
+import QuickAddBar from './QuickAddBar.jsx'
+import Toast from './Toast.jsx'
 
 // Lista w sklepie: odhaczanie na żywo na obu telefonach, sortowanie trasa/tematycznie, „Kupione” na dole.
 export default function ShoppingList({ householdId, list, sections, people, products, userId }) {
   const [items, setItems] = useState(null)
   const [hideBought, setHideBought] = useState(false)
-  // Dopisywanie pozycji: #/lista/dopisz
-  const adding = useRoute()[1] === 'dopisz'
+  // Komunikat z „Cofnij”: { id, message, undo } — id odróżnia kolejne komunikaty (każdy liczy czas od nowa)
+  const [toast, setToast] = useState(null)
   const [error, setError] = useState(null)
+  const closeToast = useCallback(() => setToast(null), [])
 
   const listRef = doc(db, 'gospodarstwa', householdId, 'listy', list.id)
 
@@ -30,14 +31,28 @@ export default function ShoppingList({ householdId, list, sections, people, prod
 
   const showError = (e) => alert('Nie udało się zapisać: ' + e.message)
   const itemRef = (item) => doc(listRef, 'pozycje', item.id)
+  const showToast = (message, undo) => setToast({ id: Date.now(), message, undo })
 
-  function toggleItem(item) {
-    const kupione = !item.kupione
+  function setBought(item, kupione) {
     updateDoc(itemRef(item), { kupione, kupilKto: kupione ? userId : null }).catch(showError)
   }
 
-  function finishList() {
-    if (!confirm('Zakończyć zakupy? Lista zniknie z ekranu (zostanie w bazie).')) return
+  function toggleItem(item) {
+    const kupione = !item.kupione
+    setBought(item, kupione)
+    // Odhaczona pozycja od razu spada na dół — gdy to pomyłka, można ją jednym stuknięciem cofnąć
+    if (kupione) showToast(`Odhaczono: ${item.nazwa}`, () => setBought(item, false))
+  }
+
+  function deleteItem(item) {
+    const { id, ...data } = item
+    deleteDoc(itemRef(item)).catch(showError)
+    // Cofnięcie = zapis tej samej pozycji pod tym samym id
+    showToast(`Usunięto: ${item.nazwa}`, () => setDoc(doc(listRef, 'pozycje', id), data).catch(showError))
+  }
+
+  function finishList(allBought) {
+    if (!allBought && !confirm('Nie wszystko jest kupione. Zakończyć zakupy? Lista zniknie z ekranu (zostanie w bazie).')) return
     updateDoc(listRef, { status: 'zakonczona' }).catch(showError)
   }
 
@@ -57,6 +72,7 @@ export default function ShoppingList({ householdId, list, sections, people, prod
 
   const boughtCount = items.filter((i) => i.kupione).length
   const bought = groups.flatMap((g) => g.items.filter((i) => i.kupione))
+  const allBought = items.length > 0 && boughtCount === items.length
 
   function renderItem(item) {
     return (
@@ -76,11 +92,11 @@ export default function ShoppingList({ householdId, list, sections, people, prod
         {item.reczna && (
           <button
             type="button"
-            className="btn btn-small"
+            className="btn btn-small btn-icon"
             aria-label={`Usuń ${item.nazwa}`}
             onClick={(e) => {
               e.preventDefault() // żeby kliknięcie nie odhaczyło pozycji
-              deleteDoc(itemRef(item)).catch(showError)
+              deleteItem(item)
             }}
           >
             ✕
@@ -105,32 +121,33 @@ export default function ShoppingList({ householdId, list, sections, people, prod
           <div className="fill" style={{ width: `${items.length ? (boughtCount / items.length) * 100 : 0}%` }} />
         </div>
         <div className="tools">
-          <button
-            className="btn btn-small"
-            aria-pressed={byRoute}
-            onClick={() => updateDoc(listRef, { sortowanie: 'trasa' }).catch(showError)}
-          >
-            Trasa
-          </button>
-          <button
-            className="btn btn-small"
-            aria-pressed={!byRoute}
-            onClick={() => updateDoc(listRef, { sortowanie: 'tematycznie' }).catch(showError)}
-          >
-            Tematycznie
-          </button>
-          <button className="btn btn-small" aria-pressed={hideBought} onClick={() => setHideBought(!hideBought)}>
-            {hideBought ? 'Pokaż kupione' : 'Ukryj kupione'}
-          </button>
+          {/* Jeden przełącznik z dwiema częściami — wybór zapisuje się w liście (widzą go oba telefony) */}
+          <div className="switch" role="group" aria-label="Sortowanie">
+            <button aria-pressed={byRoute} onClick={() => updateDoc(listRef, { sortowanie: 'trasa' }).catch(showError)}>
+              Trasa
+            </button>
+            <button
+              aria-pressed={!byRoute}
+              onClick={() => updateDoc(listRef, { sortowanie: 'tematycznie' }).catch(showError)}
+            >
+              Tematycznie
+            </button>
+          </div>
+          {boughtCount > 0 && (
+            <button className="btn btn-small" aria-pressed={hideBought} onClick={() => setHideBought(!hideBought)}>
+              {hideBought ? 'Pokaż kupione' : 'Ukryj kupione'}
+            </button>
+          )}
         </div>
       </div>
 
-      {adding ? (
-        <ManualItemForm listRef={listRef} products={products} onClose={() => goBack('lista')} />
-      ) : (
-        <button className="btn" onClick={() => navigate('lista/dopisz')}>
-          + Dopisz
-        </button>
+      {allBought && (
+        <div className="done-box">
+          <p>Wszystko kupione 🎉</p>
+          <button className="btn btn-primary" onClick={() => finishList(true)}>
+            Zakończ zakupy
+          </button>
+        </div>
       )}
 
       <div className="card">
@@ -153,12 +170,21 @@ export default function ShoppingList({ householdId, list, sections, people, prod
             {bought.map(renderItem)}
           </>
         )}
-        {items.length === boughtCount && <p className="row">Wszystko kupione 🎉</p>}
+        {items.length === 0 && <p className="row">Lista jest pusta — dopisz coś poniżej.</p>}
       </div>
 
-      <button className="btn btn-danger" onClick={finishList}>
-        Zakończ zakupy
-      </button>
+      {!allBought && (
+        <button className="btn finish-link" onClick={() => finishList(false)}>
+          Zakończ zakupy
+        </button>
+      )}
+
+      {/* Miejsce na pasek dopisywania, żeby nie zasłaniał końca listy */}
+      <div className="quick-add-space" />
+      <QuickAddBar listRef={listRef} products={products} />
+      {toast && (
+        <Toast key={toast.id} message={toast.message} actionLabel="Cofnij" onAction={toast.undo} onClose={closeToast} />
+      )}
     </>
   )
 }

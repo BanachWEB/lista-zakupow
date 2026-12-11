@@ -99,3 +99,14 @@ export function listName(entries) {
 
 // Kolory sekcji na liście (jak w docs/referencja-wygladu-listy.html), po kolei w kółko
 export const GROUP_COLORS = ['#b07a3c', '#3f9b4f', '#c98a2e', '#5f9e5a', '#3a8fc2']
+
+// Wpis z pola „Dopisz produkt…” rozbity na nazwę i (opcjonalnie) ilość z jednostką.
+// „mleko 2 l” → { nazwa: 'mleko', ilosc: 2000, jednostka: 'ml' }; „papier toaletowy” → bez ilości.
+// Liczba bez jednostki = sztuki. kg i l zamieniamy na g i ml (jak w produktach).
+const UNIT_WORDS = { g: ['g', 1], kg: ['g', 1000], ml: ['ml', 1], l: ['ml', 1000], szt: ['szt', 1], opak: ['opak', 1] }
+export function parseQuickItem(text) {
+  const match = text.trim().match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|szt|opak)?\.?$/i)
+  if (!match) return { nazwa: text.trim(), ilosc: null, jednostka: null }
+  const [unit, factor] = UNIT_WORDS[(match[3] ?? 'szt').toLowerCase()]
+  return { nazwa: match[1].trim(), ilosc: Number(match[2].replace(',', '.')) * factor, jednostka: unit }
+}

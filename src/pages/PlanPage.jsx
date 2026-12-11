@@ -8,7 +8,7 @@ import {
   formatWeek,
   peopleLabel,
   planOwners,
-  portionsLabel,
+  portionsForLabel,
   startOfWeek,
   toDateString,
 } from '../lib/plan.js'
@@ -194,7 +194,7 @@ export default function PlanPage({ householdId, userId }) {
                             {recipeName(entry.przepisId)}
                             <small>
                               <span className="owner">{ownerOf(entry).nazwa}</span> · {peopleLabel(entry.osoby)}
-                              {entry.gotowanieId && ` · gotowanie na ${portionsLabel(entry.porcjeGotowania)}`}
+                              {entry.gotowanieId && ` · gotowanie na ${portionsForLabel(entry.porcjeGotowania)}`}
                             </small>
                           </button>
                           {entry.kupione ? (

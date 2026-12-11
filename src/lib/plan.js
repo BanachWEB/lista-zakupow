@@ -87,4 +87,6 @@ export function plural(count, [one, few, many]) {
 
 export const peopleLabel = (count) => plural(count, ['osoba', 'osoby', 'osób'])
 export const portionsLabel = (count) => plural(count, ['porcja', 'porcje', 'porcji'])
+// Po „na” (biernik): „na 1 porcję”, „na 2 porcje”, „na 5 porcji”
+export const portionsForLabel = (count) => plural(count, ['porcję', 'porcje', 'porcji'])
 export const daysLabel = (count) => plural(count, ['dzień', 'dni', 'dni'])
