@@ -1416,3 +1416,21 @@ label.row.item input:checked::after {
   margin-top: 4px;
   text-align: right;
 }
+
+/* Przeliczanie przepisu (×½, ×2, ×3, ×4) w formularzu */
+.scale-box {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--paper);
+}
+
+.scale-box p {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.scale-box b {
+  color: var(--green);
+}

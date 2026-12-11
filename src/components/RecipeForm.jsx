@@ -40,6 +40,8 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
   // Gdy dodajemy nowy produkt z poziomu składnika: { index, nazwa }
   const [newProduct, setNewProduct] = useState(null)
   const [error, setError] = useState(null)
+  // Ile razy przeliczono przepis w tym formularzu (do podpowiedzi „Przeliczono ×3”)
+  const [scaled, setScaled] = useState(1)
 
   function update(field, value) {
     setForm({ ...form, [field]: value })
@@ -47,6 +49,23 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
 
   function updateIngredient(index, changes) {
     update('skladniki', form.skladniki.map((s, i) => (i === index ? { ...s, ...changes } : s)))
+  }
+
+  // Przeliczenie przepisu: składniki i kcal/makro na porcję razy factor (liczba porcji zostaje).
+  // Np. przepis z Fitatu na 1 kanapkę, a porcja to 3 kanapki → ×3.
+  function scaleRecipe(factor) {
+    const scale = (text, digits) => {
+      const value = parseNumber(text)
+      if (value == null) return text
+      const rounded = Math.round(value * factor * 10 ** digits) / 10 ** digits
+      return String(rounded).replace('.', ',')
+    }
+    setForm({
+      ...form,
+      skladniki: form.skladniki.map((s) => ({ ...s, ilosc: scale(s.ilosc, 2) })),
+      naPorcje: Object.fromEntries(MACROS.map((m) => [m.id, scale(form.naPorcje[m.id], m.id === 'kcal' ? 0 : 1)])),
+    })
+    setScaled(scaled * factor)
   }
 
   function selectProduct(index, productId) {
@@ -215,6 +234,26 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
             />
           </label>
         ))}
+      </div>
+
+      {/* Gdy porcja z Fitatu jest za mała (np. 1 kanapka, a jesz 3) */}
+      <div className="scale-box">
+        <p>
+          Porcja za mała albo za duża? Przelicz cały przepis — składniki i kcal na porcję.
+          {scaled !== 1 && <b> Przeliczono ×{String(Math.round(scaled * 100) / 100).replace('.', ',')} — sprawdź i zapisz.</b>}
+        </p>
+        <div className="segmented">
+          {[
+            { factor: 0.5, label: '×½' },
+            { factor: 2, label: '×2' },
+            { factor: 3, label: '×3' },
+            { factor: 4, label: '×4' },
+          ].map((option) => (
+            <button key={option.label} type="button" className="btn btn-small" onClick={() => scaleRecipe(option.factor)}>
+              {option.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <p className="field-label">Składniki</p>
