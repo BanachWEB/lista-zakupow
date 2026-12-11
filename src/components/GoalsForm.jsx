@@ -4,12 +4,13 @@ import { db } from '../lib/firebase.js'
 import { showError } from '../lib/komunikaty.js'
 import { formatNumber, parseNumber } from '../lib/produkty.js'
 import { goBack, useFormScreen } from '../lib/nawigacja.js'
+import BackButton from './BackButton.jsx'
 
 // Ile kcal daje 1 g: białko i węgle po 4, tłuszcz 9
 const MACROS = [
-  { id: 'bialko', nazwa: 'Białko', kcalPerGram: 4 },
-  { id: 'tluszcz', nazwa: 'Tłuszcz', kcalPerGram: 9 },
-  { id: 'wegle', nazwa: 'Węglowodany', kcalPerGram: 4 },
+  { id: 'bialko', nazwa: 'Białko', kcalPerGram: 4, color: 'var(--macro-b)' },
+  { id: 'tluszcz', nazwa: 'Tłuszcz', kcalPerGram: 9, color: 'var(--macro-t)' },
+  { id: 'wegle', nazwa: 'Węglowodany', kcalPerGram: 4, color: 'var(--macro-w)' },
 ]
 
 // Gotowe podziały kcal na makro (procenty: białko / tłuszcz / węgle)
@@ -76,10 +77,8 @@ export default function GoalsForm({ household, householdId }) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <button type="button" className="btn" onClick={() => goBack('wiecej')}>
-        ← Więcej
-      </button>
-      <h1 style={{ marginTop: 16 }}>Cele dzienne</h1>
+      <BackButton onClick={() => goBack('wiecej')} />
+      <h1>Cele dzienne</h1>
       <p className="sub">Wpisz kcal i wybierz podział — gramy policzą się same. Puste kcal = bez celu.</p>
 
       {people.map((p) => {
@@ -102,7 +101,7 @@ export default function GoalsForm({ household, householdId }) {
               </label>
 
               <p className="field-label">Podział</p>
-              <div className="segmented meal-filter">
+              <div className="segmented preset-grid">
                 {PRESETS.map((preset) => (
                   <button
                     key={preset.nazwa}
@@ -120,7 +119,9 @@ export default function GoalsForm({ household, householdId }) {
                 const percent = parseNumber(values[m.id]) ?? 0
                 return (
                   <div key={m.id} className="goal-macro">
-                    <span>{m.nazwa}</span>
+                    <span>
+                      <i className="macro-dot" style={{ background: m.color }} /> {m.nazwa}
+                    </span>
                     <label className="percent-input">
                       <input
                         className="input"

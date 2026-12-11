@@ -4,10 +4,11 @@ import { db } from '../lib/firebase.js'
 import { showError } from '../lib/komunikaty.js'
 import { CATEGORIES, PACKAGES, UNIT_LABELS, makeUniqueId, parseNumber } from '../lib/produkty.js'
 import { useFormScreen } from '../lib/nawigacja.js'
+import BackButton from './BackButton.jsx'
 
 // Edycja produktu (product ma id) albo nowy produkt (product bez id, np. { nazwa: 'Cukinia' }).
 // takenIds — id istniejących produktów, potrzebne tylko przy nowym (żeby nie nadpisać innego).
-export default function ProductForm({ product, sections, householdId, takenIds, onClose, backLabel = '← Produkty' }) {
+export default function ProductForm({ product, sections, householdId, takenIds, onClose }) {
   const isNew = !product.id
   useFormScreen()
   // Formularz pracuje na kopii — baza zmienia się dopiero po „Zapisz”
@@ -57,10 +58,8 @@ export default function ProductForm({ product, sections, householdId, takenIds, 
 
   return (
     <form onSubmit={handleSubmit}>
-      <button type="button" className="btn" onClick={() => onClose(null)}>
-        {backLabel}
-      </button>
-      <h1 style={{ marginTop: 16 }}>{isNew ? 'Nowy produkt' : 'Edycja produktu'}</h1>
+      <BackButton onClick={() => onClose(null)} />
+      <h1>{isNew ? 'Nowy produkt' : 'Edycja produktu'}</h1>
 
       <div className="card form-card">
         <label className="field">

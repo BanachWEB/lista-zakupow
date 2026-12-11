@@ -6,6 +6,7 @@ import { GROUP_COLORS, groupEmoji } from '../lib/lista.js'
 import ProductForm from '../components/ProductForm.jsx'
 import Icon from '../components/Icon.jsx'
 import { goBack, navigate, useRoute } from '../lib/nawigacja.js'
+import BackButton from '../components/BackButton.jsx'
 
 export default function ProductsPage({ householdId }) {
   const [products, setProducts] = useState(null)
@@ -70,10 +71,8 @@ export default function ProductsPage({ householdId }) {
 
   return (
     <>
-      <button className="btn" onClick={() => goBack('wiecej')}>
-        ← Więcej
-      </button>
-      <h1 style={{ marginTop: 16 }}>Produkty</h1>
+      <BackButton onClick={() => goBack('wiecej')} />
+      <h1>Produkty</h1>
       <p className="sub">{products.length} w bazie</p>
       <button className="btn btn-primary" onClick={() => navigate('produkty/nowy')}>
         + Dodaj produkt

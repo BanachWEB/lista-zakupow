@@ -1,15 +1,14 @@
 import { mealsLabel, recipeEmoji, recipeTile } from '../lib/plan.js'
 import { UNIT_LABELS, formatNumber } from '../lib/produkty.js'
+import BackButton from './BackButton.jsx'
 
 export default function RecipeDetails({ recipe, products, onBack, onEdit }) {
   const macros = recipe.naPorcje
 
   return (
     <>
-      <div className="actions" style={{ marginTop: 0, justifyContent: 'space-between' }}>
-        <button className="btn" onClick={onBack}>
-          ← Przepisy
-        </button>
+      <div className="actions" style={{ marginTop: 0, justifyContent: 'space-between', alignItems: 'center' }}>
+        <BackButton onClick={onBack} />
         <button className="btn" onClick={onEdit}>
           Edytuj
         </button>

@@ -7,6 +7,7 @@ import { DISH_EMOJI, MEALS, recipeEmoji } from '../lib/plan.js'
 import { currentPath, goBack, navigate, useFormScreen, useRoute } from '../lib/nawigacja.js'
 import ProductPicker from './ProductPicker.jsx'
 import ProductForm from './ProductForm.jsx'
+import BackButton from './BackButton.jsx'
 
 const MACROS = [
   { id: 'kcal', nazwa: 'kcal' },
@@ -160,7 +161,6 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
         sections={sections}
         householdId={householdId}
         takenIds={new Set(products.map((p) => p.id))}
-        backLabel="← Wróć do przepisu"
         onClose={(productId) => {
           if (productId) selectProduct(newProduct.index, productId)
           setNewProduct(null)
@@ -172,10 +172,8 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
 
   return (
     <form onSubmit={handleSubmit}>
-      <button type="button" className="btn" onClick={onCancel}>
-        ← Wróć
-      </button>
-      <h1 style={{ marginTop: 16 }}>{isNew ? 'Nowy przepis' : 'Edycja przepisu'}</h1>
+      <BackButton onClick={onCancel} />
+      <h1>{isNew ? 'Nowy przepis' : 'Edycja przepisu'}</h1>
 
       <label className="field">
         Nazwa
