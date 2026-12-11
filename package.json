@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "zaladuj-dane": "node dane-startowe/zaladuj.js",
-    "importuj-fitatu": "node dane-startowe/importuj-fitatu.js"
+    "importuj-fitatu": "node dane-startowe/importuj-fitatu.js",
+    "kopia-zapasowa": "node skrypty/kopia-zapasowa.js"
   },
   "dependencies": {
     "firebase": "^13.4.0",
