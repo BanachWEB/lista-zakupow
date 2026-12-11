@@ -51,21 +51,21 @@ Najpierw, bo chroni dane, które już wpisujemy (przepisy, produkty, plan).
 
 - [x] GitHub Actions: codzienny eksport Firestore → JSON do prywatnego repozytorium `lista-zakupow-dane`
 
-## Etap 6 — PWA i offline ⬅️ teraz
+## Etap 6 — Działanie i wygląd ⬅️ teraz
 
-W międzyczasie robimy pierwsze zakupy z aplikacją i zapisujemy uwagi do wyglądu.
+Dopracowanie tego, jak wszystko działa i wygląda, zanim zajmiemy się instalacją na telefonie.
+
+- [ ] Przejść przez aplikację ekran po ekranie i zebrać uwagi (plan, lista, przepisy, produkty, formularze)
+- [ ] Poprawić wygląd i wygodę
+- [ ] Zdecydować o drugiej jednostce z przelicznikiem (z „Na później”), jeśli przeszkadza na prawdziwych listach
+
+## Etap 7 — PWA i offline
+
+Odłożone na później (decyzja 2026-12-11). Do tego czasu aplikacja działa w przeglądarce telefonu, ale potrzebuje internetu.
 
 - [ ] Manifest + ikony + service worker, instalacja na telefonie
 - [ ] Praca offline (Firestore offline persistence)
 - [ ] Test w sklepie
-
-## Przegląd wyglądu
-
-Na koniec wersji 1, z doświadczeniem z kilku prawdziwych zakupów (także offline).
-
-- [ ] Zebrać uwagi po pierwszych zakupach z aplikacją
-- [ ] Poprawić wygląd i wygodę (plan, lista, formularze)
-- [ ] Zdecydować o drugiej jednostce z przelicznikiem (z „Na później”), jeśli przeszkadza na prawdziwych listach
 
 ## Na później
 
@@ -76,4 +76,5 @@ Na koniec wersji 1, z doświadczeniem z kilku prawdziwych zakupów (także offli
 - Pamiętanie zapasów w domu
 - Kilka sklepów z różnymi trasami
 - Zamrażarka: pamiętanie porcji, które zostały z gotowania (np. 2 porcje chili), i dodawanie ich do planu bez kupowania
-- Druga jednostka produktu z przelicznikiem (np. bajgle: kupujemy w szt., 1 szt. = 85 g) — przepisy mogą mieć g albo szt., lista przelicza i sumuje. Decyzja przy przeglądzie wyglądu, po prawdziwych listach.
+- Druga jednostka produktu z przelicznikiem (np. bajgle: kupujemy w szt., 1 szt. = 85 g) — przepisy mogą mieć g albo szt., lista przelicza i sumuje. Decyzja w etapie 6, po prawdziwych listach.
+- Łączenie filtrów dań (np. „śniadanie, które nadaje się do pracy”).
