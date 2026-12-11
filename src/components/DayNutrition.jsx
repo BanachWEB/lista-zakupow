@@ -48,9 +48,10 @@ function KcalRing({ kcal, goal }) {
 
 // Kcal i makro dnia jednej osoby: pierścień kcal i trzy kolorowe paski makro.
 // totals = suma z sumMacros(), goal = cel dzienny osoby ({ kcal, bialko, tluszcz, wegle }) albo brak.
-export default function DayNutrition({ owner, totals, goal }) {
+// compact — węższa wersja (pierścień nad paskami), gdy dwie osoby są obok siebie.
+export default function DayNutrition({ owner, totals, goal, compact = false }) {
   return (
-    <div className="nutrition">
+    <div className={`nutrition${compact ? ' compact' : ''}`}>
       <KcalRing kcal={totals.kcal} goal={goal?.kcal} />
       <div className="nutrition-side">
         <p className="nutrition-who" style={{ color: owner.color }}>

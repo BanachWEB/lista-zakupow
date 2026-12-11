@@ -134,17 +134,19 @@ export default function PlanPage({ householdId, userId }) {
   const isVisible = (entry) => filter === 'wszyscy' || entry.dlaKogo === 'wspolne' || entry.dlaKogo === filter
   const visibleOn = (d) => entries?.filter((e) => e.data === d && isVisible(e)) ?? []
 
-  // Pierścień kcal pokazuje jedną osobę: wybraną w filtrze, a przy „Wszyscy” — zalogowaną.
-  // Liczymy jej posiłki + wspólne, po jednej porcji z każdego.
-  const ringOwner = owners.find((o) => o.id === (filter === 'wszyscy' ? userId : filter)) ?? owners[1]
-  const eatenBy = (entry) => ringOwner && (entry.dlaKogo === 'wspolne' || entry.dlaKogo === ringOwner.id)
-  const ringEntries = (entries ?? []).filter((e) => e.data === date && eatenBy(e))
-  const ringTotals = sumMacros(ringEntries.map((e) => recipeOf(e.przepisId)))
+  // Kcal i makro osoby: jej posiłki + wspólne tego dnia, po jednej porcji z każdego
+  const members = owners.slice(1)
+  const entriesOf = (owner) =>
+    (entries ?? []).filter((e) => e.data === date && (e.dlaKogo === 'wspolne' || e.dlaKogo === owner.id))
+  const totalsOf = (owner) => sumMacros(entriesOf(owner).map((e) => recipeOf(e.przepisId)))
+  // Widok jednej osoby — pierścień tej osoby. Widok „A+B” — pierścienie obu obok siebie.
+  const ringOwners = filter === 'wszyscy' ? members : members.filter((o) => o.id === filter)
+  // kcal w nagłówku posiłku: dla wybranej osoby, a przy „A+B” — dla zalogowanej
+  const kcalOwner = members.find((o) => o.id === (filter === 'wszyscy' ? userId : filter)) ?? members[0]
   const mealKcal = (mealId) =>
-    sumMacros(ringEntries.filter((e) => e.posilek === mealId).map((e) => recipeOf(e.przepisId))).kcal
-
-  // Stuknięcie w kółko osoby: pokaż tylko ją; ponowne stuknięcie — z powrotem wszyscy
-  const toggleOwner = (id) => setFilter(filter === id ? 'wszyscy' : id)
+    kcalOwner
+      ? sumMacros(entriesOf(kcalOwner).filter((e) => e.posilek === mealId).map((e) => recipeOf(e.przepisId))).kcal
+      : 0
 
   // Przejście o dzień (przesunięcie palcem) — przy końcu tygodnia przechodzi do sąsiedniego tygodnia
   function moveDay(step) {
@@ -191,20 +193,31 @@ export default function PlanPage({ householdId, userId }) {
             )}
           </div>
         </div>
-        {/* Osoby jako kółka z inicjałem: obie podświetlone = wszyscy */}
-        <div className="avatars">
-          {owners.slice(1).map((o) => (
+        {/* Wybór widoku: jedna osoba (kółko z inicjałem) albo obie naraz („A+B”) */}
+        <div className="avatars" role="group" aria-label="Czyj plan">
+          {members.map((o) => (
             <button
               key={o.id}
               className="avatar-btn"
               style={{ '--c': o.color }}
-              aria-pressed={filter === 'wszyscy' || filter === o.id}
-              aria-label={`${filter === o.id ? 'Pokaż wszystkich' : `Pokaż tylko: ${o.nazwa}`}`}
-              onClick={() => toggleOwner(o.id)}
+              aria-pressed={filter === o.id}
+              aria-label={`Plan: ${o.nazwa}`}
+              onClick={() => setFilter(o.id)}
             >
               {o.nazwa[0]}
             </button>
           ))}
+          {members.length > 1 && (
+            <button
+              className="avatar-btn both"
+              style={{ '--c': owners[0].fill }}
+              aria-pressed={filter === 'wszyscy'}
+              aria-label="Plan: obie osoby"
+              onClick={() => setFilter('wszyscy')}
+            >
+              {members.map((o) => o.nazwa[0]).join('+')}
+            </button>
+          )}
         </div>
       </header>
 
@@ -232,9 +245,17 @@ export default function PlanPage({ householdId, userId }) {
         onTouchStart={(e) => (touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
         onTouchEnd={handleTouchEnd}
       >
-        {ringOwner && (
-          <div className="card">
-            <DayNutrition owner={ringOwner} totals={ringTotals} goal={household?.cele?.[ringOwner.id]} />
+        {ringOwners.length > 0 && (
+          <div className={`card${ringOwners.length > 1 ? ' nutrition-pair' : ''}`}>
+            {ringOwners.map((o) => (
+              <DayNutrition
+                key={o.id}
+                owner={o}
+                totals={totalsOf(o)}
+                goal={household?.cele?.[o.id]}
+                compact={ringOwners.length > 1}
+              />
+            ))}
           </div>
         )}
 
