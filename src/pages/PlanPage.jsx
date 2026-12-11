@@ -179,7 +179,8 @@ export default function PlanPage({ householdId, userId }) {
             <button className="icon-btn" aria-label="Poprzedni tydzień" onClick={() => setMonday(addDays(monday, -7))}>
               <Icon name="wstecz" size={18} />
             </button>
-            <span>{date === today ? 'dziś' : formatWeek(monday)}</span>
+            {/* Stała szerokość — strzałki nie skaczą, gdy zmienia się długość napisu */}
+            <span className="plan-week-label">{date === today ? 'dziś' : formatWeek(monday)}</span>
             <button className="icon-btn" aria-label="Następny tydzień" onClick={() => setMonday(addDays(monday, 7))}>
               <Icon name="dalej" size={18} />
             </button>
