@@ -1837,3 +1837,16 @@ label.row.item input:checked {
   line-height: 1.2;
   white-space: normal;
 }
+
+/* „+ Nowe danie” na górze listy przepisów w panelu planu */
+.new-dish-row {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.new-dish-row .round-add {
+  width: 32px;
+  height: 32px;
+  background: color-mix(in srgb, var(--green) 18%, transparent);
+  color: var(--green);
+}

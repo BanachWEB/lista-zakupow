@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { addDoc, collection, deleteDoc, doc, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { showError, showMessage } from '../lib/komunikaty.js'
 import { normalizeText } from '../lib/produkty.js'
-import { MEALS, addDays, macrosLabel, daysLabel, formatDay, matchesMeal, peopleLabel, portionsForLabel, portionsLabel, toDateString } from '../lib/plan.js'
+import { MEALS, addDays, clearRecipeFromPlan, peekRecipeFromPlan, startRecipeFromPlan, macrosLabel, daysLabel, formatDay, matchesMeal, peopleLabel, portionsForLabel, portionsLabel, toDateString } from '../lib/plan.js'
 import MealFilter from './MealFilter.jsx'
+import { navigate } from '../lib/nawigacja.js'
 
 // Dodawanie posiłku do planu (entry = null) albo zmiana istniejącego wpisu.
 // slot — { data: '2026-12-07', posilek: 'obiad' }
@@ -14,7 +15,8 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
   const isNew = !entry
   // Wspólny posiłek: domyślna liczba osób z ustawień gospodarstwa; posiłek jednej osoby: 1
   const peopleFor = (ownerId) => (ownerId === 'wspolne' ? (defaultPeople[slot.posilek] ?? 1) : 1)
-  const [recipeId, setRecipeId] = useState(entry?.przepisId ?? null)
+  // Po powrocie z „Nowe danie” od razu wybrane jest świeżo zapisane danie
+  const [recipeId, setRecipeId] = useState(() => peekRecipeFromPlan(slot) ?? entry?.przepisId ?? null)
   const [owner, setOwner] = useState(entry?.dlaKogo ?? defaultOwner)
   const [people, setPeople] = useState(entry?.osoby ?? peopleFor(entry?.dlaKogo ?? defaultOwner))
   // null = liczba dni podpowiadana automatycznie (porcje ÷ osoby); liczba = wybrana ręcznie
@@ -34,6 +36,16 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
   const suggestedDays = recipe?.porcje ? Math.max(1, Math.floor(recipe.porcje / people)) : 1
   const days = chosenDays ?? suggestedDays
   const eaten = people * days
+
+  // Odebrane — czyścimy, żeby kolejne otwarcie panelu nie wybrało go znowu
+  useEffect(() => clearRecipeFromPlan(), [])
+
+  // Danie, którego nie ma w bazie (np. „skyr waniliowy”): formularz nowego przepisu,
+  // po zapisie wracamy tutaj z wybranym daniem
+  function newRecipe() {
+    startRecipeFromPlan(slot, search.trim())
+    navigate('przepisy/nowy/plan')
+  }
 
   function chooseRecipe(id) {
     setRecipeId(id)
@@ -151,12 +163,15 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
             />
           </div>
           <MealFilter value={mealFilter} onChange={setMealFilter} />
-          {(matches.length > 0 || untagged.length === 0) && (
-            <div className="card">
-              {matches.map(recipeRow)}
-              {matches.length === 0 && <p className="row">Nic nie pasuje.</p>}
-            </div>
-          )}
+          <div className="card">
+            <button className="row new-dish-row" onClick={newRecipe}>
+              <span className="round-add" aria-hidden="true">
+                +
+              </span>
+              <span className="row-main">{search.trim() ? `Nowe danie „${search.trim()}”` : 'Nowe danie'}</span>
+            </button>
+            {matches.map(recipeRow)}
+          </div>
           {untagged.length > 0 && (
             <>
               <p className="group-title">Bez rodzaju posiłku</p>

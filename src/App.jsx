@@ -36,9 +36,11 @@ export default function App() {
   // Po zmianie ekranu: powrót „Wstecz” wraca do zapamiętanego miejsca listy, nowy ekran — na górę.
   // useLayoutEffect działa przed narysowaniem ekranu, więc nie widać przeskoku.
   useLayoutEffect(() => {
-    // Panel od dołu (Sheet) leży nad ekranem — ekranu pod spodem nie przewijamy
-    if (document.body.classList.contains('sheet-open')) return
-    window.scrollTo(0, savedScroll(currentPath()))
+    // Panel od dołu (Sheet) otwarty nad ekranem — ekranu pod spodem nie przewijamy.
+    // Wyjątek: powrót do panelu z innego ekranu (np. po dodaniu nowego dania) — wtedy jest zapamiętana pozycja.
+    const saved = savedScroll(currentPath(), null)
+    if (saved === null && document.body.classList.contains('sheet-open')) return
+    window.scrollTo(0, saved ?? 0)
   }, [path])
 
   useEffect(() => {

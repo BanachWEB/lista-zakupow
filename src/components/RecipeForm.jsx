@@ -20,18 +20,19 @@ const MACROS = [
 const emptyIngredient = () => ({ key: crypto.randomUUID(), produktId: null, ilosc: '', jednostka: 'g', nazwaFitatu: null })
 
 // Dodawanie (recipe = null) albo edycja przepisu.
+// draft — wstępne dane nowego przepisu (np. z planu: { nazwa: 'Skyr waniliowy', posilki: ['sniadanie'] }).
 // productUnits — w jakiej jednostce produkt jest w innych przepisach (żeby pozycje sumowały się na liście).
-export default function RecipeForm({ recipe, recipes, products, productUnits, sections, householdId, onClose, onCancel }) {
+export default function RecipeForm({ recipe, recipes, products, productUnits, sections, householdId, draft, onClose, onCancel }) {
   const isNew = !recipe
   useFormScreen()
   // Nowy produkt otwiera się jako osobny ekran (…/produkt), żeby „Wstecz” wracało do przepisu
   const productScreen = useRoute().at(-1) === 'produkt'
   // W formularzu liczby trzymamy jako tekst (żeby dało się wpisać np. „1,5”); zamieniamy je przy zapisie
   const [form, setForm] = useState(() => ({
-    nazwa: recipe?.nazwa ?? '',
+    nazwa: recipe?.nazwa ?? draft?.nazwa ?? '',
     skrot: recipe?.skrot ?? '',
     porcje: recipe?.porcje != null ? String(recipe.porcje) : '',
-    posilki: recipe?.posilki ?? [],
+    posilki: recipe?.posilki ?? draft?.posilki ?? [],
     doPracy: recipe?.doPracy ?? false,
     emoji: recipe?.emoji ?? null,
     naPorcje: Object.fromEntries(MACROS.map((m) => [m.id, recipe?.naPorcje?.[m.id] != null ? String(recipe.naPorcje[m.id]) : ''])),

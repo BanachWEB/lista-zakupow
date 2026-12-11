@@ -158,3 +158,32 @@ export const portionsLabel = (count) => plural(count, ['porcja', 'porcje', 'porc
 // Po „na” (biernik): „na 1 porcję”, „na 2 porcje”, „na 5 porcji”
 export const portionsForLabel = (count) => plural(count, ['porcję', 'porcje', 'porcji'])
 export const daysLabel = (count) => plural(count, ['dzień', 'dni', 'dni'])
+
+// ===== Nowe danie dodawane prosto z planu =====
+// Panel planu (np. śniadanie 11.12) otwiera formularz nowego przepisu (#/przepisy/nowy/plan).
+// Po zapisie formularz zostawia tu id nowego dania i cofa do panelu, a panel od razu je wybiera.
+// { data, posilek, nazwa, przepisId } — w pamięci (po odświeżeniu strony znika, i dobrze).
+let recipeFromPlan = null
+
+export function startRecipeFromPlan(slot, nazwa) {
+  recipeFromPlan = { data: slot.data, posilek: slot.posilek, nazwa, przepisId: null }
+}
+
+// Dane do wstępnego wypełnienia formularza (nazwa z wyszukiwarki, rodzaj posiłku)
+export function recipeFromPlanDraft() {
+  return recipeFromPlan
+}
+
+export function finishRecipeFromPlan(przepisId) {
+  if (recipeFromPlan) recipeFromPlan.przepisId = przepisId
+}
+
+// Id nowego dania — tylko dla tego samego dnia i posiłku, z którego zaczęliśmy
+export function peekRecipeFromPlan(slot) {
+  const r = recipeFromPlan
+  return r?.przepisId && r.data === slot.data && r.posilek === slot.posilek ? r.przepisId : null
+}
+
+export function clearRecipeFromPlan() {
+  recipeFromPlan = null
+}

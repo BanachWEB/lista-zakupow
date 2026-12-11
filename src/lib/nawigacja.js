@@ -56,9 +56,9 @@ export function goBack(fallback) {
   else navigate(fallback, { replace: true })
 }
 
-// Zapamiętana pozycja przewinięcia ekranu (0, gdy wchodzimy pierwszy raz)
-export function savedScroll(path) {
-  return scrollPositions.get(path) ?? 0
+// Zapamiętana pozycja przewinięcia ekranu (fallback, domyślnie 0, gdy wchodzimy pierwszy raz)
+export function savedScroll(path, fallback = 0) {
+  return scrollPositions.get(path) ?? fallback
 }
 
 // Formularz na cały ekran: chowa dolne menu (więcej miejsca, przycisk zapisu przy kciuku).

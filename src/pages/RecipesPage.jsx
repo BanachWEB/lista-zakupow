@@ -4,7 +4,7 @@ import { db } from '../lib/firebase.js'
 import RecipeDetails from '../components/RecipeDetails.jsx'
 import RecipeForm from '../components/RecipeForm.jsx'
 import MealFilter from '../components/MealFilter.jsx'
-import { MEALS, matchesMeal, recipeEmoji, recipeTile } from '../lib/plan.js'
+import { MEALS, finishRecipeFromPlan, matchesMeal, recipeEmoji, recipeFromPlanDraft, recipeTile } from '../lib/plan.js'
 import { formatNumber, normalizeText } from '../lib/produkty.js'
 import { goBack, navigate, useRoute } from '../lib/nawigacja.js'
 
@@ -58,6 +58,10 @@ export default function RecipesPage({ householdId }) {
   if (error) return <p>Błąd: {error}</p>
   if (recipes === null) return <p>Ładowanie przepisów…</p>
 
+  // #/przepisy/nowy/plan = nowe danie dodawane z panelu planu (po zapisie wraca do planu)
+  const fromPlan = editingId === 'nowy' && routeAction === 'plan' ? recipeFromPlanDraft() : null
+  const planSlotPath = fromPlan && `plan/${fromPlan.data}/${fromPlan.posilek}/nowy`
+
   if (editingId) {
     // Jednostka, w której każdy produkt występuje w przepisach (pierwsza znaleziona)
     const productUnits = {}
@@ -71,12 +75,16 @@ export default function RecipesPage({ householdId }) {
         productUnits={productUnits}
         sections={sections}
         householdId={householdId}
+        draft={fromPlan && { nazwa: fromPlan.nazwa, posilki: [fromPlan.posilek] }}
         onClose={(recipeId) => {
-          if (!recipeId) navigate('przepisy', { replace: true }) // przepis usunięty
+          if (fromPlan) {
+            finishRecipeFromPlan(recipeId)
+            goBack(planSlotPath)
+          } else if (!recipeId) navigate('przepisy', { replace: true }) // przepis usunięty
           else if (editingId === 'nowy') navigate(`przepisy/${recipeId}`, { replace: true }) // podgląd nowego
           else goBack(`przepisy/${recipeId}`) // z edycji z powrotem do podglądu
         }}
-        onCancel={() => goBack(editingId === 'nowy' ? 'przepisy' : `przepisy/${editingId}`)}
+        onCancel={() => goBack(planSlotPath || (editingId === 'nowy' ? 'przepisy' : `przepisy/${editingId}`))}
       />
     )
   }
