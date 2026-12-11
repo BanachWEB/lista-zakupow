@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { doc, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
+import { showError } from '../lib/komunikaty.js'
 import { CATEGORIES, PACKAGES, UNIT_LABELS, makeUniqueId, parseNumber } from '../lib/produkty.js'
 import { useFormScreen } from '../lib/nawigacja.js'
 
@@ -44,13 +45,12 @@ export default function ProductForm({ product, sections, householdId, takenIds, 
 
     // Nie czekamy na serwer: Firestore zapisuje zmianę od razu u nas i wysyła ją,
     // gdy jest internet (np. w sklepie bez zasięgu wyśle później).
-    const showError = (e) => alert('Nie udało się zapisać: ' + e.message)
     if (isNew) {
       const id = makeUniqueId(data.nazwa, takenIds)
-      setDoc(doc(db, 'gospodarstwa', householdId, 'produkty', id), data).catch(showError)
+      setDoc(doc(db, 'gospodarstwa', householdId, 'produkty', id), data).catch(showError())
       onClose(id)
     } else {
-      updateDoc(doc(db, 'gospodarstwa', householdId, 'produkty', product.id), data).catch(showError)
+      updateDoc(doc(db, 'gospodarstwa', householdId, 'produkty', product.id), data).catch(showError())
       onClose(product.id)
     }
   }

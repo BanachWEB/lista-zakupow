@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { collection, doc, onSnapshot, query, serverTimestamp, where, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
+import { showError } from '../lib/komunikaty.js'
 import { buildShoppingItems, formatSources, listName } from '../lib/lista.js'
 import Amount from './Amount.jsx'
 import { portionsLabel, recipeEmoji, recipeTile } from '../lib/plan.js'
@@ -73,7 +74,7 @@ export default function ListCreator({ householdId, recipes, products }) {
     for (const entry of entries) {
       batch.update(doc(householdRef, 'plan', entry.id), { kupione: true, listaId: listRef.id })
     }
-    batch.commit().catch((e) => alert('Nie udało się utworzyć listy: ' + e.message))
+    batch.commit().catch(showError('Nie udało się utworzyć listy'))
   }
 
   // Produkty, które zwykle są w domu („masz w domu?”), osobno u góry — reszta pod spodem

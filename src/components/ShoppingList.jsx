@@ -1,20 +1,17 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { collection, deleteDoc, doc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
+import { showError, showMessage } from '../lib/komunikaty.js'
 import { CATEGORIES } from '../lib/produkty.js'
 import { GROUP_COLORS, formatSources, groupEmoji } from '../lib/lista.js'
 import Amount from './Amount.jsx'
 import QuickAddBar from './QuickAddBar.jsx'
-import Toast from './Toast.jsx'
 
 // Lista w sklepie: odhaczanie na żywo na obu telefonach, sortowanie trasa/tematycznie, „Kupione” na dole.
 export default function ShoppingList({ householdId, list, sections, people, products, userId }) {
   const [items, setItems] = useState(null)
   const [hideBought, setHideBought] = useState(false)
-  // Komunikat z „Cofnij”: { id, message, undo } — id odróżnia kolejne komunikaty (każdy liczy czas od nowa)
-  const [toast, setToast] = useState(null)
   const [error, setError] = useState(null)
-  const closeToast = useCallback(() => setToast(null), [])
 
   const listRef = doc(db, 'gospodarstwa', householdId, 'listy', list.id)
 
@@ -30,31 +27,33 @@ export default function ShoppingList({ householdId, list, sections, people, prod
   if (error) return <p>Błąd: {error}</p>
   if (items === null) return <p>Ładowanie listy…</p>
 
-  const showError = (e) => alert('Nie udało się zapisać: ' + e.message)
+  const saveError = showError()
   const itemRef = (item) => doc(listRef, 'pozycje', item.id)
-  const showToast = (message, undo) => setToast({ id: Date.now(), message, undo })
 
   function setBought(item, kupione) {
-    updateDoc(itemRef(item), { kupione, kupilKto: kupione ? userId : null }).catch(showError)
+    updateDoc(itemRef(item), { kupione, kupilKto: kupione ? userId : null }).catch(saveError)
   }
 
   function toggleItem(item) {
     const kupione = !item.kupione
     setBought(item, kupione)
     // Odhaczona pozycja od razu spada na dół — gdy to pomyłka, można ją jednym stuknięciem cofnąć
-    if (kupione) showToast(`Odhaczono: ${item.nazwa}`, () => setBought(item, false))
+    if (kupione) showMessage(`Odhaczono: ${item.nazwa}`, { undo: () => setBought(item, false) })
   }
 
   function deleteItem(item) {
     const { id, ...data } = item
-    deleteDoc(itemRef(item)).catch(showError)
+    deleteDoc(itemRef(item)).catch(saveError)
     // Cofnięcie = zapis tej samej pozycji pod tym samym id
-    showToast(`Usunięto: ${item.nazwa}`, () => setDoc(doc(listRef, 'pozycje', id), data).catch(showError))
+    showMessage(`Usunięto: ${item.nazwa}`, { undo: () => setDoc(doc(listRef, 'pozycje', id), data).catch(saveError) })
   }
 
   function finishList(allBought) {
-    if (!allBought && !confirm('Nie wszystko jest kupione. Zakończyć zakupy? Lista zniknie z ekranu (zostanie w bazie).')) return
-    updateDoc(listRef, { status: 'zakonczona' }).catch(showError)
+    updateDoc(listRef, { status: 'zakonczona' }).catch(saveError)
+    // Zamiast pytania — „Cofnij” przywraca listę (zakończona zostaje w bazie, więc nic nie ginie)
+    showMessage(allBought ? 'Zakupy zakończone' : 'Zakończono zakupy (nie wszystko kupione)', {
+      undo: () => updateDoc(listRef, { status: 'aktywna' }).catch(saveError),
+    })
   }
 
   // Grupy: według trasy (kolejność sekcji) albo tematycznie (kategorie); nieznane na końcu jako „Inne”
@@ -120,12 +119,12 @@ export default function ShoppingList({ householdId, list, sections, people, prod
         <div className="tools">
           {/* Jeden przełącznik z dwiema częściami — wybór zapisuje się w liście (widzą go oba telefony) */}
           <div className="switch" role="group" aria-label="Sortowanie">
-            <button aria-pressed={byRoute} onClick={() => updateDoc(listRef, { sortowanie: 'trasa' }).catch(showError)}>
+            <button aria-pressed={byRoute} onClick={() => updateDoc(listRef, { sortowanie: 'trasa' }).catch(saveError)}>
               Trasa
             </button>
             <button
               aria-pressed={!byRoute}
-              onClick={() => updateDoc(listRef, { sortowanie: 'tematycznie' }).catch(showError)}
+              onClick={() => updateDoc(listRef, { sortowanie: 'tematycznie' }).catch(saveError)}
             >
               Tematycznie
             </button>
@@ -187,9 +186,6 @@ export default function ShoppingList({ householdId, list, sections, people, prod
       {/* Miejsce na pasek dopisywania, żeby nie zasłaniał końca listy */}
       <div className="quick-add-space" />
       <QuickAddBar listRef={listRef} products={products} />
-      {toast && (
-        <Toast key={toast.id} message={toast.message} actionLabel="Cofnij" onAction={toast.undo} onClose={closeToast} />
-      )}
     </>
   )
 }

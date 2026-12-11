@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { doc, updateDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
+import { showError } from '../lib/komunikaty.js'
 import { formatNumber, parseNumber } from '../lib/produkty.js'
 import { goBack, useFormScreen } from '../lib/nawigacja.js'
 
@@ -69,7 +70,7 @@ export default function GoalsForm({ household, householdId }) {
         return [p.uid, { kcal, ...Object.fromEntries(MACROS.map((m) => [m.id, toGrams(kcal, parseNumber(values[m.id]), m)])) }]
       }),
     )
-    updateDoc(doc(db, 'gospodarstwa', householdId), { cele }).catch((e) => alert('Nie udało się zapisać: ' + e.message))
+    updateDoc(doc(db, 'gospodarstwa', householdId), { cele }).catch(showError())
     goBack('wiecej')
   }
 

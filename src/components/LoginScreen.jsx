@@ -1,12 +1,11 @@
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth'
 import { auth } from '../lib/firebase.js'
+import { showError } from '../lib/komunikaty.js'
 
 export default function LoginScreen() {
   function handleLogin() {
     // Otwiera okienko Google; po zalogowaniu Firebase sam powiadomi App.jsx
-    signInWithPopup(auth, new GoogleAuthProvider()).catch((error) => {
-      alert('Nie udało się zalogować: ' + error.message)
-    })
+    signInWithPopup(auth, new GoogleAuthProvider()).catch(showError('Nie udało się zalogować'))
   }
 
   return (

@@ -1487,3 +1487,9 @@ label.row.item input:checked::after {
 .package-unit {
   width: 76px;
 }
+
+/* Komunikat o błędzie: czerwony, dłużej widoczny */
+.toast.error {
+  background: var(--red);
+  color: #fff;
+}

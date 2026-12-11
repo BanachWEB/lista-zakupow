@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { collection, doc, getDocs, onSnapshot, query, updateDoc, where, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
+import { showError } from '../lib/komunikaty.js'
 import {
   MEALS,
   addDays,
@@ -105,11 +106,10 @@ export default function PlanPage({ householdId, userId }) {
 
   function toggleShopping(entry) {
     const planRef = collection(db, 'gospodarstwa', householdId, 'plan')
-    const showError = (e) => alert('Nie udało się zapisać: ' + e.message)
     const doZakupow = !entry.doZakupow
 
     if (!entry.gotowanieId) {
-      updateDoc(doc(planRef, entry.id), { doZakupow }).catch(showError)
+      updateDoc(doc(planRef, entry.id), { doZakupow }).catch(showError())
       return
     }
     // Gotowanie na kilka dni kupujemy w całości — zaznaczamy wszystkie jego dni naraz
@@ -120,7 +120,7 @@ export default function PlanPage({ householdId, userId }) {
         snapshot.docs.forEach((d) => batch.update(d.ref, { doZakupow }))
         return batch.commit()
       })
-      .catch(showError)
+      .catch(showError())
   }
 
   const recipeOf = (id) => recipes.find((r) => r.id === id)

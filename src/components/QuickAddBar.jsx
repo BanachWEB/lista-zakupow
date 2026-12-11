@@ -1,3 +1,4 @@
+import { showError } from '../lib/komunikaty.js'
 import { useState } from 'react'
 import { addDoc, collection } from 'firebase/firestore'
 import { normalizeText } from '../lib/produkty.js'
@@ -32,7 +33,7 @@ export default function QuickAddBar({ listRef, products }) {
       kupione: false,
       kupilKto: null,
       reczna: true,
-    }).catch((e) => alert('Nie udało się dopisać: ' + e.message))
+    }).catch(showError('Nie udało się dopisać'))
     setText('')
   }
 

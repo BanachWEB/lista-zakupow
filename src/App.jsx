@@ -9,6 +9,8 @@ import PlanPage from './pages/PlanPage.jsx'
 import ListPage from './pages/ListPage.jsx'
 import MorePage from './pages/MorePage.jsx'
 import Icon from './components/Icon.jsx'
+import Toast from './components/Toast.jsx'
+import { closeMessage, useMessage } from './lib/komunikaty.js'
 import { currentPath, navigate, savedScroll, useRoute } from './lib/nawigacja.js'
 
 // Zakładki w dolnym menu. Produkty są w „Więcej” (rzadziej używane), więc wtedy podświetla się „Więcej”.
@@ -63,6 +65,31 @@ export default function App() {
       .catch((e) => setError(e.message))
   }, [user])
 
+  return (
+    <>
+      <Screen user={user} householdId={householdId} error={error} page={page} path={path} />
+      <Messages />
+    </>
+  )
+}
+
+// Bieżący komunikat (lib/komunikaty.js); key = każdy nowy komunikat liczy czas od nowa
+function Messages() {
+  const message = useMessage()
+  if (!message) return null
+  return (
+    <Toast
+      key={message.id}
+      message={message.message}
+      actionLabel={message.actionLabel}
+      onAction={message.onAction}
+      error={message.error}
+      onClose={closeMessage}
+    />
+  )
+}
+
+function Screen({ user, householdId, error, page, path }) {
   if (user === undefined) return <p className="wrap">Ładowanie…</p>
   if (user === null) return <LoginScreen />
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { addDoc, collection, deleteDoc, doc, updateDoc, writeBatch } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, doc, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
+import { showError, showMessage } from '../lib/komunikaty.js'
 import { normalizeText } from '../lib/produkty.js'
 import { MEALS, addDays, macrosLabel, daysLabel, formatDay, matchesMeal, peopleLabel, portionsForLabel, portionsLabel, toDateString } from '../lib/plan.js'
 import MealFilter from './MealFilter.jsx'
@@ -29,7 +30,7 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
   const mealName = MEALS.find((m) => m.id === slot.posilek)?.nazwa
   const [year, month, day] = slot.data.split('-').map(Number)
   const slotDate = new Date(year, month - 1, day)
-  const showError = (e) => alert('Nie udało się zapisać: ' + e.message)
+  const saveError = showError()
 
   // Np. 4 porcje dla 2 osób → 2 dni; chili 5 porcji dla 1 osoby → 5 dni
   const suggestedDays = recipe?.porcje ? Math.max(1, Math.floor(recipe.porcje / people)) : 1
@@ -60,9 +61,9 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
     }
 
     if (!isNew) {
-      updateDoc(doc(planRef, entry.id), { przepisId: recipeId, osoby: people, dlaKogo: owner }).catch(showError)
+      updateDoc(doc(planRef, entry.id), { przepisId: recipeId, osoby: people, dlaKogo: owner }).catch(saveError)
     } else if (days === 1) {
-      addDoc(planRef, { ...newEntry, data: slot.data }).catch(showError)
+      addDoc(planRef, { ...newEntry, data: slot.data }).catch(saveError)
     } else {
       // Kilka dni = jedno gotowanie: wspólne id i liczba ugotowanych porcji (cały przepis albo więcej,
       // jeśli zjecie więcej, niż daje przepis). Lista zakupów kupi składniki raz, na całe gotowanie.
@@ -77,13 +78,18 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
           porcjeGotowania: cookedPortions,
         })
       }
-      batch.commit().catch(showError)
+      batch.commit().catch(saveError)
     }
     onClose()
   }
 
   function handleDelete() {
-    deleteDoc(doc(planRef, entry.id)).catch(showError)
+    const { id, ...data } = entry
+    deleteDoc(doc(planRef, id)).catch(saveError)
+    // Cofnięcie = zapis tego samego wpisu pod tym samym id
+    showMessage(`Usunięto z planu: ${recipe?.nazwa ?? 'posiłek'}`, {
+      undo: () => setDoc(doc(planRef, id), data).catch(saveError),
+    })
     onClose()
   }
 

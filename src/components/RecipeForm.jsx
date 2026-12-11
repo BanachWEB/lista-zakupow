@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { deleteDoc, doc, setDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
+import { showError, showMessage } from '../lib/komunikaty.js'
 import { UNIT_LABELS, makeUniqueId, parseNumber } from '../lib/produkty.js'
 import { DISH_EMOJI, MEALS, recipeEmoji } from '../lib/plan.js'
 import { currentPath, goBack, navigate, useFormScreen, useRoute } from '../lib/nawigacja.js'
@@ -133,17 +134,16 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
 
     const id = isNew ? makeUniqueId(nazwa, new Set(recipes.map((r) => r.id))) : recipe.id
     // Jak przy produkcie: nie czekamy na serwer, zapis dojdzie, gdy będzie internet
-    setDoc(doc(db, 'gospodarstwa', householdId, 'przepisy', id), data).catch((e) =>
-      alert('Nie udało się zapisać: ' + e.message),
-    )
+    setDoc(doc(db, 'gospodarstwa', householdId, 'przepisy', id), data).catch(showError())
     onClose(id)
   }
 
   function handleDelete() {
-    if (!confirm(`Usunąć przepis „${recipe.nazwa}”? Tego nie da się cofnąć.`)) return
-    deleteDoc(doc(db, 'gospodarstwa', householdId, 'przepisy', recipe.id)).catch((e) =>
-      alert('Nie udało się usunąć: ' + e.message),
-    )
+    const { id, ...data } = recipe
+    const recipeRef = doc(db, 'gospodarstwa', householdId, 'przepisy', id)
+    deleteDoc(recipeRef).catch(showError('Nie udało się usunąć'))
+    // Zamiast pytania „Na pewno?” — komunikat z „Cofnij” (przywraca cały przepis pod tym samym id)
+    showMessage(`Usunięto przepis: ${recipe.nazwa}`, { undo: () => setDoc(recipeRef, data).catch(showError()) })
     onClose(null)
   }
 
