@@ -65,7 +65,7 @@ Dopracowanie tego, jak wszystko działa i wygląda, zanim zajmiemy się instalac
   - [x] Ten sam wygląd (karty, emoji, kolory) na liście zakupów i w przepisach
   - [x] Przepisy i produkty: wyszukiwarka, dodawanie produktu, bogatsze wiersze, makro w podglądzie zaokrąglone i z przecinkiem
   - [ ] Wykończenie: panele od dołu, komunikaty zamiast okienek, animacje, ekran logowania
-- [ ] Zdecydować o drugiej jednostce z przelicznikiem (z „Na później”), jeśli przeszkadza na prawdziwych listach
+- [x] Zdecydować o drugiej jednostce z przelicznikiem — 2026-12-11: na razie tylko opcjonalne opakowanie w produkcie (puszka 400 g → lista liczy puszki); pełna druga jednostka w przepisach zostaje w „Na później”
 
 ## Etap 7 — PWA i offline
 
@@ -84,5 +84,5 @@ Odłożone na później (decyzja 2026-12-11). Do tego czasu aplikacja działa w 
 - Pamiętanie zapasów w domu
 - Kilka sklepów z różnymi trasami
 - Zamrażarka: pamiętanie porcji, które zostały z gotowania (np. 2 porcje chili), i dodawanie ich do planu bez kupowania
-- Druga jednostka produktu z przelicznikiem (np. bajgle: kupujemy w szt., 1 szt. = 85 g) — przepisy mogą mieć g albo szt., lista przelicza i sumuje. Decyzja w etapie 6, po prawdziwych listach.
+- Druga jednostka produktu z przelicznikiem (np. bajgle: kupujemy w szt., 1 szt. = 85 g) — przepisy mogą mieć g albo szt., lista przelicza i sumuje. Na razie zrobione tylko opakowania na liście (etap 6); pełna druga jednostka w przepisach — jeśli będzie potrzebna.
 - Łączenie filtrów dań (np. „śniadanie, które nadaje się do pracy”).

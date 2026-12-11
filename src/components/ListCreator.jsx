@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { collection, doc, onSnapshot, query, serverTimestamp, where, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
-import { buildShoppingItems, formatAmount, formatSources, listName } from '../lib/lista.js'
+import { buildShoppingItems, formatSources, listName } from '../lib/lista.js'
+import Amount from './Amount.jsx'
 import { portionsLabel, recipeEmoji, recipeTile } from '../lib/plan.js'
 import { navigate } from '../lib/nawigacja.js'
 
@@ -87,7 +88,7 @@ export default function ListCreator({ householdId, recipes, products }) {
           <span className="item-name">{item.nazwa}</span>
           <small>{formatSources(item.zrodla)}</small>
         </span>
-        <span className="qty">{formatAmount(item.ilosc, item.jednostka)}</span>
+        <Amount item={item} product={products[item.produktId]} />
         <button className="btn btn-small have-btn" aria-pressed={have} onClick={() => toggleHome(item)}>
           Mam
         </button>

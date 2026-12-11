@@ -40,6 +40,7 @@ gospodarstwa/{gospodarstwoId}
   "sekcja": "nabial",
   "kategoria": "nabial",
   "wDomu": false,
+  "opakowanie": { "rodzaj": "puszka", "ilosc": 400, "jednostka": "g" },
   "niepotwierdzone": false
 }
 ```
@@ -47,6 +48,7 @@ gospodarstwa/{gospodarstwoId}
 - `sekcja` — id sekcji sklepu (sortowanie według trasy).
 - `kategoria` — do sortowania tematycznego. Dozwolone: `pieczywo`, `warzywa-owoce`, `nabial`, `mieso-ryby`, `wedliny`, `suche` (makaron, ryż, mąka…), `puszki-sloiki`, `tluszcze-przyprawy`, `mrozonki`, `napoje-przekaski`, `chemia`, `inne`.
 - `wDomu` — zwykle mam w domu → dopisek „masz w domu?” na liście.
+- `opakowanie` — opcjonalne: w czym produkt jest sprzedawany (`rodzaj`: puszka, sloik, opakowanie, butelka, karton, kubek, paczka) i ile w nim jest. Lista pokazuje wtedy liczbę opakowań zaokrągloną w górę („6 puszek”, pod spodem „2100 g”). Działa tylko, gdy `jednostka` zgadza się z jednostką w przepisach; liczone na żywo z produktu (uzupełnienie w sklepie od razu zmienia listę). Brak / `null` = same gramy.
 - `niepotwierdzone` — miejsce w sklepie zgadywane.
 - `niekupowany` (opcjonalne, `true`) — składnik przepisu, którego nie kupujemy (np. woda); nie trafia na listę.
 - Produkt jest ogólny (np. „Ser feta”), bez marki — markę z Fitatu pamięta składnik przepisu (`nazwaFitatu`).

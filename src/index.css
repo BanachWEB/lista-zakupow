@@ -1463,3 +1463,27 @@ label.row.item input:checked::after {
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* Opakowanie produktu: [puszka] po [400] [g] */
+.package-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.package-row > select:first-child {
+  flex: 1;
+}
+
+.package-po {
+  color: var(--muted);
+}
+
+.package-amount {
+  width: 80px;
+  text-align: center;
+}
+
+.package-unit {
+  width: 76px;
+}

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { collection, deleteDoc, doc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { CATEGORIES } from '../lib/produkty.js'
-import { GROUP_COLORS, formatAmount, formatSources, groupEmoji } from '../lib/lista.js'
+import { GROUP_COLORS, formatSources, groupEmoji } from '../lib/lista.js'
+import Amount from './Amount.jsx'
 import QuickAddBar from './QuickAddBar.jsx'
 import Toast from './Toast.jsx'
 
@@ -84,10 +85,7 @@ export default function ShoppingList({ householdId, list, sections, people, prod
             {item.kupione && item.kupilKto && ` · kupił(a): ${people[item.kupilKto] ?? '?'}`}
           </small>
         </span>
-        <span className="qty">
-          {formatAmount(item.ilosc, item.jednostka)}
-          {item.wDomu && !item.kupione && <small>masz w domu?</small>}
-        </span>
+        <Amount item={item} product={products[item.produktId]} homeHint={item.wDomu && !item.kupione} />
         {item.reczna && (
           <button
             type="button"

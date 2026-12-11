@@ -49,3 +49,29 @@ export function parseNumber(text) {
 export function formatNumber(value, digits = 1) {
   return new Intl.NumberFormat('pl-PL', { maximumFractionDigits: digits }).format(value)
 }
+
+// Rodzaje opakowań z polską odmianą: 1 puszka, 2 puszki, 5 puszek
+export const PACKAGES = [
+  { id: 'puszka', formy: ['puszka', 'puszki', 'puszek'] },
+  { id: 'sloik', formy: ['słoik', 'słoiki', 'słoików'] },
+  { id: 'opakowanie', formy: ['opakowanie', 'opakowania', 'opakowań'] },
+  { id: 'butelka', formy: ['butelka', 'butelki', 'butelek'] },
+  { id: 'karton', formy: ['karton', 'kartony', 'kartonów'] },
+  { id: 'kubek', formy: ['kubek', 'kubki', 'kubków'] },
+  { id: 'paczka', formy: ['paczka', 'paczki', 'paczek'] },
+]
+
+// Ile opakowań kupić, np. 2100 g fasolki, puszka 400 g → „6 puszek” (zawsze w górę).
+// product.opakowanie = { rodzaj: 'puszka', ilosc: 400, jednostka: 'g' } — opcjonalne.
+// Zwraca null, gdy produkt nie ma opakowania albo jednostki się nie zgadzają (wtedy zostają gramy).
+export function packageLabel(ilosc, jednostka, product) {
+  const pack = product?.opakowanie
+  if (!pack?.ilosc || ilosc == null || pack.jednostka !== jednostka) return null
+  const kind = PACKAGES.find((p) => p.id === pack.rodzaj) ?? PACKAGES[2]
+  const count = Math.ceil(ilosc / pack.ilosc - 1e-9)
+  const [one, few, many] = kind.formy
+  const lastDigit = count % 10
+  const lastTwo = count % 100
+  const form = count === 1 ? one : lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14) ? few : many
+  return `${count} ${form}`
+}
