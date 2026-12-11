@@ -28,17 +28,17 @@ export default function MorePage({ user, householdId }) {
 
       <div className="card">
         <button className="row" onClick={() => navigate('produkty')}>
-          <span className="row-main">
-            Produkty
-            <small>Miejsca w sklepie, kategorie, „masz w domu?”</small>
+          <span className="group-tile" style={{ '--c': 'var(--green)' }} aria-hidden="true">
+            🥕
           </span>
+          <span className="row-main">Produkty</span>
           <Icon name="dalej" size={20} />
         </button>
         <button className="row" onClick={() => navigate('wiecej/cele')}>
-          <span className="row-main">
-            Cele dzienne
-            <small>kcal i makro każdej osoby — paski na planie</small>
+          <span className="group-tile" style={{ '--c': 'var(--macro-w)' }} aria-hidden="true">
+            🎯
           </span>
+          <span className="row-main">Cele dzienne</span>
           <Icon name="dalej" size={20} />
         </button>
       </div>
@@ -51,10 +51,7 @@ export default function MorePage({ user, householdId }) {
           ) : (
             <span className="avatar">{user.displayName?.[0] ?? '?'}</span>
           )}
-          <span className="row-main">
-            {user.displayName}
-            <small>{user.email}</small>
-          </span>
+          <span className="row-main">{user.displayName}</span>
         </div>
         <button className="row row-danger" onClick={() => signOut(auth)}>
           Wyloguj

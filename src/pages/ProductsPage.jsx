@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { collection, doc, onSnapshot } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
-import { categoryName, normalizeText } from '../lib/produkty.js'
+import { PACKAGES, UNIT_LABELS, normalizeText } from '../lib/produkty.js'
+import { GROUP_COLORS, groupEmoji } from '../lib/lista.js'
 import ProductForm from '../components/ProductForm.jsx'
+import Icon from '../components/Icon.jsx'
 import { goBack, navigate, useRoute } from '../lib/nawigacja.js'
 
 export default function ProductsPage({ householdId }) {
@@ -109,28 +111,43 @@ export default function ProductsPage({ householdId }) {
           )}
         </p>
       )}
-      {groups
-        .filter((g) => g.items.length > 0)
-        .map((group) => (
-          <section key={group.id}>
-            <h2 className="group-title">{group.nazwa}</h2>
-            <div className="card">
-              {group.items.map((product) => (
+      {/* Karta na sekcję sklepu (jak na liście zakupów); kolor kafelka według kolejności na trasie */}
+      {groups.map((group, index) =>
+        group.items.length === 0 ? null : (
+          <section key={group.id} className="card shop-group">
+            <h2 className="shop-group-head">
+              <span
+                className="group-tile"
+                style={{ '--c': GROUP_COLORS[index % GROUP_COLORS.length] }}
+                aria-hidden="true"
+              >
+                {groupEmoji(group.id)}
+              </span>
+              <span className="shop-group-name">{group.nazwa}</span>
+              <span className="shop-group-count">{group.items.length}</span>
+            </h2>
+            {group.items.map((product) => {
+              // Pod nazwą tylko to, co zmienia coś na liście (opakowanie, „masz w domu?”, nie kupujemy)
+              const notes = [
+                product.opakowanie &&
+                  `${PACKAGES.find((k) => k.id === product.opakowanie.rodzaj)?.formy[0] ?? 'opakowanie'} ${String(product.opakowanie.ilosc).replace('.', ',')} ${UNIT_LABELS[product.opakowanie.jednostka]}`,
+                product.wDomu && 'zwykle w domu',
+                product.niekupowany && 'nie kupujemy',
+              ].filter(Boolean)
+              return (
                 <button key={product.id} className="row" onClick={() => navigate(`produkty/${product.id}`)}>
                   <span className="row-main">
                     {product.nazwa}
-                    <small>
-                      {categoryName(product.kategoria)}
-                      {product.wDomu && ' · masz w domu?'}
-                      {product.niekupowany && ' · nie kupujemy'}
-                    </small>
+                    {notes.length > 0 && <small>{notes.join(' · ')}</small>}
                   </span>
-                  {product.niepotwierdzone && <span className="badge">do sprawdzenia</span>}
+                  {product.niepotwierdzone && <span className="badge">sprawdź</span>}
+                  <Icon name="dalej" size={18} />
                 </button>
-              ))}
-            </div>
+              )
+            })}
           </section>
-        ))}
+        ),
+      )}
     </>
   )
 }

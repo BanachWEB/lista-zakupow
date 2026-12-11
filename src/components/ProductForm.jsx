@@ -62,100 +62,110 @@ export default function ProductForm({ product, sections, householdId, takenIds, 
       </button>
       <h1 style={{ marginTop: 16 }}>{isNew ? 'Nowy produkt' : 'Edycja produktu'}</h1>
 
-      <label className="field">
-        Nazwa
-        <input className="input" value={form.nazwa} onChange={(e) => update('nazwa', e.target.value)} required />
-      </label>
+      <div className="card form-card">
+        <label className="field">
+          Nazwa
+          <input className="input" value={form.nazwa} onChange={(e) => update('nazwa', e.target.value)} required />
+        </label>
+      </div>
 
-      <label className="field">
-        Miejsce w sklepie
-        <select className="input" value={form.sekcja} onChange={(e) => update('sekcja', e.target.value)} required>
-          <option value="" disabled>
-            Wybierz sekcję…
-          </option>
-          {sections.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.nazwa}
+      <p className="group-title">W sklepie</p>
+      <div className="card form-card">
+        <label className="field">
+          Miejsce w sklepie
+          <select className="input" value={form.sekcja} onChange={(e) => update('sekcja', e.target.value)} required>
+            <option value="" disabled>
+              Wybierz sekcję…
             </option>
-          ))}
-        </select>
-      </label>
+            {sections.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.nazwa}
+              </option>
+            ))}
+          </select>
+        </label>
 
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={form.niepotwierdzone}
-          onChange={(e) => update('niepotwierdzone', e.target.checked)}
-        />
-        Miejsce do sprawdzenia
-      </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={form.niepotwierdzone}
+            onChange={(e) => update('niepotwierdzone', e.target.checked)}
+          />
+          Miejsce do sprawdzenia
+        </label>
 
-      <label className="field">
-        Kategoria
-        <select className="input" value={form.kategoria} onChange={(e) => update('kategoria', e.target.value)}>
-          {CATEGORIES.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.nazwa}
-            </option>
-          ))}
-        </select>
-      </label>
+        <label className="field">
+          Kategoria
+          <select className="input" value={form.kategoria} onChange={(e) => update('kategoria', e.target.value)}>
+            {CATEGORIES.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nazwa}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
       {/* Np. fasolka: w przepisach gramy, w sklepie puszki po 400 g → lista pokaże „6 puszek” */}
-      <p className="field-label">Sprzedawane w opakowaniu (opcjonalnie)</p>
-      <div className="package-row">
-        <select
-          className="input"
-          aria-label="Rodzaj opakowania"
-          value={form.opakowanieRodzaj}
-          onChange={(e) => update('opakowanieRodzaj', e.target.value)}
-        >
-          <option value="">brak</option>
-          {PACKAGES.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.formy[0]}
-            </option>
-          ))}
-        </select>
+      <p className="group-title">Opakowanie (opcjonalnie)</p>
+      <div className="card form-card">
+        <div className="package-row">
+          <select
+            className="input"
+            aria-label="Rodzaj opakowania"
+            value={form.opakowanieRodzaj}
+            onChange={(e) => update('opakowanieRodzaj', e.target.value)}
+          >
+            <option value="">brak</option>
+            {PACKAGES.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.formy[0]}
+              </option>
+            ))}
+          </select>
+          {form.opakowanieRodzaj && (
+            <>
+              <span className="package-po">po</span>
+              <input
+                className="input package-amount"
+                inputMode="decimal"
+                placeholder="400"
+                aria-label="Ile w opakowaniu"
+                value={form.opakowanieIlosc}
+                onChange={(e) => update('opakowanieIlosc', e.target.value)}
+              />
+              <select
+                className="input package-unit"
+                aria-label="Jednostka opakowania"
+                value={form.opakowanieJednostka}
+                onChange={(e) => update('opakowanieJednostka', e.target.value)}
+              >
+                {['g', 'ml', 'szt'].map((u) => (
+                  <option key={u} value={u}>
+                    {UNIT_LABELS[u]}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
+        </div>
         {form.opakowanieRodzaj && (
-          <>
-            <span className="package-po">po</span>
-            <input
-              className="input package-amount"
-              inputMode="decimal"
-              placeholder="400"
-              aria-label="Ile w opakowaniu"
-              value={form.opakowanieIlosc}
-              onChange={(e) => update('opakowanieIlosc', e.target.value)}
-            />
-            <select
-              className="input package-unit"
-              aria-label="Jednostka opakowania"
-              value={form.opakowanieJednostka}
-              onChange={(e) => update('opakowanieJednostka', e.target.value)}
-            >
-              {['g', 'ml', 'szt'].map((u) => (
-                <option key={u} value={u}>
-                  {UNIT_LABELS[u]}
-                </option>
-              ))}
-            </select>
-          </>
+          <p className="form-hint">Jednostka taka jak w przepisach — inaczej lista zostawi same gramy.</p>
         )}
       </div>
-      {form.opakowanieRodzaj && (
-        <p className="sub">Jednostka musi być taka jak w przepisach (np. gramy), inaczej lista zostawi same gramy.</p>
-      )}
 
-      <label className="check">
-        <input type="checkbox" checked={form.wDomu} onChange={(e) => update('wDomu', e.target.checked)} />
-        Zwykle mam w domu (dopisek „masz w domu?”)
-      </label>
+      <p className="group-title">Na liście</p>
+      <div className="card form-card">
+        <label className="check">
+          <input type="checkbox" checked={form.wDomu} onChange={(e) => update('wDomu', e.target.checked)} />
+          Zwykle mam w domu
+        </label>
 
-      <label className="check">
-        <input type="checkbox" checked={form.niekupowany} onChange={(e) => update('niekupowany', e.target.checked)} />
-        Nie kupujemy (nie trafia na listę, np. woda)
-      </label>
+        <label className="check">
+          <input type="checkbox" checked={form.niekupowany} onChange={(e) => update('niekupowany', e.target.checked)} />
+          Nie kupujemy (np. woda)
+        </label>
+      </div>
 
       <div className="actions action-bar">
         <button type="submit" className="btn btn-primary">
