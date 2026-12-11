@@ -44,22 +44,27 @@ Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestow
 - [x] Odhaczanie na żywo na dwóch telefonach, „Kupione” na dole
 - [x] Oznaczanie posiłków w planie jako kupione
 
-## Przegląd wyglądu ⬅️ teraz
+## Etap 5 — Kopia zapasowa ⬅️ teraz
 
-Po etapie 4, z doświadczeniem z prawdziwych zakupów. Uwagi do wyglądu zbieramy tutaj.
+Najpierw, bo chroni dane, które już wpisujemy (przepisy, produkty, plan).
 
-- [ ] Zebrać uwagi po pierwszych zakupach z aplikacją
-- [ ] Poprawić wygląd i wygodę (plan, lista, formularze)
+- [ ] GitHub Actions: codzienny eksport Firestore → JSON do prywatnego repozytorium `lista-zakupow-dane`
 
-## Etap 5 — PWA i offline
+## Etap 6 — PWA i offline
+
+W międzyczasie robimy pierwsze zakupy z aplikacją i zapisujemy uwagi do wyglądu.
 
 - [ ] Manifest + ikony + service worker, instalacja na telefonie
 - [ ] Praca offline (Firestore offline persistence)
 - [ ] Test w sklepie
 
-## Etap 6 — Kopia zapasowa
+## Przegląd wyglądu
 
-- [ ] GitHub Actions: codzienny eksport Firestore → JSON do prywatnego repozytorium `lista-zakupow-dane`
+Na koniec wersji 1, z doświadczeniem z kilku prawdziwych zakupów (także offline).
+
+- [ ] Zebrać uwagi po pierwszych zakupach z aplikacją
+- [ ] Poprawić wygląd i wygodę (plan, lista, formularze)
+- [ ] Zdecydować o drugiej jednostce z przelicznikiem (z „Na później”), jeśli przeszkadza na prawdziwych listach
 
 ## Na później
 
@@ -70,4 +75,4 @@ Po etapie 4, z doświadczeniem z prawdziwych zakupów. Uwagi do wyglądu zbieram
 - Pamiętanie zapasów w domu
 - Kilka sklepów z różnymi trasami
 - Zamrażarka: pamiętanie porcji, które zostały z gotowania (np. 2 porcje chili), i dodawanie ich do planu bez kupowania
-- Druga jednostka produktu z przelicznikiem (np. bajgle: kupujemy w szt., 1 szt. = 85 g) — przepisy mogą mieć g albo szt., lista przelicza i sumuje. Rozważyć przy etapie 4, gdy zobaczymy pierwszą prawdziwą listę.
+- Druga jednostka produktu z przelicznikiem (np. bajgle: kupujemy w szt., 1 szt. = 85 g) — przepisy mogą mieć g albo szt., lista przelicza i sumuje. Decyzja przy przeglądzie wyglądu, po prawdziwych listach.
