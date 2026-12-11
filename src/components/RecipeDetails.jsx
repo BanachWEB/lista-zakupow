@@ -1,5 +1,5 @@
 import { mealsLabel } from '../lib/plan.js'
-import { UNIT_LABELS } from '../lib/produkty.js'
+import { UNIT_LABELS, formatNumber } from '../lib/produkty.js'
 
 export default function RecipeDetails({ recipe, products, onBack, onEdit }) {
   const macros = recipe.naPorcje
@@ -24,11 +24,11 @@ export default function RecipeDetails({ recipe, products, onBack, onEdit }) {
       {macros ? (
         <div className="chips">
           <span className="chip">
-            <b>{macros.kcal}</b> kcal
+            <b>{formatNumber(macros.kcal, 0)}</b> kcal
           </span>
-          <span className="chip">B {macros.bialko} g</span>
-          <span className="chip">T {macros.tluszcz} g</span>
-          <span className="chip">W {macros.wegle} g</span>
+          <span className="chip">B {formatNumber(macros.bialko)} g</span>
+          <span className="chip">T {formatNumber(macros.tluszcz)} g</span>
+          <span className="chip">W {formatNumber(macros.wegle)} g</span>
           <span className="chip">na porcję</span>
         </div>
       ) : (
@@ -42,7 +42,7 @@ export default function RecipeDetails({ recipe, products, onBack, onEdit }) {
               {products[ingredient.produktId]?.nazwa ?? `${ingredient.produktId} (brak produktu)`}
             </span>
             <span className="qty">
-              {ingredient.ilosc} {UNIT_LABELS[ingredient.jednostka] ?? ingredient.jednostka}
+              {formatNumber(ingredient.ilosc)} {UNIT_LABELS[ingredient.jednostka] ?? ingredient.jednostka}
             </span>
           </div>
         ))}

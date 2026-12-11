@@ -60,7 +60,7 @@ Dopracowanie tego, jak wszystko działa i wygląda, zanim zajmiemy się instalac
   - [x] Fundamenty: przycisk Wstecz, menu z ikonami i „Więcej”, przyklejone przyciski, większe przyciski, bezpieczny obszar ekranu
   - [x] Lista zakupów: dopisywanie przy dolnej krawędzi, „Cofnij” po odhaczeniu, tworzenie listy z grupą „sprawdź w domu”, pusty stan z przyciskiem do planu
   - [x] Plan: pasek tygodnia i widok dnia
-  - [ ] Przepisy i produkty: wyszukiwarka, dodawanie produktu, bogatsze wiersze, makro w podglądzie zaokrąglone i z przecinkiem
+  - [x] Przepisy i produkty: wyszukiwarka, dodawanie produktu, bogatsze wiersze, makro w podglądzie zaokrąglone i z przecinkiem
   - [ ] Wykończenie: panele od dołu, komunikaty zamiast okienek, animacje, ekran logowania
 - [ ] Zdecydować o drugiej jednostce z przelicznikiem (z „Na później”), jeśli przeszkadza na prawdziwych listach
 

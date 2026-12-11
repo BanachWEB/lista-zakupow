@@ -979,3 +979,58 @@ label.row.item input:checked::after {
 .form-open .wrap {
   padding-bottom: calc(100px + env(safe-area-inset-bottom));
 }
+
+/* Etykiety w wierszu przepisu (rodzaj posiłku, „do pracy”) */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tag-work {
+  background: color-mix(in srgb, var(--green) 16%, transparent);
+  color: var(--green);
+}
+
+.tag-missing {
+  background: none;
+  border: 1px dashed var(--line);
+}
+
+/* kcal na porcję po prawej stronie wiersza */
+.kcal {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.kcal small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Przycisk wyglądający jak link (w tekście) */
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--green);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}

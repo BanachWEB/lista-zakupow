@@ -10,7 +10,7 @@ export default function ProductsPage({ householdId }) {
   const [sections, setSections] = useState([])
   const [search, setSearch] = useState('')
   const [onlyUnconfirmed, setOnlyUnconfirmed] = useState(false)
-  // #/produkty = lista, #/produkty/<id> = edycja produktu
+  // #/produkty = lista, #/produkty/nowy = nowy produkt, #/produkty/<id> = edycja produktu
   const [, editingId] = useRoute()
   const [error, setError] = useState(null)
 
@@ -36,14 +36,20 @@ export default function ProductsPage({ householdId }) {
   if (error) return <p>Błąd: {error}</p>
   if (products === null) return <p>Ładowanie produktów…</p>
 
-  const editing = products.find((p) => p.id === editingId)
+  // Nowy produkt dostaje na start nazwę z wyszukiwarki („nie ma cukinii → dodaj Cukinia”)
+  const editing =
+    editingId === 'nowy' ? { nazwa: search.trim() } : products.find((p) => p.id === editingId)
   if (editing) {
     return (
       <ProductForm
         product={editing}
         sections={sections}
         householdId={householdId}
-        onClose={() => goBack('produkty')}
+        takenIds={new Set(products.map((p) => p.id))}
+        onClose={(savedId) => {
+          if (editingId === 'nowy' && savedId) setSearch('')
+          goBack('produkty')
+        }}
       />
     )
   }
@@ -66,9 +72,10 @@ export default function ProductsPage({ householdId }) {
         ← Więcej
       </button>
       <h1 style={{ marginTop: 16 }}>Produkty</h1>
-      <p className="sub">
-        {products.length} w bazie · {unconfirmedCount} z miejscem do sprawdzenia
-      </p>
+      <p className="sub">{products.length} w bazie</p>
+      <button className="btn btn-primary" onClick={() => navigate('produkty/nowy')}>
+        + Dodaj produkt
+      </button>
       <div className="toolbar">
         <input
           type="search"
@@ -77,12 +84,31 @@ export default function ProductsPage({ householdId }) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <button className="btn" aria-pressed={onlyUnconfirmed} onClick={() => setOnlyUnconfirmed(!onlyUnconfirmed)}>
-          Tylko do sprawdzenia
-        </button>
       </div>
+      {unconfirmedCount > 0 && (
+        <div className="segmented meal-filter">
+          <button className="btn btn-small" aria-pressed={!onlyUnconfirmed} onClick={() => setOnlyUnconfirmed(false)}>
+            Wszystkie
+          </button>
+          <button className="btn btn-small" aria-pressed={onlyUnconfirmed} onClick={() => setOnlyUnconfirmed(true)}>
+            Miejsce do sprawdzenia ({unconfirmedCount})
+          </button>
+        </div>
+      )}
 
-      {visible.length === 0 && <p className="sub">Nic nie pasuje.</p>}
+      {visible.length === 0 && (
+        <p className="sub">
+          Nic nie pasuje.
+          {query && (
+            <>
+              {' '}
+              <button className="link-btn" onClick={() => navigate('produkty/nowy')}>
+                Dodaj „{search.trim()}”
+              </button>
+            </>
+          )}
+        </p>
+      )}
       {groups
         .filter((g) => g.items.length > 0)
         .map((group) => (

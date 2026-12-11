@@ -4,7 +4,8 @@ import { db } from '../lib/firebase.js'
 import RecipeDetails from '../components/RecipeDetails.jsx'
 import RecipeForm from '../components/RecipeForm.jsx'
 import MealFilter from '../components/MealFilter.jsx'
-import { matchesMeal, mealsLabel } from '../lib/plan.js'
+import { MEALS, matchesMeal } from '../lib/plan.js'
+import { formatNumber, normalizeText } from '../lib/produkty.js'
 import { goBack, navigate, useRoute } from '../lib/nawigacja.js'
 
 export default function RecipesPage({ householdId }) {
@@ -16,6 +17,7 @@ export default function RecipesPage({ householdId }) {
   const editingId = routeId === 'nowy' ? 'nowy' : routeAction === 'edycja' ? routeId : null
   const selectedId = editingId ? null : routeId
   const [mealFilter, setMealFilter] = useState('wszystkie')
+  const [search, setSearch] = useState('')
   const [error, setError] = useState(null)
 
   useEffect(() => {
@@ -93,7 +95,13 @@ export default function RecipesPage({ householdId }) {
   }
 
   const untaggedCount = recipes.filter((r) => matchesMeal(r, 'bez')).length
-  const visible = recipes.filter((r) => matchesMeal(r, mealFilter))
+  // Szukamy po nazwie przepisu i po składnikach („cukinia” znajdzie wszystko z cukinią)
+  const query = normalizeText(search.trim())
+  const matchesSearch = (recipe) =>
+    !query ||
+    normalizeText(recipe.nazwa).includes(query) ||
+    recipe.skladniki.some((s) => normalizeText(productsById[s.produktId]?.nazwa ?? '').includes(query))
+  const visible = recipes.filter((r) => matchesMeal(r, mealFilter) && matchesSearch(r))
 
   return (
     <>
@@ -104,19 +112,39 @@ export default function RecipesPage({ householdId }) {
       <button className="btn btn-primary" onClick={() => navigate('przepisy/nowy')}>
         + Dodaj przepis
       </button>
+      <div className="toolbar">
+        <input
+          type="search"
+          className="input"
+          placeholder="Szukaj przepisu lub składnika…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
       <MealFilter value={mealFilter} onChange={setMealFilter} showUntagged={untaggedCount > 0 || mealFilter === 'bez'} />
       <div className="card">
-        {visible.length === 0 && <p className="row">Brak przepisów w tym filtrze.</p>}
+        {visible.length === 0 && <p className="row">Nic nie pasuje.</p>}
         {visible.map((recipe) => (
           <button key={recipe.id} className="row" onClick={() => navigate(`przepisy/${recipe.id}`)}>
             <span className="row-main">
               {recipe.nazwa}
-              <small>
-                {mealsLabel(recipe) || 'bez rodzaju'} · {recipe.skladniki.length} składników
-                {recipe.naPorcje?.kcal ? ` · ${recipe.naPorcje.kcal} kcal/porcję` : ''}
-              </small>
+              {/* Etykiety: rodzaje posiłku i „do pracy” */}
+              <span className="tags">
+                {MEALS.filter((m) => recipe.posilki?.includes(m.id)).map((m) => (
+                  <span key={m.id} className="tag">
+                    {m.nazwa}
+                  </span>
+                ))}
+                {recipe.doPracy && <span className="tag tag-work">do pracy</span>}
+                {!recipe.posilki?.length && <span className="tag tag-missing">bez rodzaju</span>}
+              </span>
             </span>
-            <span aria-hidden="true">›</span>
+            {recipe.naPorcje?.kcal != null && (
+              <span className="kcal">
+                {formatNumber(recipe.naPorcje.kcal, 0)}
+                <small>kcal</small>
+              </span>
+            )}
           </button>
         ))}
       </div>

@@ -44,3 +44,8 @@ export function parseNumber(text) {
   const value = Number(String(text).trim().replace(',', '.'))
   return String(text).trim() === '' || Number.isNaN(value) ? null : value
 }
+
+// Liczba po polsku: przecinek i zaokrąglenie, np. 35.62 → „35,6”, 711 → „711”
+export function formatNumber(value, digits = 1) {
+  return new Intl.NumberFormat('pl-PL', { maximumFractionDigits: digits }).format(value)
+}
