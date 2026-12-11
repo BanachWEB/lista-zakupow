@@ -56,7 +56,7 @@ Najpierw, bo chroni dane, które już wpisujemy (przepisy, produkty, plan).
 Dopracowanie tego, jak wszystko działa i wygląda, zanim zajmiemy się instalacją na telefonie.
 
 - [x] Przejść przez aplikację ekran po ekranie i zebrać uwagi (plan, lista, przepisy, produkty, formularze)
-- [ ] Poprawić wygląd i wygodę, po kolei:
+- [x] Poprawić wygląd i wygodę, po kolei:
   - [x] Fundamenty: przycisk Wstecz, menu z ikonami i „Więcej”, przyklejone przyciski, większe przyciski, bezpieczny obszar ekranu
   - [x] Lista zakupów: dopisywanie przy dolnej krawędzi, „Cofnij” po odhaczeniu, tworzenie listy z grupą „sprawdź w domu”, pusty stan z przyciskiem do planu
   - [x] Plan: pasek tygodnia i widok dnia
@@ -64,7 +64,7 @@ Dopracowanie tego, jak wszystko działa i wygląda, zanim zajmiemy się instalac
   - [x] Plan w nowym wyglądzie: nagłówek z datą i kółkami osób, pierścień kcal, kolorowe makro, osobne karty posiłków, emoji dań
   - [x] Ten sam wygląd (karty, emoji, kolory) na liście zakupów i w przepisach
   - [x] Przepisy i produkty: wyszukiwarka, dodawanie produktu, bogatsze wiersze, makro w podglądzie zaokrąglone i z przecinkiem
-  - [ ] Wykończenie: panele od dołu, komunikaty zamiast okienek, animacje, ekran logowania
+  - [x] Wykończenie: komunikaty z „Cofnij” zamiast okienek, Produkty/Więcej/formularze w nowym wyglądzie (przełączniki), ekran logowania i startowy, posiłek w planie w panelu od dołu, delikatne animacje (wyłączone przy ograniczonym ruchu)
 - [x] Zdecydować o drugiej jednostce z przelicznikiem — 2026-12-11: na razie tylko opcjonalne opakowanie w produkcie (puszka 400 g → lista liczy puszki); pełna druga jednostka w przepisach zostaje w „Na później”
 
 ## Etap 7 — PWA i offline

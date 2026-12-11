@@ -101,11 +101,14 @@ function Screen({ user, householdId, error, page, path }) {
   return (
     <main className="wrap">
       {error && <p>Błąd dostępu do bazy: {error}</p>}
+      {/* key={page} = przy zmianie zakładki ekran lekko się pojawia (animacja w .screen-in) */}
+      <div key={page} className="screen-in">
       {householdId && page === 'plan' && <PlanPage householdId={householdId} userId={user.uid} />}
       {householdId && page === 'lista' && <ListPage householdId={householdId} userId={user.uid} />}
       {householdId && page === 'przepisy' && <RecipesPage householdId={householdId} />}
       {householdId && page === 'produkty' && <ProductsPage householdId={householdId} />}
       {householdId && page === 'wiecej' && <MorePage user={user} householdId={householdId} />}
+      </div>
 
       {householdId && (
         <nav className="bottom-nav">

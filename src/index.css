@@ -1742,3 +1742,61 @@ label.row.item input:checked::after {
     transition: none;
   }
 }
+
+/* ===== Animacje (krótkie i delikatne; wyłączone, gdy telefon ma ograniczony ruch) ===== */
+
+/* Zmiana zakładki: ekran lekko się pojawia. Tylko przezroczystość — przesunięcie (transform)
+   psułoby na chwilę przyklejone paski (position: fixed) wewnątrz ekranu. */
+.screen-in {
+  animation: screen-in 0.18s ease-out;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Zmiana dnia w planie: posiłki wjeżdżają z boku (--dir: 1 z prawej, -1 z lewej) */
+.day-in {
+  animation: day-in 0.22s ease-out;
+}
+
+@keyframes day-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--dir, 0) * 24px));
+  }
+}
+
+/* Lista: pozycja pojawia się płynnie (np. po przeniesieniu do „Kupione” albo dopisaniu) */
+.shop-group .row.item {
+  animation: row-in 0.25s ease-out;
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Odhaczenie: kółko lekko „pyka” */
+label.row.item input:checked {
+  animation: check-pop 0.25s ease-out;
+}
+
+@keyframes check-pop {
+  50% {
+    transform: scale(1.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-in,
+  .day-in,
+  .shop-group .row.item,
+  label.row.item input:checked {
+    animation: none;
+  }
+}

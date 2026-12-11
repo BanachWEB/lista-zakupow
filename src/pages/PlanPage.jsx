@@ -132,6 +132,10 @@ export default function PlanPage({ householdId, userId }) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
   const day = days[dayIndex]
   const date = toDateString(day)
+  // Kierunek animacji przy zmianie dnia: późniejszy dzień wjeżdża z prawej, wcześniejszy z lewej.
+  // (Zmiana stanu w trakcie rysowania — wzorzec z dokumentacji Reacta „dostosuj stan, gdy zmienia się prop”.)
+  const [slide, setSlide] = useState({ date, dir: 0 })
+  if (slide.date !== date) setSlide({ date, dir: date > slide.date ? 1 : -1 })
   // Licznik zakupów zawsze dla wszystkich — lista zakupów jest wspólna
   const shoppingCount = entries?.filter((e) => e.doZakupow && !e.kupione).length ?? 0
   const isVisible = (entry) => filter === 'wszyscy' || entry.dlaKogo === 'wspolne' || entry.dlaKogo === filter
@@ -272,8 +276,10 @@ export default function PlanPage({ householdId, userId }) {
         )}
 
         {entries === null && <p>Ładowanie planu…</p>}
-        {entries &&
-          MEALS.map((meal) => {
+        {entries && (
+          // key={date} = nowy dzień rysuje się od nowa, więc animacja wjazdu odpala za każdym razem
+          <div key={date} className="day-in" style={{ '--dir': slide.dir }}>
+          {MEALS.map((meal) => {
             const mealEntries = visibleOn(date).filter((e) => e.posilek === meal.id)
             const kcal = mealKcal(meal.id)
             return (
@@ -333,6 +339,8 @@ export default function PlanPage({ householdId, userId }) {
               </section>
             )
           })}
+          </div>
+        )}
       </div>
       {sheet}
     </>
