@@ -7,6 +7,23 @@ export const MEALS = [
   { id: 'przekaska', nazwa: 'Przekąska' },
 ]
 
+// Czy przepis pasuje do filtra (komponent MealFilter).
+// filter: 'wszystkie', id posiłku, 'praca' (danie nadaje się do pracy) albo 'bez' (przepis bez rodzaju posiłku).
+// Pola przepisu: posilki, np. ['obiad', 'kolacja'], i doPracy (true/false) — to cecha dania, nie pora dnia.
+export function matchesMeal(recipe, filter) {
+  if (filter === 'wszystkie') return true
+  if (filter === 'praca') return recipe.doPracy === true
+  if (filter === 'bez') return !recipe.posilki?.length
+  return recipe.posilki?.includes(filter) ?? false
+}
+
+// Nazwy rodzajów posiłku przepisu, np. „Obiad, Kolacja · do pracy” (w kolejności z MEALS)
+export function mealsLabel(recipe) {
+  const meals = MEALS.filter((m) => recipe.posilki?.includes(m.id)).map((m) => m.nazwa).join(', ')
+  if (!recipe.doPracy) return meals
+  return meals ? `${meals} · do pracy` : 'do pracy'
+}
+
 // „Dla kogo” jest posiłek: wspólne albo któryś z członków gospodarstwa (w kolejności z `czlonkowie`).
 // Kolory (zmienne CSS z index.css): osoby po kolei niebieska i pomarańczowa, wspólne = obie naraz.
 //   color  — tekst (podpis osoby)

@@ -1,3 +1,4 @@
+import { mealsLabel } from '../lib/plan.js'
 import { UNIT_LABELS } from '../lib/produkty.js'
 
 export default function RecipeDetails({ recipe, products, onBack, onEdit }) {
@@ -14,7 +15,11 @@ export default function RecipeDetails({ recipe, products, onBack, onEdit }) {
         </button>
       </div>
       <h1 style={{ marginTop: 16 }}>{recipe.nazwa}</h1>
-      <p className="sub">{recipe.porcje ? `Porcje: ${recipe.porcje}` : 'Liczba porcji nieuzupełniona'}</p>
+      <p className="sub">
+        {recipe.porcje ? `Porcje: ${recipe.porcje}` : 'Liczba porcji nieuzupełniona'}
+        {' · '}
+        {mealsLabel(recipe) || 'rodzaj posiłku nieuzupełniony'}
+      </p>
 
       {macros ? (
         <div className="chips">

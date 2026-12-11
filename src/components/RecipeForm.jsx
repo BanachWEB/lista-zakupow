@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { deleteDoc, doc, setDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { UNIT_LABELS, makeUniqueId, parseNumber } from '../lib/produkty.js'
+import { MEALS } from '../lib/plan.js'
 import ProductPicker from './ProductPicker.jsx'
 import ProductForm from './ProductForm.jsx'
 
@@ -24,6 +25,8 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
     nazwa: recipe?.nazwa ?? '',
     skrot: recipe?.skrot ?? '',
     porcje: recipe?.porcje != null ? String(recipe.porcje) : '',
+    posilki: recipe?.posilki ?? [],
+    doPracy: recipe?.doPracy ?? false,
     naPorcje: Object.fromEntries(MACROS.map((m) => [m.id, recipe?.naPorcje?.[m.id] != null ? String(recipe.naPorcje[m.id]) : ''])),
     skladniki: recipe?.skladniki.map((s) => ({ ...s, key: crypto.randomUUID(), ilosc: String(s.ilosc) })) ?? [
       emptyIngredient(),
@@ -65,6 +68,9 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
       nazwa,
       skrot: form.skrot.trim() || nazwa.toLowerCase(),
       porcje,
+      // w kolejności z MEALS (śniadanie, obiad…), niezależnie od kolejności klikania
+      posilki: MEALS.map((m) => m.id).filter((id) => form.posilki.includes(id)),
+      doPracy: form.doPracy,
       naPorcje: Object.values(macros).every((v) => v === null) ? null : macros,
       skladniki: filled.map((s) => ({
         produktId: s.produktId,
@@ -141,6 +147,28 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
           />
         </label>
       </div>
+
+      <p className="field-label">Rodzaj posiłku (można kilka)</p>
+      <div className="segmented">
+        {MEALS.map((m) => {
+          const selected = form.posilki.includes(m.id)
+          return (
+            <button
+              key={m.id}
+              type="button"
+              className="btn"
+              aria-pressed={selected}
+              onClick={() => update('posilki', selected ? form.posilki.filter((id) => id !== m.id) : [...form.posilki, m.id])}
+            >
+              {m.nazwa}
+            </button>
+          )
+        })}
+      </div>
+      <label className="check">
+        <input type="checkbox" checked={form.doPracy} onChange={(e) => update('doPracy', e.target.checked)} />
+        Nadaje się do pracy
+      </label>
 
       <p className="field-label">Na porcję (opcjonalnie)</p>
       <div className="macros">

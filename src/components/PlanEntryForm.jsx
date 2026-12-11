@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { addDoc, collection, deleteDoc, doc, updateDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { normalizeText } from '../lib/produkty.js'
-import { MEALS, addDays, daysLabel, formatDay, peopleLabel, portionsLabel, toDateString } from '../lib/plan.js'
+import { MEALS, addDays, daysLabel, formatDay, matchesMeal, peopleLabel, portionsLabel, toDateString } from '../lib/plan.js'
+import MealFilter from './MealFilter.jsx'
 
 // Dodawanie posiłku do planu (entry = null) albo zmiana istniejącego wpisu.
 // slot — { data: '2026-12-07', posilek: 'obiad' }
@@ -18,6 +19,8 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
   // null = liczba dni podpowiadana automatycznie (porcje ÷ osoby); liczba = wybrana ręcznie
   const [chosenDays, setChosenDays] = useState(null)
   const [search, setSearch] = useState('')
+  // Filtr rodzaju posiłku — na start taki, jak posiłek w planie (np. przy śniadaniu „Śniadanie”)
+  const [mealFilter, setMealFilter] = useState(slot.posilek)
 
   const planRef = collection(db, 'gospodarstwa', householdId, 'plan')
   const recipe = recipes.find((r) => r.id === recipeId)
@@ -101,7 +104,21 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
   }
 
   const query = normalizeText(search.trim())
-  const matches = recipes.filter((r) => !query || normalizeText(r.nazwa).includes(query))
+  const found = recipes.filter((r) => !query || normalizeText(r.nazwa).includes(query))
+  const matches = found.filter((r) => matchesMeal(r, mealFilter))
+  // Przy filtrze pory dnia (np. „Kolacja”) przepisy jeszcze bez rodzaju posiłku pokazujemy pod spodem,
+  // żeby nie znikały z wyboru. Przy „Wszystkie” i „Do pracy” ta grupa nie ma sensu.
+  const isMealFilter = MEALS.some((m) => m.id === mealFilter)
+  const untagged = isMealFilter ? found.filter((r) => matchesMeal(r, 'bez')) : []
+
+  const recipeRow = (r) => (
+    <button key={r.id} className="row" onClick={() => chooseRecipe(r.id)}>
+      <span className="row-main">
+        {r.nazwa}
+        <small>{r.porcje ? `porcje w przepisie: ${r.porcje}` : 'brak liczby porcji'}</small>
+      </span>
+    </button>
+  )
 
   return (
     <>
@@ -122,17 +139,19 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <div className="card">
-            {matches.map((r) => (
-              <button key={r.id} className="row" onClick={() => chooseRecipe(r.id)}>
-                <span className="row-main">
-                  {r.nazwa}
-                  <small>{r.porcje ? `porcje w przepisie: ${r.porcje}` : 'brak liczby porcji'}</small>
-                </span>
-              </button>
-            ))}
-            {matches.length === 0 && <p className="row">Nic nie pasuje.</p>}
-          </div>
+          <MealFilter value={mealFilter} onChange={setMealFilter} />
+          {(matches.length > 0 || untagged.length === 0) && (
+            <div className="card">
+              {matches.map(recipeRow)}
+              {matches.length === 0 && <p className="row">Nic nie pasuje.</p>}
+            </div>
+          )}
+          {untagged.length > 0 && (
+            <>
+              <p className="group-title">Bez rodzaju posiłku</p>
+              <div className="card">{untagged.map(recipeRow)}</div>
+            </>
+          )}
           {entry && (
             <button className="btn" onClick={() => setRecipeId(entry.przepisId)}>
               Zostaw poprzedni przepis

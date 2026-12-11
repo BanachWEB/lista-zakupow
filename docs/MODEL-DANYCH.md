@@ -57,6 +57,8 @@ gospodarstwa/{gospodarstwoId}
   "nazwa": "Makaron z gorgonzolą",
   "skrot": "makaron",
   "porcje": 4,
+  "posilki": ["obiad", "kolacja"],
+  "doPracy": true,
   "naPorcje": { "kcal": 650, "bialko": 25, "tluszcz": 30, "wegle": 70 },
   "skladniki": [
     { "produktId": "gorgonzola", "ilosc": 200, "jednostka": "g", "nazwaFitatu": "Gorgonzola piccante Lidl" }
@@ -67,6 +69,8 @@ gospodarstwa/{gospodarstwoId}
 ```
 - Składniki są **wewnątrz** dokumentu przepisu (w Firestore to normalne — przepis czyta się jednym zapytaniem).
 - `skrot` — krótka nazwa dania pokazywana pod produktem na liście.
+- `posilki` — do jakich posiłków pasuje danie (`sniadanie`, `obiad`, `kolacja`, `przekaska`; można kilka). Filtr w zakładce Przepisy i przy wyborze dania w planie. Brak pola / pusta tablica = „bez rodzaju”.
+- `doPracy` — danie nadaje się do zjedzenia w pracy (cecha dania, nie pora dnia — może być śniadaniem, obiadem albo kolacją). Przycisk „Do pracy” w filtrze. Nie zmienia wierszy planu.
 - `jednostka`: `g`, `ml`, `szt`, `opak`.
 - `nazwaFitatu` — oryginalna nazwa z Fitatu (do weryfikacji połączenia z produktem).
 - `dlaKogo`: `wspolne` albo uid osoby.

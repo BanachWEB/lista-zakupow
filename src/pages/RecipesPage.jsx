@@ -3,6 +3,8 @@ import { collection, doc, onSnapshot } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import RecipeDetails from '../components/RecipeDetails.jsx'
 import RecipeForm from '../components/RecipeForm.jsx'
+import MealFilter from '../components/MealFilter.jsx'
+import { matchesMeal, mealsLabel } from '../lib/plan.js'
 
 export default function RecipesPage({ householdId }) {
   const [recipes, setRecipes] = useState(null)
@@ -11,6 +13,7 @@ export default function RecipesPage({ householdId }) {
   const [selectedId, setSelectedId] = useState(null)
   // null = nie edytujemy, 'nowy' = nowy przepis, inaczej id edytowanego przepisu
   const [editingId, setEditingId] = useState(null)
+  const [mealFilter, setMealFilter] = useState('wszystkie')
   const [error, setError] = useState(null)
 
   useEffect(() => {
@@ -85,20 +88,27 @@ export default function RecipesPage({ householdId }) {
     )
   }
 
+  const untaggedCount = recipes.filter((r) => matchesMeal(r, 'bez')).length
+  const visible = recipes.filter((r) => matchesMeal(r, mealFilter))
+
   return (
     <>
       <h1>Przepisy</h1>
-      <p className="sub">{recipes.length} w bazie</p>
+      <p className="sub">
+        {recipes.length} w bazie{untaggedCount > 0 && ` · ${untaggedCount} bez rodzaju posiłku`}
+      </p>
       <button className="btn btn-primary" onClick={() => setEditingId('nowy')}>
         + Dodaj przepis
       </button>
+      <MealFilter value={mealFilter} onChange={setMealFilter} showUntagged={untaggedCount > 0 || mealFilter === 'bez'} />
       <div className="card">
-        {recipes.map((recipe) => (
+        {visible.length === 0 && <p className="row">Brak przepisów w tym filtrze.</p>}
+        {visible.map((recipe) => (
           <button key={recipe.id} className="row" onClick={() => setSelectedId(recipe.id)}>
             <span className="row-main">
               {recipe.nazwa}
               <small>
-                {recipe.skladniki.length} składników
+                {mealsLabel(recipe) || 'bez rodzaju'} · {recipe.skladniki.length} składników
                 {recipe.naPorcje?.kcal ? ` · ${recipe.naPorcje.kcal} kcal/porcję` : ''}
               </small>
             </span>

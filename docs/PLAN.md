@@ -35,6 +35,7 @@ Zasada: **jeden etap naraz**. Etap jest skończony, gdy działa, jest przetestow
 - [x] Zaznaczanie posiłków „do zakupów”
 - [x] Dodawanie posiłku na kilka dni z rzędu (jedno gotowanie, resztki porcji)
 - [x] Podział planu na domowników: „Dla kogo” (wspólne / osoba), kolory na planie, filtr osób
+- [x] Rodzaj posiłku przepisu (śniadanie / obiad / kolacja / przekąska), cecha „do pracy” i filtr dań — w Przepisach i przy wyborze dania w planie
 
 ## Etap 4 — Lista zakupów ✅
 
