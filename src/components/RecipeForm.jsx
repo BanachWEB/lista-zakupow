@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { deleteDoc, doc, setDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { UNIT_LABELS, makeUniqueId, parseNumber } from '../lib/produkty.js'
-import { MEALS } from '../lib/plan.js'
+import { DISH_EMOJI, MEALS, recipeEmoji } from '../lib/plan.js'
 import { currentPath, goBack, navigate, useFormScreen, useRoute } from '../lib/nawigacja.js'
 import ProductPicker from './ProductPicker.jsx'
 import ProductForm from './ProductForm.jsx'
@@ -31,6 +31,7 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
     porcje: recipe?.porcje != null ? String(recipe.porcje) : '',
     posilki: recipe?.posilki ?? [],
     doPracy: recipe?.doPracy ?? false,
+    emoji: recipe?.emoji ?? null,
     naPorcje: Object.fromEntries(MACROS.map((m) => [m.id, recipe?.naPorcje?.[m.id] != null ? String(recipe.naPorcje[m.id]) : ''])),
     skladniki: recipe?.skladniki.map((s) => ({ ...s, key: crypto.randomUUID(), ilosc: String(s.ilosc) })) ?? [
       emptyIngredient(),
@@ -75,6 +76,7 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
       // w kolejności z MEALS (śniadanie, obiad…), niezależnie od kolejności klikania
       posilki: MEALS.map((m) => m.id).filter((id) => form.posilki.includes(id)),
       doPracy: form.doPracy,
+      emoji: form.emoji,
       naPorcje: Object.values(macros).every((v) => v === null) ? null : macros,
       skladniki: filled.map((s) => ({
         produktId: s.produktId,
@@ -179,6 +181,26 @@ export default function RecipeForm({ recipe, recipes, products, productUnits, se
         <input type="checkbox" checked={form.doPracy} onChange={(e) => update('doPracy', e.target.checked)} />
         Nadaje się do pracy
       </label>
+
+      {/* Emoji dania na planie i w przepisach. Bez wyboru — zgadujemy z nazwy. */}
+      <p className="field-label">Ikona dania</p>
+      <div className="emoji-grid">
+        {DISH_EMOJI.map((emoji) => {
+          const selected = (form.emoji ?? recipeEmoji({ nazwa: form.nazwa, posilki: form.posilki })) === emoji
+          return (
+            <button
+              key={emoji}
+              type="button"
+              className="emoji-btn"
+              aria-pressed={selected}
+              aria-label={`Ikona ${emoji}`}
+              onClick={() => update('emoji', emoji)}
+            >
+              {emoji}
+            </button>
+          )
+        })}
+      </div>
 
       <p className="field-label">Na porcję (opcjonalnie)</p>
       <div className="macros">

@@ -6,10 +6,9 @@ import {
   addDays,
   formatDay,
   formatWeek,
-  macrosLabel,
-  peopleLabel,
   planOwners,
-  portionsForLabel,
+  recipeEmoji,
+  recipeTile,
   startOfWeek,
   sumMacros,
   toDateString,
@@ -18,6 +17,7 @@ import PlanEntryForm from '../components/PlanEntryForm.jsx'
 import { goBack, navigate, useRoute } from '../lib/nawigacja.js'
 import Icon from '../components/Icon.jsx'
 import DayNutrition from '../components/DayNutrition.jsx'
+import { formatNumber } from '../lib/produkty.js'
 
 // Skróty dni tygodnia na pasku (od poniedziałku)
 const WEEKDAYS = ['pn', 'wt', 'śr', 'czw', 'pt', 'sb', 'nd']
@@ -134,16 +134,17 @@ export default function PlanPage({ householdId, userId }) {
   const isVisible = (entry) => filter === 'wszyscy' || entry.dlaKogo === 'wspolne' || entry.dlaKogo === filter
   const visibleOn = (d) => entries?.filter((e) => e.data === d && isVisible(e)) ?? []
 
-  // Podsumowanie dnia dla każdej osoby: jej posiłki + wspólne, po jednej porcji z każdego.
-  // Przy filtrze osoby — tylko ta osoba.
-  const dayTotals = owners
-    .slice(1)
-    .filter((o) => filter === 'wszyscy' || o.id === filter)
-    .map((o) => {
-      const own = (entries ?? []).filter((e) => e.data === date && (e.dlaKogo === 'wspolne' || e.dlaKogo === o.id))
-      return { owner: o, count: own.length, totals: sumMacros(own.map((e) => recipeOf(e.przepisId))) }
-    })
-    .filter((t) => t.count > 0)
+  // Pierścień kcal pokazuje jedną osobę: wybraną w filtrze, a przy „Wszyscy” — zalogowaną.
+  // Liczymy jej posiłki + wspólne, po jednej porcji z każdego.
+  const ringOwner = owners.find((o) => o.id === (filter === 'wszyscy' ? userId : filter)) ?? owners[1]
+  const eatenBy = (entry) => ringOwner && (entry.dlaKogo === 'wspolne' || entry.dlaKogo === ringOwner.id)
+  const ringEntries = (entries ?? []).filter((e) => e.data === date && eatenBy(e))
+  const ringTotals = sumMacros(ringEntries.map((e) => recipeOf(e.przepisId)))
+  const mealKcal = (mealId) =>
+    sumMacros(ringEntries.filter((e) => e.posilek === mealId).map((e) => recipeOf(e.przepisId))).kcal
+
+  // Stuknięcie w kółko osoby: pokaż tylko ją; ponowne stuknięcie — z powrotem wszyscy
+  const toggleOwner = (id) => setFilter(filter === id ? 'wszyscy' : id)
 
   // Przejście o dzień (przesunięcie palcem) — przy końcu tygodnia przechodzi do sąsiedniego tygodnia
   function moveDay(step) {
@@ -167,26 +168,44 @@ export default function PlanPage({ householdId, userId }) {
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) moveDay(dx < 0 ? 1 : -1)
   }
 
+  const title = formatDay(day)
+
   return (
     <>
-      <div className="plan-head">
-        <h1>Plan</h1>
-        {date !== today && (
-          <button className="btn btn-small" onClick={goToday}>
-            Dziś
-          </button>
-        )}
-      </div>
-
-      <div className="week-nav">
-        <button className="btn btn-small btn-icon" aria-label="Poprzedni tydzień" onClick={() => setMonday(addDays(monday, -7))}>
-          <Icon name="wstecz" size={20} />
-        </button>
-        <span className="week-label">{formatWeek(monday)}</span>
-        <button className="btn btn-small btn-icon" aria-label="Następny tydzień" onClick={() => setMonday(addDays(monday, 7))}>
-          <Icon name="dalej" size={20} />
-        </button>
-      </div>
+      <header className="plan-head">
+        <div>
+          <h1 className="plan-title">{title[0].toUpperCase() + title.slice(1)}</h1>
+          <div className="plan-week">
+            <button className="icon-btn" aria-label="Poprzedni tydzień" onClick={() => setMonday(addDays(monday, -7))}>
+              <Icon name="wstecz" size={18} />
+            </button>
+            <span>{date === today ? 'dziś' : formatWeek(monday)}</span>
+            <button className="icon-btn" aria-label="Następny tydzień" onClick={() => setMonday(addDays(monday, 7))}>
+              <Icon name="dalej" size={18} />
+            </button>
+            {date !== today && (
+              <button className="chip-btn" onClick={goToday}>
+                Dziś
+              </button>
+            )}
+          </div>
+        </div>
+        {/* Osoby jako kółka z inicjałem: obie podświetlone = wszyscy */}
+        <div className="avatars">
+          {owners.slice(1).map((o) => (
+            <button
+              key={o.id}
+              className="avatar-btn"
+              style={{ '--c': o.color }}
+              aria-pressed={filter === 'wszyscy' || filter === o.id}
+              aria-label={`${filter === o.id ? 'Pokaż wszystkich' : `Pokaż tylko: ${o.nazwa}`}`}
+              onClick={() => toggleOwner(o.id)}
+            >
+              {o.nazwa[0]}
+            </button>
+          ))}
+        </div>
+      </header>
 
       {/* Pasek tygodnia: stuknij dzień; kropka = są posiłki tego dnia */}
       <div className="week-strip">
@@ -208,95 +227,88 @@ export default function PlanPage({ householdId, userId }) {
         })}
       </div>
 
-      <div className="segmented owner-filter">
-        <button className="btn btn-small" style={{ '--fill': owners[0].fill }} aria-pressed={filter === 'wszyscy'} onClick={() => setFilter('wszyscy')}>
-          Wszyscy
-        </button>
-        {owners.slice(1).map((o) => (
-          <button
-            key={o.id}
-            className="btn btn-small"
-            style={{ '--fill': o.fill }}
-            aria-pressed={filter === o.id}
-            onClick={() => setFilter(o.id)}
-          >
-            {o.nazwa}
-            {o.id === userId && ' (ja)'}
+      <div
+        onTouchStart={(e) => (touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
+        onTouchEnd={handleTouchEnd}
+      >
+        {ringOwner && (
+          <div className="card">
+            <DayNutrition owner={ringOwner} totals={ringTotals} goal={household?.cele?.[ringOwner.id]} />
+          </div>
+        )}
+
+        {shoppingCount > 0 && (
+          <button className="shopping-cta" onClick={() => navigate('lista')}>
+            <span>
+              <Icon name="lista" size={20} /> {shoppingCount} do zakupów w tym tygodniu
+            </span>
+            <b>Lista →</b>
           </button>
-        ))}
-      </div>
+        )}
 
-      {shoppingCount > 0 && (
-        <button className="shopping-cta" onClick={() => navigate('lista')}>
-          <span>
-            <Icon name="lista" size={20} /> {shoppingCount} do zakupów w tym tygodniu
-          </span>
-          <b>Lista →</b>
-        </button>
-      )}
-
-      <h2 className={`group-title${date === today ? ' today' : ''}`}>
-        {formatDay(day)}
-        {date === today && ' · dziś'}
-      </h2>
-
-      {dayTotals.length > 0 && (
-        <div className="card day-totals">
-          {dayTotals.map((t) => (
-            <DayNutrition key={t.owner.id} owner={t.owner} totals={t.totals} goal={household?.cele?.[t.owner.id]} />
-          ))}
-        </div>
-      )}
-
-      {entries === null && <p>Ładowanie planu…</p>}
-      {entries && (
-        <div
-          className="card day-card"
-          onTouchStart={(e) => (touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
-          onTouchEnd={handleTouchEnd}
-        >
-          {MEALS.map((meal) => {
+        {entries === null && <p>Ładowanie planu…</p>}
+        {entries &&
+          MEALS.map((meal) => {
             const mealEntries = visibleOn(date).filter((e) => e.posilek === meal.id)
+            const kcal = mealKcal(meal.id)
             return (
-              <div key={meal.id} className="meal">
-                <div className="meal-head">{meal.nazwa}</div>
-                {mealEntries.map((entry) => (
-                  <div
-                    key={entry.id}
-                    className={`plan-entry${entry.kupione ? ' bought' : ''}`}
-                    style={{ '--c': ownerOf(entry).color, '--stripe': ownerOf(entry).stripe }}
+              <section key={meal.id} className="card meal-card">
+                <div className="meal-card-head">
+                  <h2>
+                    <span aria-hidden="true">{meal.ikona}</span> {meal.nazwa}
+                  </h2>
+                  {kcal > 0 && <span className="meal-kcal">{formatNumber(kcal, 0)} kcal</span>}
+                  <button
+                    className="round-add"
+                    aria-label={`Dodaj ${meal.biernik}`}
+                    onClick={() => navigate(`plan/${date}/${meal.id}/nowy`)}
                   >
-                    <button className="plan-entry-main" onClick={() => navigate(`plan/${date}/${meal.id}/${entry.id}`)}>
-                      {recipeName(entry.przepisId)}
-                      <small>
-                        <span className="owner">{ownerOf(entry).nazwa}</span> · {peopleLabel(entry.osoby)}
-                        {entry.gotowanieId && ` · gotowanie na ${portionsForLabel(entry.porcjeGotowania)}`}
-                      </small>
-                      <small className="entry-macros">{macrosLabel(recipeOf(entry.przepisId)?.naPorcje)}</small>
-                    </button>
-                    {entry.kupione ? (
-                      <span className="badge badge-done">kupione</span>
-                    ) : (
-                      <button
-                        className="cart-toggle"
-                        aria-pressed={entry.doZakupow}
-                        aria-label={entry.doZakupow ? 'Do zakupów — odznacz' : 'Dodaj do zakupów'}
-                        onClick={() => toggleShopping(entry)}
-                      >
-                        <Icon name="lista" size={22} />
+                    +
+                  </button>
+                </div>
+                {mealEntries.map((entry) => {
+                  const recipe = recipeOf(entry.przepisId)
+                  const owner = ownerOf(entry)
+                  return (
+                    <div key={entry.id} className={`dish${entry.kupione ? ' bought' : ''}`}>
+                      <button className="dish-main" onClick={() => navigate(`plan/${date}/${meal.id}/${entry.id}`)}>
+                        <span className="dish-tile" style={{ background: recipeTile(recipe) }} aria-hidden="true">
+                          {recipeEmoji(recipe)}
+                        </span>
+                        <span className="dish-text">
+                          {recipeName(entry.przepisId)}
+                          <small>
+                            <i className="who-dot" style={{ background: owner.stripe }} />
+                            {owner.nazwa} · 👥 {entry.osoby}
+                            {entry.gotowanieId && ` · 🍲 ×${entry.porcjeGotowania}`}
+                            {/* kcal dania tylko gdy w posiłku jest kilka dań (inaczej jest w nagłówku karty) */}
+                            {mealEntries.length > 1 &&
+                              recipe?.naPorcje?.kcal != null &&
+                              ` · ${formatNumber(recipe.naPorcje.kcal, 0)} kcal`}
+                          </small>
+                        </span>
                       </button>
-                    )}
-                  </div>
-                ))}
-                <button className="add-meal" onClick={() => navigate(`plan/${date}/${meal.id}/nowy`)}>
-                  + Dodaj {meal.biernik}
-                </button>
-              </div>
+                      {entry.kupione ? (
+                        <span className="bought-mark" aria-label="Kupione">
+                          ✓
+                        </span>
+                      ) : (
+                        <button
+                          className="cart-toggle"
+                          aria-pressed={entry.doZakupow}
+                          aria-label={entry.doZakupow ? 'Do zakupów — odznacz' : 'Dodaj do zakupów'}
+                          onClick={() => toggleShopping(entry)}
+                        >
+                          <Icon name="lista" size={20} />
+                        </button>
+                      )}
+                    </div>
+                  )
+                })}
+              </section>
             )
           })}
-        </div>
-      )}
-      <p className="sub swipe-hint">Przesuń palcem w bok, żeby zmienić dzień.</p>
+      </div>
     </>
   )
 }

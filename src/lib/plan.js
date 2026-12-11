@@ -23,12 +23,57 @@ export function sumMacros(recipes) {
 }
 
 // biernik — do napisu „Dodaj kolację”
+// ikona — emoji pory dnia w nagłówku karty posiłku na planie
 export const MEALS = [
-  { id: 'sniadanie', nazwa: 'Śniadanie', biernik: 'śniadanie' },
-  { id: 'obiad', nazwa: 'Obiad', biernik: 'obiad' },
-  { id: 'kolacja', nazwa: 'Kolacja', biernik: 'kolację' },
-  { id: 'przekaska', nazwa: 'Przekąska', biernik: 'przekąskę' },
+  { id: 'sniadanie', nazwa: 'Śniadanie', biernik: 'śniadanie', ikona: '☀️' },
+  { id: 'obiad', nazwa: 'Obiad', biernik: 'obiad', ikona: '🍽️' },
+  { id: 'kolacja', nazwa: 'Kolacja', biernik: 'kolację', ikona: '🌙' },
+  { id: 'przekaska', nazwa: 'Przekąska', biernik: 'przekąskę', ikona: '🍎' },
 ]
+
+// Emoji do wyboru w formularzu przepisu
+export const DISH_EMOJI = ['🍝', '🍜', '🍲', '🍛', '🍚', '🥗', '🥪', '🥯', '🍞', '🥐', '🍳', '🥣', '🥞', '🍗', '🥩', '🐟', '🍤', '🌯', '🌮', '🍕', '🍔', '🌶️', '🫑', '🥦', '🍄', '🥔', '🧀', '🥛', '🍎', '🍌', '🍓', '🍰']
+
+// Zgadywanie emoji po nazwie przepisu (pierwsze dopasowanie wygrywa)
+const EMOJI_GUESSES = [
+  [/makaron|penne|spaghetti|tagliatelle|lasagne|zapiekanka makaronowa/, '🍝'],
+  [/udon|ramen|noodle|pho/, '🍜'],
+  [/zupa|krem z|rosół|chilli|chili|fasolka|gulasz|leczo/, '🍲'],
+  [/curry|ryż/, '🍛'],
+  [/sałatk/, '🥗'],
+  [/bajgiel/, '🥯'],
+  [/bułk|kanapk|ciabat|tost|chleb|panini/, '🥪'],
+  [/jajk|jajecznic|omlet|szakszuk/, '🍳'],
+  [/owsiank|granol|musli|płatki/, '🥣'],
+  [/naleśnik|pancake|gofr/, '🥞'],
+  [/kurczak|indyk/, '🍗'],
+  [/wołow|wieprz|stek|schab/, '🥩'],
+  [/łosoś|ryb|tuńczyk|dorsz/, '🐟'],
+  [/krewet/, '🍤'],
+  [/tortill|wrap|burrito/, '🌯'],
+  [/taco/, '🌮'],
+  [/pizz/, '🍕'],
+  [/burger/, '🍔'],
+  [/serek|skyr|jogurt|twaróg/, '🥛'],
+]
+const MEAL_EMOJI = { sniadanie: '🍳', obiad: '🍲', kolacja: '🥪', przekaska: '🍎' }
+
+// Emoji przepisu: wybrane w przepisie, a jak nie ma — zgadnięte z nazwy albo z rodzaju posiłku
+export function recipeEmoji(recipe) {
+  if (!recipe) return '🍽️'
+  if (recipe.emoji) return recipe.emoji
+  const name = recipe.nazwa.toLowerCase()
+  const guess = EMOJI_GUESSES.find(([pattern]) => pattern.test(name))
+  return guess?.[1] ?? MEAL_EMOJI[recipe.posilki?.[0]] ?? '🍽️'
+}
+
+// Kolor kafelka pod emoji — stały dla przepisu (z id), jeden z 5 odcieni (zmienne --tile-N w index.css)
+export function recipeTile(recipe) {
+  const id = recipe?.id ?? ''
+  let hash = 0
+  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
+  return `var(--tile-${hash % 5})`
+}
 
 // Czy przepis pasuje do filtra (komponent MealFilter).
 // filter: 'wszystkie', id posiłku, 'praca' (danie nadaje się do pracy) albo 'bez' (przepis bez rodzaju posiłku).

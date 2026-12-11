@@ -61,6 +61,8 @@ Dopracowanie tego, jak wszystko działa i wygląda, zanim zajmiemy się instalac
   - [x] Lista zakupów: dopisywanie przy dolnej krawędzi, „Cofnij” po odhaczeniu, tworzenie listy z grupą „sprawdź w domu”, pusty stan z przyciskiem do planu
   - [x] Plan: pasek tygodnia i widok dnia
   - [x] Plan: kcal i makro przy posiłku, podsumowanie dnia dla każdej osoby z paskami postępu względem celów dziennych (cele w „Więcej”; przeniesione z „Na później”, 2026-12-11)
+  - [x] Plan w nowym wyglądzie: nagłówek z datą i kółkami osób, pierścień kcal, kolorowe makro, osobne karty posiłków, emoji dań
+  - [ ] Ten sam wygląd (karty, emoji, kolory) na liście zakupów i w przepisach
   - [x] Przepisy i produkty: wyszukiwarka, dodawanie produktu, bogatsze wiersze, makro w podglądzie zaokrąglone i z przecinkiem
   - [ ] Wykończenie: panele od dołu, komunikaty zamiast okienek, animacje, ekran logowania
 - [ ] Zdecydować o drugiej jednostce z przelicznikiem (z „Na później”), jeśli przeszkadza na prawdziwych listach

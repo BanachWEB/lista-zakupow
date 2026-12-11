@@ -14,6 +14,15 @@
   --person-1: light-dark(#c06a1f, #f0a35e);
   /* wysokość dolnego menu — paski przyklejone nad nim (dopisywanie, „Utwórz listę”) */
   --nav-h: calc(69px + env(safe-area-inset-bottom));
+  /* Kolory makro (białko, tłuszcz, węgle) i kafelków pod emoji dań */
+  --macro-b: light-dark(#2f7fd1, #6aaef5);
+  --macro-t: light-dark(#d4a017, #f2c94c);
+  --macro-w: light-dark(#e07a2e, #f5a05f);
+  --tile-0: light-dark(#fdeccf, #3a3122);
+  --tile-1: light-dark(#e3f1e4, #223326);
+  --tile-2: light-dark(#fde2dc, #3b2622);
+  --tile-3: light-dark(#e2ecfa, #22303f);
+  --tile-4: light-dark(#efe5f7, #2f2639);
 }
 
 * {
@@ -309,26 +318,6 @@ button.row {
   border-color: var(--red);
 }
 
-/* Plan: nagłówek, tydzień, pasek dni */
-.plan-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.week-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.week-nav .week-label {
-  flex: 1;
-  text-align: center;
-  font-weight: 600;
-}
-
 .week-strip {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -385,10 +374,6 @@ button.row {
   visibility: hidden;
 }
 
-.owner-filter {
-  flex-wrap: nowrap;
-}
-
 /* „N do zakupów → Lista” */
 .shopping-cta {
   display: flex;
@@ -413,102 +398,9 @@ button.row {
   gap: 8px;
 }
 
-/* Koszyk przy posiłku: zaznaczony = idzie na listę */
-.cart-toggle {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1.5px solid var(--line);
-  border-radius: 50%;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.cart-toggle[aria-pressed='true'] {
-  background: var(--green);
-  border-color: var(--green);
-  color: #fff;
-}
-
-.add-meal {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  margin-top: 2px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: 600 14px Figtree, system-ui, sans-serif;
-  text-align: left;
-  cursor: pointer;
-}
-
-.swipe-hint {
-  margin-top: 8px;
-  text-align: center;
-  font-size: 13px;
-}
-
-.group-title.today {
-  color: var(--green);
-}
-
-.meal {
-  padding: 6px 12px 8px 16px;
-  border-top: 1px solid var(--line);
-}
-
-.meal:first-child {
-  border-top: 0;
-}
-
-.meal-head {
-  padding-top: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
 .btn-small {
   min-height: 44px;
   padding: 0 14px;
-}
-
-.plan-entry {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-}
-
-/* Kolorowy pasek z lewej = dla kogo (jak sekcje w referencji listy) */
-.plan-entry {
-  position: relative;
-  padding-left: 14px;
-  margin: 4px 0;
-}
-
-/* Pasek rysowany jako osobny element (::before), bo ramka nie może mieć dwóch kolorów —
-   wspólny posiłek dostaje pół na pół kolor obu osób */
-.plan-entry::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 4px;
-  bottom: 4px;
-  width: 5px;
-  border-radius: 3px;
-  background: var(--stripe, var(--green));
-}
-
-.plan-entry .owner {
-  color: var(--c);
-  font-weight: 600;
 }
 
 /* Przełącznik z kilku przycisków (Wszyscy / osoby, Dla kogo) */
@@ -522,32 +414,6 @@ button.row {
   background: var(--fill, var(--green));
   border-color: transparent;
   color: #fff;
-}
-
-.plan-entry-main {
-  flex: 1;
-  text-align: left;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  padding: 4px 0;
-  cursor: pointer;
-}
-
-.plan-entry-main small {
-  display: block;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.plan-entry.bought .plan-entry-main {
-  color: var(--muted);
-}
-
-.badge-done {
-  color: var(--muted);
-  border-color: var(--line);
 }
 
 .stepper {
@@ -1035,88 +901,6 @@ label.row.item input:checked::after {
   cursor: pointer;
 }
 
-/* Plan: kcal i makro dnia dla każdej osoby (paski jak w Fitatu) */
-.day-totals {
-  margin-bottom: 12px;
-  padding: 4px 16px;
-}
-
-.nutrition {
-  padding: 12px 0;
-}
-
-.nutrition + .nutrition {
-  border-top: 1px solid var(--line);
-}
-
-.nutrition-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 6px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.nutrition-head .owner {
-  color: var(--c);
-  font-weight: 700;
-  font-size: 15px;
-}
-
-.nutrition-head b {
-  color: var(--ink);
-  font-size: 20px;
-}
-
-.nutrition-left {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.nutrition-left.over {
-  color: var(--red);
-}
-
-.fill.over {
-  background: var(--red);
-}
-
-.macro-bars {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-top: 10px;
-}
-
-.macro {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-
-.macro small {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.macro .track {
-  height: 6px;
-}
-
-.nutrition-set {
-  margin-top: 10px;
-  font-size: 14px;
-}
-
-/* kcal i makro porcji pod nazwą posiłku */
-.plan-entry .entry-macros {
-  font-variant-numeric: tabular-nums;
-}
-
 /* Cele dzienne: kcal + podział w procentach */
 .goal-card {
   padding: 4px 16px 12px;
@@ -1156,4 +940,328 @@ label.row.item input:checked::after {
 
 .goal-sum.over {
   color: var(--red);
+}
+
+/* ===== Plan dnia ===== */
+.plan-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.plan-title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.plan-week {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.chip-btn {
+  margin-left: 6px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--green) 16%, transparent);
+  color: var(--green);
+  font: 600 13px Figtree, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+/* Kółka osób z inicjałem */
+.avatars {
+  display: flex;
+  flex: none;
+  padding-top: 4px;
+}
+
+.avatar-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: -6px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--line);
+  color: var(--muted);
+  font: 700 16px Figtree, system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.avatar-btn[aria-pressed='true'] {
+  background: var(--c);
+  color: #fff;
+}
+
+/* Pierścień kcal + paski makro */
+.nutrition {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+}
+
+.kcal-ring {
+  flex: none;
+  width: 112px;
+  height: 112px;
+}
+
+.ring-track,
+.ring-fill {
+  fill: none;
+  stroke-width: 10;
+}
+
+.ring-track {
+  stroke: var(--line);
+}
+
+.ring-fill {
+  stroke: var(--green);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.5s;
+}
+
+.ring-fill.over {
+  stroke: var(--red);
+}
+
+.ring-big {
+  fill: var(--ink);
+  font: 700 26px Figtree, system-ui, sans-serif;
+  text-anchor: middle;
+}
+
+.ring-small {
+  fill: var(--muted);
+  font: 500 11px Figtree, system-ui, sans-serif;
+  text-anchor: middle;
+}
+
+.nutrition-side {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nutrition-who {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.nutrition-who span {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.macro-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.macro-value {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.macro-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.macro .track {
+  height: 6px;
+  margin-top: 3px;
+}
+
+.fill.over {
+  background: var(--red);
+}
+
+.nutrition-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: left;
+}
+
+/* Karta jednego posiłku */
+.meal-card {
+  margin-top: 12px;
+  padding: 10px 14px;
+}
+
+.meal-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.meal-card-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+}
+
+.meal-kcal {
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.round-add {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--line);
+  color: var(--ink);
+  font: 500 22px/1 Figtree, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+/* Danie w karcie posiłku */
+.dish {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.dish-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dish-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  font-size: 26px;
+}
+
+.dish-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.dish-text small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.who-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dish.bought .dish-text {
+  color: var(--muted);
+}
+
+.bought-mark,
+.cart-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.bought-mark {
+  background: color-mix(in srgb, var(--green) 16%, transparent);
+  color: var(--green);
+  font-weight: 700;
+}
+
+.cart-toggle {
+  border: 1.5px solid var(--line);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.cart-toggle[aria-pressed='true'] {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+/* Wybór emoji w formularzu przepisu */
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+}
+
+.emoji-btn {
+  height: 44px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: var(--line);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.emoji-btn[aria-pressed='true'] {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 16%, transparent);
 }
