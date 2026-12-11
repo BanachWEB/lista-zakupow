@@ -1456,3 +1456,10 @@ label.row.item input:checked::after {
   flex: 1;
   min-width: 0;
 }
+
+/* Liczba porcji dania przy tworzeniu listy */
+.meal-portions {
+  flex: none;
+  font-weight: 700;
+  white-space: nowrap;
+}

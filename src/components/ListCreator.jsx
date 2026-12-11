@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { collection, doc, onSnapshot, query, serverTimestamp, where, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { buildShoppingItems, formatAmount, formatSources, listName } from '../lib/lista.js'
-import { MEALS, peopleLabel, portionsForLabel, recipeEmoji, recipeTile } from '../lib/plan.js'
+import { portionsLabel, recipeEmoji, recipeTile } from '../lib/plan.js'
 import { navigate } from '../lib/nawigacja.js'
 
 // Tworzenie listy z posiłków zaznaczonych „do zakupów”: podgląd, odhaczanie „mam w domu”, zapis.
@@ -95,12 +95,21 @@ export default function ListCreator({ householdId, recipes, products }) {
     )
   }
 
-  // Posiłki, z których powstaje lista (gotowanie na kilka dni pokazujemy raz)
+  // Dania, z których powstaje lista: każde danie raz, z sumą kupowanych porcji.
+  // Pojedynczy dzień kupuje tyle porcji, ile osób; gotowanie na kilka dni — porcje gotowania (liczone raz).
   const shown = new Set()
-  const meals = entries
-    .slice()
-    .sort((a, b) => a.data.localeCompare(b.data))
-    .filter((e) => !e.gotowanieId || (!shown.has(e.gotowanieId) && shown.add(e.gotowanieId)))
+  const portionsByRecipe = new Map()
+  for (const e of entries) {
+    if (e.gotowanieId) {
+      if (shown.has(e.gotowanieId)) continue
+      shown.add(e.gotowanieId)
+    }
+    const portions = e.gotowanieId ? e.porcjeGotowania : e.osoby
+    portionsByRecipe.set(e.przepisId, (portionsByRecipe.get(e.przepisId) ?? 0) + portions)
+  }
+  const meals = [...portionsByRecipe]
+    .map(([przepisId, porcje]) => ({ przepisId, porcje, nazwa: recipes[przepisId]?.nazwa ?? '(usunięty przepis)' }))
+    .sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl'))
 
   return (
     <>
@@ -109,18 +118,13 @@ export default function ListCreator({ householdId, recipes, products }) {
 
       <p className="field-label">Z posiłków ({meals.length})</p>
       <div className="card">
-        {meals.map((e) => (
-          <div key={e.id} className="row">
-            <span className="dish-tile small" style={{ background: recipeTile({ id: e.przepisId }) }} aria-hidden="true">
-              {recipeEmoji(recipes[e.przepisId])}
+        {meals.map((meal) => (
+          <div key={meal.przepisId} className="row">
+            <span className="dish-tile small" style={{ background: recipeTile({ id: meal.przepisId }) }} aria-hidden="true">
+              {recipeEmoji(recipes[meal.przepisId])}
             </span>
-            <span className="row-main">
-              {recipes[e.przepisId]?.nazwa ?? '(usunięty przepis)'}
-              <small>
-                {e.data.slice(8)}.{e.data.slice(5, 7)} · {MEALS.find((m) => m.id === e.posilek)?.nazwa} ·{' '}
-                {e.gotowanieId ? `gotowanie na ${portionsForLabel(e.porcjeGotowania)}` : peopleLabel(e.osoby)}
-              </small>
-            </span>
+            <span className="row-main">{meal.nazwa}</span>
+            <span className="meal-portions">{portionsLabel(meal.porcje)}</span>
           </div>
         ))}
       </div>
