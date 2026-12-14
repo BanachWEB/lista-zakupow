@@ -17,9 +17,19 @@ export function currentTheme() {
   return saved in SCHEMES ? saved : 'auto'
 }
 
+// Kolor paska przeglądarki (meta theme-color w index.html) — tło aplikacji w danym trybie
+const BAR_COLORS = { jasny: '#f3efe6', ciemny: '#141815' }
+
 export function applyTheme(theme = currentTheme()) {
   // Pusty napis = wraca styl z index.css („light dark”, czyli jak w telefonie)
   document.documentElement.style.colorScheme = SCHEMES[theme] ?? ''
+
+  // Pasek przeglądarki: w index.html są dwa wpisy, dla jasnego i ciemnego systemu.
+  // Przy wybranym motywie oba dostają ten sam kolor, żeby pasek nie szedł za systemem.
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+    meta.dataset.original ??= meta.content // kolor z index.html, do powrotu na „Jak w telefonie”
+    meta.content = BAR_COLORS[theme] ?? meta.dataset.original
+  }
 }
 
 export function setTheme(theme) {
