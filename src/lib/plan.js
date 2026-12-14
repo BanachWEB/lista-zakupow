@@ -92,22 +92,44 @@ export function mealsLabel(recipe) {
   return meals ? `${meals} · do pracy` : 'do pracy'
 }
 
+// Kolory domowników do wyboru w „Więcej → Personalizacja” (gospodarstwo.kolory.<uid> = id koloru).
+// light-dark(): pierwszy odcień w jasnym trybie, drugi w ciemnym.
+export const PERSON_COLORS = [
+  { id: 'niebieski', nazwa: 'Niebieski', value: 'light-dark(#2f6db5, #6aa8f0)' },
+  { id: 'pomaranczowy', nazwa: 'Pomarańczowy', value: 'light-dark(#c06a1f, #f0a35e)' },
+  { id: 'fioletowy', nazwa: 'Fioletowy', value: 'light-dark(#7a4fc2, #b595f2)' },
+  { id: 'rozowy', nazwa: 'Różowy', value: 'light-dark(#c2417e, #f28ab9)' },
+  { id: 'turkusowy', nazwa: 'Turkusowy', value: 'light-dark(#11808a, #4fcfd8)' },
+  { id: 'zielony', nazwa: 'Zielony', value: 'light-dark(#3d8a2e, #86d36f)' },
+  { id: 'zolty', nazwa: 'Żółty', value: 'light-dark(#9a7400, #e9c43f)' },
+  { id: 'grafitowy', nazwa: 'Grafitowy', value: 'light-dark(#4f5b66, #a9b6c2)' },
+]
+
+// Kolor osoby: wybrany w Personalizacji, a bez wyboru — po kolei niebieski i pomarańczowy
+export function personColorId(household, uid) {
+  const index = household?.czlonkowie?.indexOf(uid) ?? 0
+  return household?.kolory?.[uid] ?? PERSON_COLORS[Math.max(index, 0) % 2].id
+}
+
+const colorValue = (id) => (PERSON_COLORS.find((c) => c.id === id) ?? PERSON_COLORS[0]).value
+
 // „Dla kogo” jest posiłek: wspólne albo któryś z członków gospodarstwa (w kolejności z `czlonkowie`).
-// Kolory (zmienne CSS z index.css): osoby po kolei niebieska i pomarańczowa, wspólne = obie naraz.
+// Kolory osób z personColorId(), wspólne = kolory obu osób naraz.
 //   color  — tekst (podpis osoby)
 //   stripe — pionowy pasek przy posiłku na planie
 //   fill   — tło zaznaczonego przycisku
 export function planOwners(household) {
-  const members = (household?.czlonkowie ?? []).map((uid, index) => {
-    const color = `var(--person-${index % 2})`
+  const members = (household?.czlonkowie ?? []).map((uid) => {
+    const color = colorValue(personColorId(household, uid))
     return { id: uid, nazwa: household.osoby?.[uid] ?? 'Osoba', color, stripe: color, fill: color }
   })
+  const [first, second = first] = members.map((m) => m.color)
   const shared = {
     id: 'wspolne',
     nazwa: 'Wspólne',
     color: 'var(--ink)',
-    stripe: 'linear-gradient(to bottom, var(--person-0) 50%, var(--person-1) 50%)',
-    fill: 'linear-gradient(135deg, var(--person-0) 50%, var(--person-1) 50%)',
+    stripe: `linear-gradient(to bottom, ${first} 50%, ${second} 50%)`,
+    fill: `linear-gradient(135deg, ${first} 50%, ${second} 50%)`,
   }
   return [shared, ...members]
 }

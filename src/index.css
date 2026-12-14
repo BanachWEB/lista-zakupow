@@ -9,9 +9,7 @@
   --green: light-dark(#1f6b45, #5cc58e);
   --red: light-dark(#d2452f, #ff7a63);
   --line: light-dark(#e6dfd0, #2c332e);
-  /* kolory domowników w planie */
-  --person-0: light-dark(#2f6db5, #6aa8f0);
-  --person-1: light-dark(#c06a1f, #f0a35e);
+  /* kolory domowników: PERSON_COLORS w src/lib/plan.js (każdy wybiera swój w Personalizacji) */
   /* wysokość dolnego menu — paski przyklejone nad nim (dopisywanie, „Utwórz listę”) */
   --nav-h: calc(69px + env(safe-area-inset-bottom));
   /* Kolory makro (białko, tłuszcz, węgle) i kafelków pod emoji dań */
@@ -1270,6 +1268,42 @@ label.row.item input:checked::after {
 .emoji-btn[aria-pressed='true'] {
   border-color: var(--green);
   background: color-mix(in srgb, var(--green) 16%, transparent);
+}
+
+/* Personalizacja: karta z wyborem (pole, kolory, przyciski) — równy odstęp od krawędzi ze wszystkich stron.
+   Bez niego przyciski dotykały krawędzi, a obwódka wybranego koloru była ucięta. */
+.pick-card {
+  padding: 16px;
+}
+
+/* Personalizacja: kółka kolorów osoby */
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  justify-items: center;
+}
+
+.color-swatch {
+  width: 52px;
+  height: 52px;
+  border: none;
+  border-radius: 50%;
+  background: var(--c);
+  color: #fff;
+  font: 800 20px Figtree, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.color-swatch[aria-pressed='true'] {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Kolor drugiej osoby — widać go, ale nie da się wybrać */
+.color-swatch:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 /* ===== Lista zakupów: karta na sekcję ===== */

@@ -20,6 +20,8 @@ gospodarstwa/{gospodarstwoId}
   "osoby": { "<uid moje>": "Ja", "<uid partnerki>": "Partnerka" },
   "domyslneOsoby": { "sniadanie": 2, "obiad": 2, "kolacja": 1, "przekaska": 1 },
   "cele": { "<uid moje>": { "kcal": 2400, "bialko": 150, "tluszcz": 80, "wegle": 260 } },
+  "kolory": { "<uid moje>": "niebieski", "<uid partnerki>": "pomaranczowy" },
+  "widokPlanu": { "<uid moje>": "ja" },
   "sklep": {
     "nazwa": "Lidl",
     "sekcje": [
@@ -31,6 +33,10 @@ gospodarstwa/{gospodarstwoId}
 ```
 - `sklep.sekcje` — kolejność w tablicy = kolejność trasy przez sklep. Źródło: `dane-startowe/sklep.json`.
 - `cele` — cele dzienne każdej osoby (kcal, makro w gramach) do pasków postępu na planie; ustawiane w „Więcej → Cele dzienne”. Puste pole = `null` (bez paska).
+- `kolory` — kolor każdej osoby na planie (id z `PERSON_COLORS` w `src/lib/plan.js`); każdy wybiera swój w „Więcej → Personalizacja”. Brak wpisu = po kolei niebieski i pomarańczowy.
+- `widokPlanu` — który widok planu osoba widzi na start: `ja` (swój) albo `wszyscy` (oboje, domyślnie). Ustawiane w Personalizacji.
+- `osoby` — imię na planie: przy pierwszym logowaniu z konta Google, potem można je zmienić w Personalizacji (logowanie go nie nadpisuje).
+- Motyw (jasny/ciemny/jak w telefonie) nie jest w bazie — zapisuje się w pamięci przeglądarki na każdym urządzeniu (`src/lib/motyw.js`).
 
 ## produkty/{produktId}
 
@@ -114,6 +120,7 @@ gospodarstwa/{gospodarstwoId}
 }
 ```
 - `status`: `aktywna` / `zakonczona`.
+- `sortowanie`: `trasa` (sekcje sklepu) / `tematycznie` (kategorie) / `przepisy` (grupa na danie, według `zrodla[].skrot`; produkt z kilku dań jest w każdej grupie z ilością dla tego dania). Wspólne dla obu telefonów.
 
 ## listy/{listaId}/pozycje/{pozycjaId}
 

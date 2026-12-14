@@ -35,8 +35,9 @@ export default function PlanPage({ householdId, userId }) {
   const [entries, setEntries] = useState(null)
   const [recipes, setRecipes] = useState([])
   const [household, setHousehold] = useState(null)
-  // Filtr planu: 'wszyscy' albo uid osoby (wtedy widać jej posiłki i wspólne)
-  const [filter, setFilter] = useState('wszyscy')
+  // Filtr planu: 'wszyscy' albo uid osoby (wtedy widać jej posiłki i wspólne).
+  // Dopóki nie stukniesz w kółko — widok domyślny z Personalizacji (gospodarstwo.widokPlanu.<uid>).
+  const [chosenFilter, setFilter] = useState(null)
   // Otwarty formularz z adresu: #/plan/<data>/<posiłek>/nowy albo #/plan/<data>/<posiłek>/<id wpisu>
   const [, routeDate, routeMeal, routeEntry] = useRoute()
   const [error, setError] = useState(null)
@@ -85,7 +86,8 @@ export default function PlanPage({ householdId, userId }) {
   if (error) return <p>Błąd: {error}</p>
 
   const owners = planOwners(household)
-  const ownerOf = (entry) => owners.find((o) => o.id === entry.dlaKogo) ?? owners[0]
+  const filter = chosenFilter ?? (household?.widokPlanu?.[userId] === 'ja' ? userId : 'wszyscy')
+  const ownerOf =(entry) => owners.find((o) => o.id === entry.dlaKogo) ?? owners[0]
 
   // Wpis szukamy w oglądanym tygodniu; jeśli go nie ma (np. po odświeżeniu na innym tygodniu), pokazujemy plan
   const editingEntry = routeEntry && routeEntry !== 'nowy' ? entries?.find((e) => e.id === routeEntry) : null

@@ -5,9 +5,10 @@ import { auth, db } from '../lib/firebase.js'
 import { navigate, useRoute } from '../lib/nawigacja.js'
 import Icon from '../components/Icon.jsx'
 import GoalsForm from '../components/GoalsForm.jsx'
+import PersonalizationForm from '../components/PersonalizationForm.jsx'
 
-// Zakładka „Więcej”: rzadziej używane rzeczy (produkty, cele dzienne, konto).
-// #/wiecej/cele = formularz celów dziennych
+// Zakładka „Więcej”: rzadziej używane rzeczy (produkty, cele dzienne, personalizacja, konto).
+// #/wiecej/cele = formularz celów dziennych, #/wiecej/personalizacja = wybór koloru
 export default function MorePage({ user, householdId }) {
   const [, subpage] = useRoute()
   const [household, setHousehold] = useState(null)
@@ -20,6 +21,11 @@ export default function MorePage({ user, householdId }) {
   if (subpage === 'cele') {
     if (!household) return <p>Ładowanie…</p>
     return <GoalsForm household={household} householdId={householdId} />
+  }
+
+  if (subpage === 'personalizacja') {
+    if (!household) return <p>Ładowanie…</p>
+    return <PersonalizationForm household={household} householdId={householdId} userId={user.uid} />
   }
 
   return (
@@ -39,6 +45,13 @@ export default function MorePage({ user, householdId }) {
             🎯
           </span>
           <span className="row-main">Cele dzienne</span>
+          <Icon name="dalej" size={20} />
+        </button>
+        <button className="row" onClick={() => navigate('wiecej/personalizacja')}>
+          <span className="group-tile" style={{ '--c': 'var(--macro-b)' }} aria-hidden="true">
+            🎨
+          </span>
+          <span className="row-main">Personalizacja</span>
           <Icon name="dalej" size={20} />
         </button>
       </div>

@@ -69,7 +69,9 @@ Dopracowanie tego, jak wszystko działa i wygląda, zanim zajmiemy się instalac
   - [x] Panel posiłku nie skacze przy zmianie osób/dni — napis pod „Na ile dni” ma stałą wysokość (`PlanEntryForm.jsx`)
   - [x] Kropka przy dacie w pasku tygodnia: brak = nic, pusta = coś zaplanowane, pełna = śniadanie, obiad i kolacja zaplanowane dla każdej osoby z widoku (A, B albo obie przy A+B; wspólny posiłek liczy się obu; przekąski nie liczą się) (`PlanPage.jsx`)
   - [x] Pierścień kcal pokazuje, ile jest zaplanowane („1450 z 2000 kcal”), a nie ile zostało; czerwony po przekroczeniu zostaje (`DayNutrition.jsx`)
-  - [x] Komunikat z „Cofnij” znika szybciej (6 s → 4 s; błędy 9 s) (`Toast.jsx`)
+  - [x] Komunikat z „Cofnij” znika szybciej (6 s → 4 s; błędy 9 s)
+- [x] Lista: sortowanie „Przepisy” (grupa na danie) — 2026-12-14
+- [x] „Więcej → Personalizacja”: kolor, imię na planie, plan na start (mój / oboje), motyw — 2026-12-14 (`Toast.jsx`)
 - [x] Zdecydować o drugiej jednostce z przelicznikiem — 2026-12-11: na razie tylko opcjonalne opakowanie w produkcie (puszka 400 g → lista liczy puszki); pełna druga jednostka w przepisach zostaje w „Na później”
 
 ## Etap 7 — PWA i offline
