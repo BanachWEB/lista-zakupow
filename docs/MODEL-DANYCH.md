@@ -145,7 +145,8 @@ gospodarstwa/{gospodarstwoId}
 - `kupilKto` — uid osoby, która odhaczyła pozycję.
 - `reczna: true` — pozycja dopisana ręcznie, spoza przepisów. Może nie mieć produktu (`produktId: null`, wtedy grupa „Inne”) ani ilości (`ilosc`, `jednostka`: `null`).
 - `zrodla[].przepisId` — z jakiego przepisu jest ta część ilości (od 2026-12-14; starsze pozycje mają tylko `skrot`).
-- Aktywna jest naraz jedna lista (kilka list — w planie, Etap 6). Utworzenie listy ustawia jej posiłkom w planie `listaId`.
+- Aktywnych (`status: aktywna`) może być kilka list naraz, np. na jutro i na piątek. Ten sam produkt na dwóch listach jest osobno na każdej. Utworzenie listy ustawia jej posiłkom w planie `listaId`.
+- `nazwa` — podpowiedź z dat posiłków („Zakupy 19 gru”), do zmiany przy tworzeniu.
 
 ## Reguły bezpieczeństwa (zasada)
 

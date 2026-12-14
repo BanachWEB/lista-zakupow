@@ -83,7 +83,7 @@ Dopracowanie tego, jak wszystko działa i wygląda, zanim zajmiemy się instalac
     - odhaczenie na liście ostatniego składnika dania daje ✓ jego posiłkom, odznaczenie cofa ✓ (pozycje dopisane ręcznie się nie liczą);
     - jednorazowo poprawić posiłki z obecnej otwartej listy (dziś mają `kupione: true`);
     - „Dodaj wszystko do listy” pomija posiłki, które już są na liście.
-  - [ ] **Krok 2 — kilka otwartych list:**
+  - [x] **Krok 2 — kilka otwartych list:** (zrobione 2026-12-14; nazwa listy podpowiada się jak dotąd, „Zakupy 19 gru”, i można ją zmienić)
     - zakładka Lista pokazuje spis otwartych list (nazwa, ile kupione z ilu) i „Nowa lista”, gdy w koszyku są posiłki;
     - propozycja: gdy otwarta jest tylko jedna lista, od razu ją pokazać (z przejściem do spisu);
     - przy tworzeniu nazwa listy z podpowiedzią z dat posiłków (np. „wt 15 – śr 16 gru”), do zmiany;

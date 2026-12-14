@@ -427,6 +427,16 @@ button.row {
   margin-top: 12px;
 }
 
+/* „Nowa lista — w koszyku: N” w spisie list */
+.new-list-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 14px;
+}
+
 /* „N do zakupów → Lista” */
 .shopping-cta {
   display: flex;

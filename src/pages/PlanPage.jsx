@@ -375,7 +375,7 @@ export default function PlanPage({ householdId, userId }) {
                           ✓
                         </span>
                       ) : entry.listaId ? (
-                        <button className="on-list-mark" aria-label="Na liście zakupów — otwórz listę" onClick={() => navigate('lista')}>
+                        <button className="on-list-mark" aria-label="Na liście zakupów — otwórz listę" onClick={() => navigate(`lista/${entry.listaId}`)}>
                           <Icon name="naLiscie" size={18} />
                         </button>
                       ) : (

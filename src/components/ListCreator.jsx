@@ -1,39 +1,25 @@
-import { useEffect, useState } from 'react'
-import { collection, doc, onSnapshot, query, serverTimestamp, where, writeBatch } from 'firebase/firestore'
+import { useState } from 'react'
+import { collection, doc, serverTimestamp, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { showError } from '../lib/komunikaty.js'
 import { buildShoppingItems, formatSources, listName } from '../lib/lista.js'
 import Amount from './Amount.jsx'
 import { portionsLabel, recipeEmoji, recipeTile } from '../lib/plan.js'
 import { navigate } from '../lib/nawigacja.js'
+import BackButton from './BackButton.jsx'
 
-// Tworzenie listy z posiłków zaznaczonych „do zakupów”: podgląd, odhaczanie „mam w domu”, zapis.
-export default function ListCreator({ householdId, recipes, products }) {
-  const [entries, setEntries] = useState(null)
+// Tworzenie listy z posiłków w koszyku (entries — wczytuje ListPage): nazwa, podgląd, „mam w domu”, zapis.
+// onCreated(id) — co zrobić po utworzeniu (np. przejść do nowej listy); onBack — przycisk „Cofnij”.
+export default function ListCreator({ householdId, entries, recipes, products, onCreated, onBack }) {
   // Pozycje odhaczone jako „mam w domu” (klucz: produktId|jednostka) — nie trafią na listę
   const [haveAtHome, setHaveAtHome] = useState(new Set())
-  const [error, setError] = useState(null)
-
-  useEffect(() => {
-    // Posiłki w koszyku, które nie są jeszcze na żadnej liście — z dowolnego tygodnia
-    const planQuery = query(
-      collection(db, 'gospodarstwa', householdId, 'plan'),
-      where('doZakupow', '==', true),
-      where('listaId', '==', null),
-    )
-    return onSnapshot(
-      planQuery,
-      (snapshot) => setEntries(snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))),
-      (e) => setError(e.message),
-    )
-  }, [householdId])
-
-  if (error) return <p>Błąd: {error}</p>
-  if (entries === null) return <p>Ładowanie…</p>
+  // Nazwa wpisana przez Was; null = podpowiedź z dat posiłków
+  const [name, setName] = useState(null)
 
   if (entries.length === 0) {
     return (
       <>
+        {onBack && <BackButton onClick={onBack} />}
         <h1>Lista zakupów</h1>
         <div className="empty">
           <p className="empty-title">Zaplanuj, co jecie</p>
@@ -64,7 +50,7 @@ export default function ListCreator({ householdId, recipes, products }) {
     const listRef = doc(collection(householdRef, 'listy'))
     const batch = writeBatch(db)
     batch.set(listRef, {
-      nazwa: listName(entries),
+      nazwa: name?.trim() || listName(entries),
       utworzono: serverTimestamp(), // czas serwera, a nie telefonu
       status: 'aktywna',
       sortowanie: 'trasa',
@@ -76,6 +62,8 @@ export default function ListCreator({ householdId, recipes, products }) {
       batch.update(doc(householdRef, 'plan', entry.id), { listaId: listRef.id })
     }
     batch.commit().catch(showError('Nie udało się utworzyć listy'))
+    // Zapis idzie w tle (działa też offline) — nie czekamy na serwer
+    onCreated?.(listRef.id)
   }
 
   // Produkty, które zwykle są w domu („masz w domu?”), osobno u góry — reszta pod spodem
@@ -116,8 +104,17 @@ export default function ListCreator({ householdId, recipes, products }) {
 
   return (
     <>
+      {onBack && <BackButton onClick={onBack} />}
       <h1>Nowa lista</h1>
-      <p className="sub">{listName(entries)}</p>
+      <label className="field">
+        Nazwa listy
+        <input
+          className="input"
+          value={name ?? listName(entries)}
+          onChange={(e) => setName(e.target.value)}
+          onFocus={(e) => e.target.select()}
+        />
+      </label>
 
       <p className="field-label">Z posiłków ({meals.length})</p>
       <div className="card">

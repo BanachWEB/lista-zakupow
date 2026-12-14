@@ -6,6 +6,7 @@ import { CATEGORIES } from '../lib/produkty.js'
 import { GROUP_COLORS, formatSources, groupEmoji } from '../lib/lista.js'
 import Amount from './Amount.jsx'
 import QuickAddBar from './QuickAddBar.jsx'
+import BackButton from './BackButton.jsx'
 
 const SORTINGS = [
   { id: 'trasa', nazwa: 'Trasa' },
@@ -55,7 +56,8 @@ function groupsByRecipe(items) {
 }
 
 // Lista w sklepie: odhaczanie na żywo na obu telefonach, sortowanie trasa/tematycznie/przepisy, „Kupione” na dole.
-export default function ShoppingList({ householdId, list, sections, people, products, recipes, userId }) {
+// onBack — gdy lista jest otwarta ze spisu list (przycisk „Cofnij” u góry)
+export default function ShoppingList({ householdId, list, sections, people, products, recipes, userId, onBack }) {
   const [items, setItems] = useState(null)
   const [meals, setMeals] = useState(null)
   const [hideBought, setHideBought] = useState(false)
@@ -184,6 +186,7 @@ export default function ShoppingList({ householdId, list, sections, people, prod
 
   return (
     <>
+      {onBack && <BackButton onClick={onBack} />}
       <h1>{list.nazwa}</h1>
 
       <div className="bar">
