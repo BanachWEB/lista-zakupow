@@ -1,5 +1,5 @@
 // Posiłki i daty dla planu tygodniowego.
-import { formatNumber } from './produkty.js'
+import { formatNumber, plural } from './produkty.js'
 
 // Kcal i makro jednej porcji przepisu, krótko: „518 kcal · B 47,9 · T 23,3 · W 24,8”
 export function macrosLabel(m) {
@@ -169,16 +169,7 @@ export function formatWeek(monday) {
   return `${shortFormat.format(monday)} – ${shortFormat.format(addDays(monday, 6))}` // „7 gru – 13 gru”
 }
 
-// Polska odmiana: forms = ['osoba', 'osoby', 'osób'] → „1 osoba”, „2 osoby”, „5 osób”
-export function plural(count, [one, few, many]) {
-  if (count === 1) return `1 ${one}`
-  const lastDigit = count % 10
-  const lastTwo = count % 100
-  const isFew = Number.isInteger(count) && lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14)
-  // Ułamki („1,5 porcji”) dostają formę „many”
-  return `${String(count).replace('.', ',')} ${isFew ? few : many}`
-}
-
+// Odmiana (plural) jest w produkty.js — używają jej też opakowania na liście
 export const peopleLabel = (count) => plural(count, ['osoba', 'osoby', 'osób'])
 export const portionsLabel = (count) => plural(count, ['porcja', 'porcje', 'porcji'])
 // Po „na” (biernik): „na 1 porcję”, „na 2 porcje”, „na 5 porcji”

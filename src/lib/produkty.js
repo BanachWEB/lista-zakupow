@@ -68,10 +68,15 @@ export function packageLabel(ilosc, jednostka, product) {
   const pack = product?.opakowanie
   if (!pack?.ilosc || ilosc == null || pack.jednostka !== jednostka) return null
   const kind = PACKAGES.find((p) => p.id === pack.rodzaj) ?? PACKAGES[2]
-  const count = Math.ceil(ilosc / pack.ilosc - 1e-9)
-  const [one, few, many] = kind.formy
+  return plural(Math.ceil(ilosc / pack.ilosc - 1e-9), kind.formy)
+}
+
+// Polska odmiana: forms = ['osoba', 'osoby', 'osób'] → „1 osoba”, „2 osoby”, „5 osób”
+export function plural(count, [one, few, many]) {
+  if (count === 1) return `1 ${one}`
   const lastDigit = count % 10
   const lastTwo = count % 100
-  const form = count === 1 ? one : lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14) ? few : many
-  return `${count} ${form}`
+  const isFew = Number.isInteger(count) && lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14)
+  // Ułamki („1,5 porcji”) dostają formę „many”
+  return `${String(count).replace('.', ',')} ${isFew ? few : many}`
 }

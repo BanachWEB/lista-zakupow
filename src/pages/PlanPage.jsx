@@ -65,11 +65,16 @@ export default function PlanPage({ householdId, userId }) {
       },
       (e) => setError(e.message),
     )
-    // Wszystkie jeszcze niekupione posiłki (z każdego tygodnia) — do przycisku „Dodaj wszystko do listy”.
-    // Jeden warunek w zapytaniu, bo Firestore przy dwóch (kupione + data) wymagałby dodatkowego indeksu.
+    // Jeszcze niekupione posiłki od 30 dni wstecz (z każdego tygodnia) — do przycisku „Dodaj wszystko do listy”.
+    // 30 dni wstecz, bo gotowanie na kilka dni zaznaczamy w całości, także dni, które minęły.
+    // Bez tej granicy zapytanie czytałoby z czasem setki starych posiłków przy każdym wejściu na plan.
+    // W zapytaniu jeden warunek (data), „niekupione” sprawdzamy tutaj — Firestore przy dwóch
+    // (kupione + data) wymagałby dodatkowego indeksu.
+    const since = toDateString(addDays(new Date(), -30))
     const stopNotBought = onSnapshot(
-      query(collection(householdRef, 'plan'), where('kupione', '==', false)),
-      (snapshot) => setNotBought(snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      query(collection(householdRef, 'plan'), where('data', '>=', since)),
+      (snapshot) =>
+        setNotBought(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })).filter((e) => e.kupione === false)),
       (e) => setError(e.message),
     )
     return () => {

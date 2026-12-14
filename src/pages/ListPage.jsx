@@ -107,8 +107,10 @@ function ListRow({ householdId, list }) {
 
   useEffect(
     () =>
-      onSnapshot(collection(db, 'gospodarstwa', householdId, 'listy', list.id, 'pozycje'), (s) =>
-        setCounts({ all: s.size, bought: s.docs.filter((d) => d.data().kupione).length }),
+      onSnapshot(
+        collection(db, 'gospodarstwa', householdId, 'listy', list.id, 'pozycje'),
+        (s) => setCounts({ all: s.size, bought: s.docs.filter((d) => d.data().kupione).length }),
+        () => setCounts({ error: true }),
       ),
     [householdId, list.id],
   )
@@ -121,9 +123,7 @@ function ListRow({ householdId, list }) {
       <span className="row-main">
         {list.nazwa}
         {counts && (
-          <small>
-            kupione {counts.bought} z {counts.all}
-          </small>
+          <small>{counts.error ? 'nie udało się wczytać pozycji' : `kupione ${counts.bought} z ${counts.all}`}</small>
         )}
       </span>
       <Icon name="dalej" size={20} />

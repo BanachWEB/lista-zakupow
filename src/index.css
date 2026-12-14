@@ -180,24 +180,6 @@ button.row {
   color: var(--red);
 }
 
-.chips {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.chip {
-  background: var(--paper);
-  border: 1.5px solid var(--line);
-  border-radius: 99px;
-  padding: 4px 12px;
-  font-size: 14px;
-}
-
-.chip b {
-  color: var(--green);
-}
-
 .btn[aria-pressed='true'] {
   background: var(--green);
   border-color: var(--green);

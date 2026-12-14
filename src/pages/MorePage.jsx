@@ -12,11 +12,20 @@ import PersonalizationForm from '../components/PersonalizationForm.jsx'
 export default function MorePage({ user, householdId }) {
   const [, subpage] = useRoute()
   const [household, setHousehold] = useState(null)
+  const [error, setError] = useState(null)
 
   useEffect(
-    () => onSnapshot(doc(db, 'gospodarstwa', householdId), (snapshot) => setHousehold(snapshot.data())),
+    () =>
+      onSnapshot(
+        doc(db, 'gospodarstwa', householdId),
+        (snapshot) => setHousehold(snapshot.data()),
+        (e) => setError(e.message),
+      ),
     [householdId],
   )
+
+  // Cele i Personalizacja potrzebują gospodarstwa — przy błędzie komunikat zamiast wiecznego „Ładowanie…”
+  if (error && (subpage === 'cele' || subpage === 'personalizacja')) return <p>Błąd: {error}</p>
 
   if (subpage === 'cele') {
     if (!household) return <p>Ładowanie…</p>
