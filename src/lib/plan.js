@@ -93,17 +93,17 @@ export function mealsLabel(recipe) {
 }
 
 // Kolory domowników do wyboru w „Więcej → Personalizacja” (gospodarstwo.kolory.<uid> = id koloru).
-// light-dark(): pierwszy odcień w jasnym trybie, drugi w ciemnym.
+// Odcienie dla jasnego i ciemnego motywu są w index.css (--person-<id>).
 export const PERSON_COLORS = [
-  { id: 'niebieski', nazwa: 'Niebieski', value: 'light-dark(#2f6db5, #6aa8f0)' },
-  { id: 'pomaranczowy', nazwa: 'Pomarańczowy', value: 'light-dark(#c06a1f, #f0a35e)' },
-  { id: 'fioletowy', nazwa: 'Fioletowy', value: 'light-dark(#7a4fc2, #b595f2)' },
-  { id: 'rozowy', nazwa: 'Różowy', value: 'light-dark(#c2417e, #f28ab9)' },
-  { id: 'turkusowy', nazwa: 'Turkusowy', value: 'light-dark(#11808a, #4fcfd8)' },
-  { id: 'zielony', nazwa: 'Zielony', value: 'light-dark(#3d8a2e, #86d36f)' },
-  { id: 'zolty', nazwa: 'Żółty', value: 'light-dark(#9a7400, #e9c43f)' },
-  { id: 'grafitowy', nazwa: 'Grafitowy', value: 'light-dark(#4f5b66, #a9b6c2)' },
-]
+  { id: 'niebieski', nazwa: 'Niebieski' },
+  { id: 'pomaranczowy', nazwa: 'Pomarańczowy' },
+  { id: 'fioletowy', nazwa: 'Fioletowy' },
+  { id: 'rozowy', nazwa: 'Różowy' },
+  { id: 'turkusowy', nazwa: 'Turkusowy' },
+  { id: 'zielony', nazwa: 'Zielony' },
+  { id: 'zolty', nazwa: 'Żółty' },
+  { id: 'grafitowy', nazwa: 'Grafitowy' },
+].map((c) => ({ ...c, value: `var(--person-${c.id})` }))
 
 // Kolor osoby: wybrany w Personalizacji, a bez wyboru — po kolei niebieski i pomarańczowy
 export function personColorId(household, uid) {

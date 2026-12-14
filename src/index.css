@@ -1,26 +1,64 @@
 /* Wspólne style aplikacji. Charakter z docs/referencja-wygladu-listy.html:
    ciepły „papierowy” kolor, zielony tusz, czerwone ilości, font Figtree, tryb jasny i ciemny. */
+/* Kolory: najpierw jasne, niżej ciemne (włącza je data-motyw="ciemny" na <html>, ustawiane w src/lib/motyw.js
+   według wyboru w Personalizacji albo trybu telefonu). Bez light-dark(), bo na Chrome na Androidzie
+   nie reagował na wybrany motyw. */
 :root {
-  color-scheme: light dark;
-  --bg: light-dark(#f3efe6, #141815);
-  --paper: light-dark(#fffdf8, #1d221e);
-  --ink: light-dark(#1f2a22, #e9eee8);
-  --muted: light-dark(#6b746d, #97a29a);
-  --green: light-dark(#1f6b45, #5cc58e);
-  --red: light-dark(#d2452f, #ff7a63);
-  --line: light-dark(#e6dfd0, #2c332e);
-  /* kolory domowników: PERSON_COLORS w src/lib/plan.js (każdy wybiera swój w Personalizacji) */
+  color-scheme: light;
+  --bg: #f3efe6;
+  --paper: #fffdf8;
+  --ink: #1f2a22;
+  --muted: #6b746d;
+  --green: #1f6b45;
+  --red: #d2452f;
+  --line: #e6dfd0;
   /* wysokość dolnego menu — paski przyklejone nad nim (dopisywanie, „Utwórz listę”) */
   --nav-h: calc(69px + env(safe-area-inset-bottom));
   /* Kolory makro (białko, tłuszcz, węgle) i kafelków pod emoji dań */
-  --macro-b: light-dark(#2f7fd1, #6aaef5);
-  --macro-t: light-dark(#d4a017, #f2c94c);
-  --macro-w: light-dark(#e07a2e, #f5a05f);
-  --tile-0: light-dark(#fdeccf, #3a3122);
-  --tile-1: light-dark(#e3f1e4, #223326);
-  --tile-2: light-dark(#fde2dc, #3b2622);
-  --tile-3: light-dark(#e2ecfa, #22303f);
-  --tile-4: light-dark(#efe5f7, #2f2639);
+  --macro-b: #2f7fd1;
+  --macro-t: #d4a017;
+  --macro-w: #e07a2e;
+  --tile-0: #fdeccf;
+  --tile-1: #e3f1e4;
+  --tile-2: #fde2dc;
+  --tile-3: #e2ecfa;
+  --tile-4: #efe5f7;
+  /* Kolory domowników do wyboru w Personalizacji (PERSON_COLORS w src/lib/plan.js) */
+  --person-niebieski: #2f6db5;
+  --person-pomaranczowy: #c06a1f;
+  --person-fioletowy: #7a4fc2;
+  --person-rozowy: #c2417e;
+  --person-turkusowy: #11808a;
+  --person-zielony: #3d8a2e;
+  --person-zolty: #9a7400;
+  --person-grafitowy: #4f5b66;
+}
+
+:root[data-motyw='ciemny'] {
+  color-scheme: dark;
+  --bg: #141815;
+  --paper: #1d221e;
+  --ink: #e9eee8;
+  --muted: #97a29a;
+  --green: #5cc58e;
+  --red: #ff7a63;
+  --line: #2c332e;
+  --macro-b: #6aaef5;
+  --macro-t: #f2c94c;
+  --macro-w: #f5a05f;
+  --tile-0: #3a3122;
+  --tile-1: #223326;
+  --tile-2: #3b2622;
+  --tile-3: #22303f;
+  --tile-4: #2f2639;
+  --person-niebieski: #6aa8f0;
+  --person-pomaranczowy: #f0a35e;
+  --person-fioletowy: #b595f2;
+  --person-rozowy: #f28ab9;
+  --person-turkusowy: #4fcfd8;
+  --person-zielony: #86d36f;
+  --person-zolty: #e9c43f;
+  --person-grafitowy: #a9b6c2;
 }
 
 * {
