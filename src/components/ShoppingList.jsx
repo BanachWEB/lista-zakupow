@@ -201,6 +201,10 @@ export default function ShoppingList({
           sortowanie: list.sortowanie ?? 'trasa',
         })
       }
+      // Pozycje tamtej listy, do których coś dopisujemy. Sumujemy najpierw tutaj, a zapisujemy na końcu —
+      // dwie brakujące pozycje tego samego produktu (np. z przepisu i dopisana ręcznie) dodają się obie,
+      // zamiast druga nadpisać pierwszą.
+      const merged = new Map()
       for (const item of missing) {
         const { id, ...data } = item
         // Ten sam produkt jest już na tamtej liście (niekupiony) → jedna pozycja z sumą, a nie dwie
@@ -211,15 +215,14 @@ export default function ShoppingList({
             (t) => !t.kupione && t.produktId === item.produktId && t.jednostka === item.jednostka && t.ilosc != null,
           )
         if (same) {
-          batch.update(doc(targetRef, 'pozycje', same.id), {
-            ilosc: same.ilosc + item.ilosc,
-            zrodla: [...(same.zrodla ?? []), ...(item.zrodla ?? [])],
-          })
+          const sum = merged.get(same.id) ?? { ilosc: same.ilosc, zrodla: same.zrodla ?? [] }
+          merged.set(same.id, { ilosc: sum.ilosc + item.ilosc, zrodla: [...sum.zrodla, ...(item.zrodla ?? [])] })
         } else {
           batch.set(doc(collection(targetRef, 'pozycje')), { ...data, kupione: false, kupilKto: null })
         }
         batch.delete(doc(listRef, 'pozycje', id))
       }
+      merged.forEach((changes, targetId) => batch.update(doc(targetRef, 'pozycje', targetId), changes))
       for (const meal of meals ?? []) {
         const waiting = missing.some((item) => item.zrodla?.some((source) => isFromMeal(source, meal, recipes)))
         batch.update(planDoc(meal.id), waiting ? { listaId: targetRef.id, kupione: false } : { kupione: true })
