@@ -15,11 +15,11 @@ export default function ListCreator({ householdId, recipes, products }) {
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    // Wszystkie zaznaczone i jeszcze niekupione posiłki, z dowolnego tygodnia
+    // Posiłki w koszyku, które nie są jeszcze na żadnej liście — z dowolnego tygodnia
     const planQuery = query(
       collection(db, 'gospodarstwa', householdId, 'plan'),
       where('doZakupow', '==', true),
-      where('kupione', '==', false),
+      where('listaId', '==', null),
     )
     return onSnapshot(
       planQuery,
@@ -58,7 +58,8 @@ export default function ListCreator({ householdId, recipes, products }) {
   }
 
   function handleCreate() {
-    // Jeden „batch”: lista, jej pozycje i oznaczenie posiłków jako kupione — wszystko albo nic
+    // Jeden „batch”: lista, jej pozycje i oznaczenie posiłków „na liście” — wszystko albo nic.
+    // „kupione” (✓ na planie) posiłek dostaje dopiero, gdy na liście odhaczycie wszystkie jego składniki.
     const householdRef = doc(db, 'gospodarstwa', householdId)
     const listRef = doc(collection(householdRef, 'listy'))
     const batch = writeBatch(db)
@@ -72,7 +73,7 @@ export default function ListCreator({ householdId, recipes, products }) {
       batch.set(doc(collection(listRef, 'pozycje')), { ...item, kupione: false, kupilKto: null, reczna: false })
     }
     for (const entry of entries) {
-      batch.update(doc(householdRef, 'plan', entry.id), { kupione: true, listaId: listRef.id })
+      batch.update(doc(householdRef, 'plan', entry.id), { listaId: listRef.id })
     }
     batch.commit().catch(showError('Nie udało się utworzyć listy'))
   }
@@ -165,7 +166,7 @@ export default function ListCreator({ householdId, recipes, products }) {
       </section>
 
       <p className="sub" style={{ marginTop: 12 }}>
-        Posiłki zostaną oznaczone w planie jako kupione.
+        Posiłki zostaną oznaczone w planie jako „na liście”.
       </p>
 
       {/* Przycisk przyklejony nad dolnym menu */}

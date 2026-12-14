@@ -151,11 +151,14 @@ export default function PlanPage({ householdId, userId }) {
   const [slide, setSlide] = useState({ date, dir: 0 })
   if (slide.date !== date) setSlide({ date, dir: date > slide.date ? 1 : -1 })
   // Licznik zakupów zawsze dla wszystkich — lista zakupów jest wspólna
-  const shoppingCount = entries?.filter((e) => e.doZakupow && !e.kupione).length ?? 0
-  // „Dodaj wszystko do listy”: niekupione i niezaznaczone posiłki od dziś, ze wszystkich tygodni.
+  // (w koszyku i jeszcze nie na liście — czekają na „Utwórz listę”)
+  const shoppingCount = entries?.filter((e) => e.doZakupow && !e.listaId && !e.kupione).length ?? 0
+  // „Dodaj wszystko do listy”: niekupione, niezaznaczone i nie na liście posiłki od dziś, ze wszystkich tygodni.
   // Gotowanie na kilka dni zaznaczamy w całości (także dni, które minęły) — tak jak pojedynczy koszyk.
   const futureCookings = new Set(notBought.filter((e) => e.data >= today && e.gotowanieId).map((e) => e.gotowanieId))
-  const toAdd = notBought.filter((e) => !e.doZakupow && (e.data >= today || futureCookings.has(e.gotowanieId)))
+  const toAdd = notBought.filter(
+    (e) => !e.doZakupow && !e.listaId && (e.data >= today || futureCookings.has(e.gotowanieId)),
+  )
 
   function addAllToShopping() {
     const planRef = collection(db, 'gospodarstwa', householdId, 'plan')
@@ -366,10 +369,15 @@ export default function PlanPage({ householdId, userId }) {
                           </small>
                         )}
                       </button>
+                      {/* Trzy stany: ✓ kupione → kartka „na liście” → koszyk (zaznaczony albo nie) */}
                       {entry.kupione ? (
                         <span className="bought-mark" aria-label="Kupione">
                           ✓
                         </span>
+                      ) : entry.listaId ? (
+                        <button className="on-list-mark" aria-label="Na liście zakupów — otwórz listę" onClick={() => navigate('lista')}>
+                          <Icon name="naLiscie" size={18} />
+                        </button>
                       ) : (
                         <button
                           className="cart-toggle"

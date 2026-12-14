@@ -74,6 +74,26 @@ Dopracowanie tego, jak wszystko działa i wygląda, zanim zajmiemy się instalac
 - [x] „Więcej → Personalizacja”: kolor, imię na planie, plan na start (mój / oboje), motyw — 2026-12-14
 - [x] Plan dnia w kafelkach: B+A w dwóch kolumnach (kolumna = osoba, wspólne w obu), jedna osoba w siatce 2×2; „+” w kafelku podpowiada tę osobę — 2026-12-14
 - [x] Plan: przycisk „Dodaj wszystko do listy” — zaznacza koszyk przy wszystkich niekupionych posiłkach od dziś (wszystkie tygodnie), z „Cofnij” — 2026-12-14 (`Toast.jsx`)
+- [ ] Kilka list naraz i prawdziwe „kupione” na planie (rozplanowane 2026-12-14). Np. osobna lista na jutro i na piątek, bez kupowania w przód.
+  Ustalone: posiłki na listę wybiera się jak dotąd koszykiem na planie; ten sam produkt na dwóch listach jest osobno na każdej; posiłek dostaje ✓, gdy na jego liście odhaczono wszystkie jego składniki.
+  - [x] **Krok 1 — trzy stany posiłku na planie** (zrobione 2026-12-14; w chwili zmiany nie było otwartej listy, więc nie trzeba było nic poprawiać) (naprawia mylący ✓, działa już z jedną listą):
+    - koszyk = zaznaczony do zakupów, ikona listy = jest na liście, ✓ = składniki kupione;
+    - utworzenie listy ustawia tylko `listaId`, a nie `kupione`;
+    - pozycja listy pamięta, z których przepisów jest (`zrodla[].przepisId`);
+    - odhaczenie na liście ostatniego składnika dania daje ✓ jego posiłkom, odznaczenie cofa ✓ (pozycje dopisane ręcznie się nie liczą);
+    - jednorazowo poprawić posiłki z obecnej otwartej listy (dziś mają `kupione: true`);
+    - „Dodaj wszystko do listy” pomija posiłki, które już są na liście.
+  - [ ] **Krok 2 — kilka otwartych list:**
+    - zakładka Lista pokazuje spis otwartych list (nazwa, ile kupione z ilu) i „Nowa lista”, gdy w koszyku są posiłki;
+    - propozycja: gdy otwarta jest tylko jedna lista, od razu ją pokazać (z przejściem do spisu);
+    - przy tworzeniu nazwa listy z podpowiedzią z dat posiłków (np. „wt 15 – śr 16 gru”), do zmiany;
+    - każda lista ma swój adres (`#/lista/<id>`), więc „Wstecz” wraca do spisu;
+    - ikona listy przy posiłku na planie otwiera jego listę.
+  - [ ] **Krok 3 — zamykanie i usuwanie listy:**
+    - „Zakończ zakupy” chowa listę ze spisu (jak teraz);
+    - do decyzji przed tym krokiem: co z posiłkami, których składników nie odhaczono przy zakończeniu (✓ dla wszystkich, czy zostają bez ✓);
+    - „Usuń listę” (np. utworzona przez pomyłkę) — jej posiłki wracają do koszyka.
+  - [ ] Zaktualizować `MODEL-DANYCH.md`, test na dwóch telefonach
 - [x] Zdecydować o drugiej jednostce z przelicznikiem — 2026-12-11: na razie tylko opcjonalne opakowanie w produkcie (puszka 400 g → lista liczy puszki); pełna druga jednostka w przepisach zostaje w „Na później”
 
 ## Etap 7 — PWA i offline

@@ -39,6 +39,7 @@ export default function ListPage({ householdId, userId }) {
         sections={household.sklep.sekcje}
         people={household.osoby ?? {}}
         products={products}
+        recipes={recipes}
         userId={userId}
       />
     )

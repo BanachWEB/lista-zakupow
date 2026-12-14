@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { collection, deleteDoc, doc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore'
+import { collection, deleteDoc, doc, onSnapshot, query, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { showError, showMessage } from '../lib/komunikaty.js'
 import { CATEGORIES } from '../lib/produkty.js'
@@ -55,8 +55,9 @@ function groupsByRecipe(items) {
 }
 
 // Lista w sklepie: odhaczanie na żywo na obu telefonach, sortowanie trasa/tematycznie/przepisy, „Kupione” na dole.
-export default function ShoppingList({ householdId, list, sections, people, products, userId }) {
+export default function ShoppingList({ householdId, list, sections, people, products, recipes, userId }) {
   const [items, setItems] = useState(null)
+  const [meals, setMeals] = useState(null)
   const [hideBought, setHideBought] = useState(false)
   const [error, setError] = useState(null)
 
@@ -70,6 +71,36 @@ export default function ShoppingList({ householdId, list, sections, people, prod
       (e) => setError(e.message),
     )
   }, [householdId, list.id])
+
+  // Posiłki z planu, z których powstała ta lista
+  useEffect(() => {
+    return onSnapshot(
+      query(collection(db, 'gospodarstwa', householdId, 'plan'), where('listaId', '==', list.id)),
+      (snapshot) => setMeals(snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      (e) => setError(e.message),
+    )
+  }, [householdId, list.id])
+
+  // ✓ na planie: posiłek jest „kupiony”, gdy na tej liście odhaczono wszystkie składniki jego dania.
+  // Po każdej zmianie listy (odhaczenie, cofnięcie, usunięcie pozycji) wyrównujemy plan — zapis tylko tam,
+  // gdzie stan się różni, więc dwa telefony z otwartą listą nie przeszkadzają sobie.
+  useEffect(() => {
+    // Czekamy też na przepisy — bez nich starsze listy wyglądałyby na „wszystko kupione”
+    if (!items || !meals || !Object.keys(recipes).length) return
+    // Starsze listy nie mają przepisId w źródłach — wtedy dopasowanie po skrócie dania
+    const isFrom = (source, meal) =>
+      source.przepisId ? source.przepisId === meal.przepisId : source.skrot === recipes[meal.przepisId]?.skrot
+    const changed = meals.filter((meal) => {
+      const mealItems = items.filter((item) => item.zrodla?.some((source) => isFrom(source, meal)))
+      return mealItems.every((item) => item.kupione) !== meal.kupione
+    })
+    if (!changed.length) return
+    const batch = writeBatch(db)
+    changed.forEach((meal) =>
+      batch.update(doc(db, 'gospodarstwa', householdId, 'plan', meal.id), { kupione: !meal.kupione }),
+    )
+    batch.commit().catch(showError())
+  }, [items, meals, recipes, householdId])
 
   if (error) return <p>Błąd: {error}</p>
   if (items === null) return <p>Ładowanie listy…</p>

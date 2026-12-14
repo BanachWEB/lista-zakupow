@@ -55,10 +55,11 @@ export function buildShoppingItems(entries, recipes, products) {
       const amount = ingredient.ilosc * factor
       item.ilosc += amount
 
-      // To samo danie dwa razy (np. dwa osobne obiady) → jedno źródło z sumą
-      const source = item.zrodla.find((s) => s.skrot === recipe.skrot)
+      // To samo danie dwa razy (np. dwa osobne obiady) → jedno źródło z sumą.
+      // przepisId — żeby wiedzieć, kiedy wszystkie składniki dania są kupione (✓ na planie).
+      const source = item.zrodla.find((s) => s.przepisId === przepisId)
       if (source) source.ilosc += amount
-      else item.zrodla.push({ skrot: recipe.skrot, ilosc: amount })
+      else item.zrodla.push({ przepisId, skrot: recipe.skrot, ilosc: amount })
     }
   }
 

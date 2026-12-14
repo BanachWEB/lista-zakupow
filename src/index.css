@@ -1252,6 +1252,7 @@ label.row.item input:checked::after {
 
 /* Koszyk / „kupione” w prawym górnym rogu dania, obok emoji */
 .tile-dish .cart-toggle,
+.tile-dish .on-list-mark,
 .tile-dish .bought-mark {
   position: absolute;
   top: 0;
@@ -1261,6 +1262,7 @@ label.row.item input:checked::after {
 }
 
 .tile-dish + .tile-dish .cart-toggle,
+.tile-dish + .tile-dish .on-list-mark,
 .tile-dish + .tile-dish .bought-mark {
   top: 10px;
 }
@@ -1303,6 +1305,7 @@ label.row.item input:checked::after {
 }
 
 .bought-mark,
+.on-list-mark,
 .cart-toggle {
   flex: none;
   display: grid;
@@ -1316,6 +1319,14 @@ label.row.item input:checked::after {
   background: color-mix(in srgb, var(--green) 16%, transparent);
   color: var(--green);
   font-weight: 700;
+}
+
+/* Posiłek jest na liście zakupów (jeszcze nie wszystko kupione) — stuknięcie otwiera listę */
+.on-list-mark {
+  border: 1.5px solid var(--green);
+  background: none;
+  color: var(--green);
+  cursor: pointer;
 }
 
 .cart-toggle {

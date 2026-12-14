@@ -15,6 +15,13 @@ const PATHS = {
       <circle cx="17" cy="19.5" r="1.3" />
     </>
   ),
+  // kartka z listą (posiłek jest już na liście zakupów)
+  naLiscie: (
+    <>
+      <rect x="5" y="4" width="14" height="17" rx="2.5" />
+      <path d="M9 4.5V3h6v1.5M8.5 10h7M8.5 13.5h7M8.5 17h4" />
+    </>
+  ),
   // książka z przepisami
   przepisy: (
     <>

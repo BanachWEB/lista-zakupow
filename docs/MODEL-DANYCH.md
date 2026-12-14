@@ -103,8 +103,9 @@ gospodarstwa/{gospodarstwoId}
 ```
 - `posilek`: `sniadanie`, `obiad`, `kolacja`, `przekaska`.
 - `osoby` — ile porcji tego dnia (domyślnie z `domyslneOsoby`).
-- `doZakupow` — zaznaczone do najbliższej listy.
-- `kupione` / `listaId` — ustawiane po wygenerowaniu listy (żeby nie kupić drugi raz).
+- Trzy stany zakupów (ikona na planie): `doZakupow: true` = w koszyku (czeka na „Utwórz listę”) → `listaId` = jest na tej liście → `kupione: true` = na liście odhaczono wszystkie składniki tego dania (✓).
+- `listaId` ustawia utworzenie listy (lista bierze posiłki z `doZakupow: true` i `listaId: null`), więc ten sam posiłek nie trafi na drugą listę.
+- `kupione` ustawia otwarta lista: po każdej zmianie odhaczeń wyrównuje posiłki ze swoim `listaId` (odznaczenie składnika cofa ✓). Dopasowanie po `zrodla[].przepisId` (starsze listy: po `skrot`).
 - `gotowanieId` (opcjonalne) — wspólne dla wpisów dodanych naraz „na kilka dni z rzędu” (jedno gotowanie, np. chili na 3 kolacje). Wpisy bez tego pola to pojedyncze posiłki.
 - `porcjeGotowania` (tylko z `gotowanieId`) — ile porcji ugotujemy: cały przepis (`przepis.porcje`), a gdy zjemy więcej — tyle, ile zjemy. Reszta (np. 2 porcje chili) zostaje, np. do zamrażarki.
 - Zaznaczenie `doZakupow` przy gotowaniu zmienia się naraz dla wszystkich jego wpisów.
@@ -130,7 +131,7 @@ gospodarstwa/{gospodarstwoId}
   "nazwa": "Pieczarki",
   "ilosc": 750,
   "jednostka": "g",
-  "zrodla": [ { "skrot": "jajka", "ilosc": 250 }, { "skrot": "dodatkowo", "ilosc": 500 } ],
+  "zrodla": [ { "przepisId": "abc", "skrot": "jajka", "ilosc": 250 }, { "przepisId": "def", "skrot": "dodatkowo", "ilosc": 500 } ],
   "sekcja": "owoce-warzywa",
   "kategoria": "warzywa-owoce",
   "kupione": false,
@@ -143,7 +144,8 @@ gospodarstwa/{gospodarstwoId}
 - `ilosc` zaokrąglona w górę do pełnych jednostek (0,5 główki czosnku → 1 szt.); `zrodla[].ilosc` z dokładnością do 0,1.
 - `kupilKto` — uid osoby, która odhaczyła pozycję.
 - `reczna: true` — pozycja dopisana ręcznie, spoza przepisów. Może nie mieć produktu (`produktId: null`, wtedy grupa „Inne”) ani ilości (`ilosc`, `jednostka`: `null`).
-- Aktywna jest naraz jedna lista. Utworzenie listy oznacza jej posiłki w planie jako `kupione: true` z `listaId`.
+- `zrodla[].przepisId` — z jakiego przepisu jest ta część ilości (od 2026-12-14; starsze pozycje mają tylko `skrot`).
+- Aktywna jest naraz jedna lista (kilka list — w planie, Etap 6). Utworzenie listy ustawia jej posiłkom w planie `listaId`.
 
 ## Reguły bezpieczeństwa (zasada)
 
