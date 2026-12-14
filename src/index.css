@@ -363,11 +363,18 @@ button.row {
   color: inherit;
 }
 
+/* Kropka 6 px (przy 5 px pusty środek byłby niewidoczny) */
 .week-day .dot {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: currentColor;
+}
+
+/* Pusta kropka: tylko obwódka — coś zaplanowane, ale nie cały dzień */
+.week-day .dot.open {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
 }
 
 .week-day .dot.off {

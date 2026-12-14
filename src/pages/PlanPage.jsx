@@ -24,6 +24,8 @@ import { formatNumber } from '../lib/produkty.js'
 // Skróty dni tygodnia na pasku (od poniedziałku)
 const WEEKDAYS = ['pn', 'wt', 'śr', 'czw', 'pt', 'sb', 'nd']
 const todayIndex = () => (new Date().getDay() + 6) % 7
+// Posiłki, które muszą być zaplanowane, żeby dzień był „pełny”
+const FULL_DAY_MEALS = ['sniadanie', 'obiad', 'kolacja']
 
 export default function PlanPage({ householdId, userId }) {
   const [monday, setMonday] = useState(() => startOfWeek(new Date()))
@@ -148,6 +150,16 @@ export default function PlanPage({ householdId, userId }) {
   const totalsOf = (owner) => sumMacros(entriesOf(owner).map((e) => recipeOf(e.przepisId)))
   // Widok jednej osoby — pierścień tej osoby. Widok „A+B” — pierścienie obu obok siebie.
   const ringOwners = filter === 'wszyscy' ? members : members.filter((o) => o.id === filter)
+  // Pełny dzień (pełna kropka na pasku tygodnia): każda osoba z widoku ma śniadanie, obiad i kolację —
+  // swoje albo wspólne. Przekąski się nie liczą.
+  const isDayFull = (d) =>
+    ringOwners.length > 0 &&
+    ringOwners.every((owner) =>
+      FULL_DAY_MEALS.every((mealId) =>
+        entries?.some((e) => e.data === d && e.posilek === mealId && (e.dlaKogo === 'wspolne' || e.dlaKogo === owner.id)),
+      ),
+    )
+  const dotClass = (d) => (isDayFull(d) ? 'dot' : visibleOn(d).length ? 'dot open' : 'dot off')
   // kcal w nagłówku posiłku: dla wybranej osoby, a przy „A+B” — dla zalogowanej
   const kcalOwner = members.find((o) => o.id === (filter === 'wszyscy' ? userId : filter)) ?? members[0]
   const mealKcal = (mealId) =>
@@ -228,7 +240,7 @@ export default function PlanPage({ householdId, userId }) {
         </div>
       </header>
 
-      {/* Pasek tygodnia: stuknij dzień; kropka = są posiłki tego dnia */}
+      {/* Pasek tygodnia: stuknij dzień. Kropka: brak = nic, pusta = coś zaplanowane, pełna = cały dzień */}
       <div className="week-strip">
         {days.map((d, i) => {
           const dString = toDateString(d)
@@ -242,7 +254,7 @@ export default function PlanPage({ householdId, userId }) {
             >
               <small>{WEEKDAYS[i]}</small>
               <b>{d.getDate()}</b>
-              <i className={visibleOn(dString).length ? 'dot' : 'dot off'} />
+              <i className={dotClass(dString)} />
             </button>
           )
         })}
