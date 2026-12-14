@@ -71,7 +71,8 @@ Dopracowanie tego, jak wszystko działa i wygląda, zanim zajmiemy się instalac
   - [x] Pierścień kcal pokazuje, ile jest zaplanowane („1450 z 2000 kcal”), a nie ile zostało; czerwony po przekroczeniu zostaje (`DayNutrition.jsx`)
   - [x] Komunikat z „Cofnij” znika szybciej (6 s → 4 s; błędy 9 s)
 - [x] Lista: sortowanie „Przepisy” (grupa na danie) — 2026-12-14
-- [x] „Więcej → Personalizacja”: kolor, imię na planie, plan na start (mój / oboje), motyw — 2026-12-14 (`Toast.jsx`)
+- [x] „Więcej → Personalizacja”: kolor, imię na planie, plan na start (mój / oboje), motyw — 2026-12-14
+- [x] Plan dnia w kafelkach: B+A w dwóch kolumnach (kolumna = osoba, wspólne w obu), jedna osoba w siatce 2×2; „+” w kafelku podpowiada tę osobę — 2026-12-14 (`Toast.jsx`)
 - [x] Zdecydować o drugiej jednostce z przelicznikiem — 2026-12-11: na razie tylko opcjonalne opakowanie w produkcie (puszka 400 g → lista liczy puszki); pełna druga jednostka w przepisach zostaje w „Na później”
 
 ## Etap 7 — PWA i offline

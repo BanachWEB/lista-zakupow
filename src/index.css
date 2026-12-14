@@ -1158,29 +1158,107 @@ label.row.item input:checked::after {
   text-align: left;
 }
 
-/* Karta jednego posiłku */
-.meal-card {
+/* Kafelki posiłków dnia: dwie kolumny (przy A+B kolumna = osoba, przy jednej osobie siatka 2×2).
+   Wiersze siatki wyrównują wysokość, więc np. obiady obu osób są na tej samej wysokości. */
+.meal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   margin-top: 12px;
-  padding: 10px 14px;
 }
 
-.meal-card-head {
+/* Kafelek posiłku: u góry pasek w kolorze osoby.
+   min-height = wysokość kafelka z jednym daniem (nagłówek, kcal, emoji, nazwa, „wspólne”),
+   żeby pusty kafelek miał od razu docelowy rozmiar i plan nie zmieniał układu po dodaniu dania. */
+.meal-tile {
+  min-height: 176px;
+  margin: 0;
+  padding: 10px 10px 12px;
+  border-top: 3px solid var(--c, var(--line));
+}
+
+.meal-tile-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
+  gap: 6px;
 }
 
-.meal-card-head h2 {
+.meal-tile-head h2 {
   flex: 1;
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
 }
 
-.meal-kcal {
+.meal-tile-kcal {
+  margin: 2px 0 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
+}
+
+/* Danie w kafelku: emoji i koszyk w jednym rzędzie, nazwa pod spodem na całą szerokość */
+.tile-dish {
+  position: relative;
+  margin-top: 10px;
+}
+
+.tile-dish + .tile-dish {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.tile-dish-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tile-dish-name {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.tile-dish-main small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tile-dish.bought .tile-dish-name {
+  color: var(--muted);
+}
+
+/* Koszyk / „kupione” w prawym górnym rogu dania, obok emoji */
+.tile-dish .cart-toggle,
+.tile-dish .bought-mark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 36px;
+  height: 36px;
+}
+
+.tile-dish + .tile-dish .cart-toggle,
+.tile-dish + .tile-dish .bought-mark {
+  top: 10px;
+}
+
+.round-add.small {
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
 }
 
 .round-add {
@@ -1196,29 +1274,7 @@ label.row.item input:checked::after {
   cursor: pointer;
 }
 
-/* Danie w karcie posiłku */
-.dish {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 0;
-}
-
-.dish-main {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
+/* Kafelek z emoji dania */
 .dish-tile {
   flex: none;
   display: grid;
@@ -1229,33 +1285,11 @@ label.row.item input:checked::after {
   font-size: 26px;
 }
 
-.dish-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  font-weight: 600;
-}
-
-.dish-text small {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
 .who-dot {
   flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-}
-
-.dish.bought .dish-text {
-  color: var(--muted);
 }
 
 .bought-mark,

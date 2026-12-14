@@ -38,6 +38,8 @@ export default function PlanPage({ householdId, userId }) {
   // Filtr planu: 'wszyscy' albo uid osoby (wtedy widać jej posiłki i wspólne).
   // Dopóki nie stukniesz w kółko — widok domyślny z Personalizacji (gospodarstwo.widokPlanu.<uid>).
   const [chosenFilter, setFilter] = useState(null)
+  // Dla kogo nowy posiłek: osoba z kafelka, w którym stuknięto „+” (podpowiedź w panelu)
+  const [newOwner, setNewOwner] = useState(null)
   // Otwarty formularz z adresu: #/plan/<data>/<posiłek>/nowy albo #/plan/<data>/<posiłek>/<id wpisu>
   const [, routeDate, routeMeal, routeEntry] = useRoute()
   const [error, setError] = useState(null)
@@ -87,7 +89,6 @@ export default function PlanPage({ householdId, userId }) {
 
   const owners = planOwners(household)
   const filter = chosenFilter ?? (household?.widokPlanu?.[userId] === 'ja' ? userId : 'wszyscy')
-  const ownerOf =(entry) => owners.find((o) => o.id === entry.dlaKogo) ?? owners[0]
 
   // Wpis szukamy w oglądanym tygodniu; jeśli go nie ma (np. po odświeżeniu na innym tygodniu), pokazujemy plan
   const editingEntry = routeEntry && routeEntry !== 'nowy' ? entries?.find((e) => e.id === routeEntry) : null
@@ -103,8 +104,8 @@ export default function PlanPage({ householdId, userId }) {
         recipes={recipes}
         defaultPeople={household?.domyslneOsoby ?? {}}
         owners={owners}
-        // Gdy oglądasz plan jednej osoby, nowy posiłek podpowiada się dla niej
-        defaultOwner={filter === 'wszyscy' ? 'wspolne' : filter}
+        // Nowy posiłek podpowiada się dla osoby, w której kafelku stuknięto „+”
+        defaultOwner={newOwner ?? (filter === 'wszyscy' ? 'wspolne' : filter)}
         householdId={householdId}
         onClose={closeForm}
       />
@@ -162,12 +163,15 @@ export default function PlanPage({ householdId, userId }) {
       ),
     )
   const dotClass = (d) => (isDayFull(d) ? 'dot' : visibleOn(d).length ? 'dot open' : 'dot off')
-  // kcal w nagłówku posiłku: dla wybranej osoby, a przy „A+B” — dla zalogowanej
-  const kcalOwner = members.find((o) => o.id === (filter === 'wszyscy' ? userId : filter)) ?? members[0]
-  const mealKcal = (mealId) =>
-    kcalOwner
-      ? sumMacros(entriesOf(kcalOwner).filter((e) => e.posilek === mealId).map((e) => recipeOf(e.przepisId))).kcal
-      : 0
+  // Kafelki posiłków: przy „A+B” dwie kolumny (kolumna = osoba, wiersz = posiłek), przy jednej osobie siatka 2×2.
+  // Gdy domowników jeszcze nie ma (gospodarstwo się ładuje) — kafelki samych wspólnych posiłków.
+  const tileOwners = ringOwners.length ? ringOwners : [owners[0]]
+  const tiles = MEALS.flatMap((meal) => tileOwners.map((owner) => ({ meal, owner })))
+
+  function addMeal(mealId, owner) {
+    setNewOwner(owner.id)
+    navigate(`plan/${date}/${mealId}/nowy`)
+  }
 
   // Przejście o dzień (przesunięcie palcem) — przy końcu tygodnia przechodzi do sąsiedniego tygodnia
   function moveDay(step) {
@@ -292,46 +296,44 @@ export default function PlanPage({ householdId, userId }) {
         {entries === null && <p>Ładowanie planu…</p>}
         {entries && (
           // key={date} = nowy dzień rysuje się od nowa, więc animacja wjazdu odpala za każdym razem
-          <div key={date} className="day-in" style={{ '--dir': slide.dir }}>
-          {MEALS.map((meal) => {
-            const mealEntries = visibleOn(date).filter((e) => e.posilek === meal.id)
-            const kcal = mealKcal(meal.id)
+          <div key={date} className="day-in meal-grid" style={{ '--dir': slide.dir }}>
+          {tiles.map(({ meal, owner }) => {
+            // Posiłki tej osoby: jej własne i wspólne (wspólny jest w kolumnach obu osób)
+            const mealEntries = entriesOf(owner).filter((e) => e.posilek === meal.id)
+            const kcal = sumMacros(mealEntries.map((e) => recipeOf(e.przepisId))).kcal
             return (
-              <section key={meal.id} className="card meal-card">
-                <div className="meal-card-head">
+              <section key={`${meal.id}-${owner.id}`} className="card meal-tile" style={{ '--c': owner.color }}>
+                <div className="meal-tile-head">
                   <h2>
                     <span aria-hidden="true">{meal.ikona}</span> {meal.nazwa}
                   </h2>
-                  {kcal > 0 && <span className="meal-kcal">{formatNumber(kcal, 0)} kcal</span>}
                   <button
-                    className="round-add"
-                    aria-label={`Dodaj ${meal.biernik}`}
-                    onClick={() => navigate(`plan/${date}/${meal.id}/nowy`)}
+                    className="round-add small"
+                    aria-label={`Dodaj ${meal.biernik}: ${owner.nazwa}`}
+                    onClick={() => addMeal(meal.id, owner)}
                   >
                     +
                   </button>
                 </div>
+                {kcal > 0 && <p className="meal-tile-kcal">{formatNumber(kcal, 0)} kcal</p>}
                 {mealEntries.map((entry) => {
                   const recipe = recipeOf(entry.przepisId)
-                  const owner = ownerOf(entry)
                   return (
-                    <div key={entry.id} className={`dish${entry.kupione ? ' bought' : ''}`}>
-                      <button className="dish-main" onClick={() => navigate(`plan/${date}/${meal.id}/${entry.id}`)}>
-                        <span className="dish-tile" style={{ background: recipeTile(recipe) }} aria-hidden="true">
+                    <div key={entry.id} className={`tile-dish${entry.kupione ? ' bought' : ''}`}>
+                      <button
+                        className="tile-dish-main"
+                        aria-label={recipeName(entry.przepisId)}
+                        onClick={() => navigate(`plan/${date}/${meal.id}/${entry.id}`)}
+                      >
+                        <span className="dish-tile small" style={{ background: recipeTile(recipe) }} aria-hidden="true">
                           {recipeEmoji(recipe)}
                         </span>
-                        <span className="dish-text">
-                          {recipeName(entry.przepisId)}
+                        <span className="tile-dish-name">{recipeName(entry.przepisId)}</span>
+                        {entry.dlaKogo === 'wspolne' && (
                           <small>
-                            <i className="who-dot" style={{ background: owner.stripe }} />
-                            {owner.nazwa} · 👥 {entry.osoby}
-                            {entry.gotowanieId && ` · 🍲 ×${entry.porcjeGotowania}`}
-                            {/* kcal dania tylko gdy w posiłku jest kilka dań (inaczej jest w nagłówku karty) */}
-                            {mealEntries.length > 1 &&
-                              recipe?.naPorcje?.kcal != null &&
-                              ` · ${formatNumber(recipe.naPorcje.kcal, 0)} kcal`}
+                            <i className="who-dot" style={{ background: owners[0].stripe }} /> wspólne
                           </small>
-                        </span>
+                        )}
                       </button>
                       {entry.kupione ? (
                         <span className="bought-mark" aria-label="Kupione">
@@ -344,7 +346,7 @@ export default function PlanPage({ householdId, userId }) {
                           aria-label={entry.doZakupow ? 'Do zakupów — odznacz' : 'Dodaj do zakupów'}
                           onClick={() => toggleShopping(entry)}
                         >
-                          <Icon name="lista" size={20} />
+                          <Icon name="lista" size={18} />
                         </button>
                       )}
                     </div>
