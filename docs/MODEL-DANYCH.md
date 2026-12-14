@@ -106,6 +106,7 @@ gospodarstwa/{gospodarstwoId}
 - Trzy stany zakupów (ikona na planie): `doZakupow: true` = w koszyku (czeka na „Utwórz listę”) → `listaId` = jest na tej liście → `kupione: true` = na liście odhaczono wszystkie składniki tego dania (✓).
 - `listaId` ustawia utworzenie listy (lista bierze posiłki z `doZakupow: true` i `listaId: null`), więc ten sam posiłek nie trafi na drugą listę.
 - `kupione` ustawia otwarta lista: po każdej zmianie odhaczeń wyrównuje posiłki ze swoim `listaId` (odznaczenie składnika cofa ✓). Dopasowanie po `zrodla[].przepisId` (starsze listy: po `skrot`).
+- Zmiana dania albo liczby osób w posiłku z `listaId` (lista aktywna) poprawia jego listę jednym zapisem (`adjustListForEntry` w `src/lib/lista.js`): składniki starego dania znikają albo się zmniejszają, nowego dochodzą (do niekupionej pozycji tego produktu albo jako nowa pozycja), a gdy coś doszło — `kupione: false`. Już odhaczone pozycje zostają i liczą się na poczet nowego dania (do kupienia tylko różnica). Przy gotowaniu na kilka dni zmiana osób listy nie rusza (garnek kupuje się raz), a inne danie dochodzi jako zwykły posiłek.
 - `gotowanieId` (opcjonalne) — wspólne dla wpisów dodanych naraz „na kilka dni z rzędu” (jedno gotowanie, np. chili na 3 kolacje). Wpisy bez tego pola to pojedyncze posiłki.
 - `porcjeGotowania` (tylko z `gotowanieId`) — ile porcji ugotujemy: cały przepis (`przepis.porcje`), a gdy zjemy więcej — tyle, ile zjemy. Reszta (np. 2 porcje chili) zostaje, np. do zamrażarki.
 - Zaznaczenie `doZakupow` przy gotowaniu zmienia się naraz dla wszystkich jego wpisów.

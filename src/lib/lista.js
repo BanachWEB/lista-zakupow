@@ -73,6 +73,79 @@ export function buildShoppingItems(entries, recipes, products) {
   return { items: result, warnings: [...new Set(warnings)] }
 }
 
+// Poprawka listy po zmianie posiłku, który już na niej jest (inne danie albo inna liczba osób).
+// Odejmuje to, co lista kupowała dla starego wpisu, i dopisuje składniki nowego.
+// listItems — pozycje listy (z id); oldEntry / newEntry — wpis planu przed i po zmianie.
+// Zwraca { update: [{ id, ilosc, zrodla }], add: [pozycja], remove: [id], needsBuying } — zapis robi wywołujący.
+// needsBuying = doszło coś do kupienia, więc posiłek nie może mieć ✓.
+export function adjustListForEntry(listItems, oldEntry, newEntry, recipes, products) {
+  const recipeChanged = oldEntry.przepisId !== newEntry.przepisId
+  // Gotowanie na kilka dni lista kupuje raz, na cały garnek: inna liczba osób jednego dnia nic nie zmienia.
+  // Inne danie tego dnia dochodzi jako zwykły posiłek, a garnek zostaje dla pozostałych dni.
+  if (oldEntry.gotowanieId && !recipeChanged) return { update: [], add: [], remove: [], needsBuying: false }
+  const removed = oldEntry.gotowanieId ? [] : buildShoppingItems([oldEntry], recipes, products).items
+  const added = buildShoppingItems([{ ...newEntry, gotowanieId: null }], recipes, products).items
+
+  // Kopia pozycji, na której liczymy (oryginałów nie zmieniamy)
+  const work = listItems.map((item) => ({ ...item, zrodla: (item.zrodla ?? []).map((s) => ({ ...s })) }))
+  const keyOf = (item) => `${item.produktId}|${item.jednostka}`
+  // Starsze listy nie mają przepisId w źródłach — wtedy po skrócie dania (jak w ShoppingList.jsx)
+  const isFrom = (source, przepisId) =>
+    source.przepisId ? source.przepisId === przepisId : source.skrot === recipes[przepisId]?.skrot
+  const round = (n) => Math.round(n * 10) / 10
+  const touched = new Set()
+  // Już kupione (odhaczone), a stare danie ich nie potrzebuje — liczą się na poczet nowego dania
+  const alreadyBought = new Map()
+
+  for (const old of removed) {
+    const candidates = work.filter(
+      (i) => !i.reczna && keyOf(i) === keyOf(old) && i.zrodla.some((s) => isFrom(s, oldEntry.przepisId)),
+    )
+    const item = candidates.find((i) => !i.kupione) ?? candidates[0]
+    if (!item) continue // np. odhaczone „Mam” przy tworzeniu listy
+    const amount = old.zrodla[0].ilosc
+    if (item.kupione) {
+      // Kupionej pozycji nie ruszamy (leży w koszyku); zapamiętujemy, ile z niej jest „wolne”
+      alreadyBought.set(keyOf(old), (alreadyBought.get(keyOf(old)) ?? 0) + amount)
+      continue
+    }
+    const source = item.zrodla.find((s) => isFrom(s, oldEntry.przepisId))
+    source.ilosc = round(source.ilosc - amount)
+    if (source.ilosc <= 0) item.zrodla = item.zrodla.filter((s) => s !== source)
+    touched.add(item)
+  }
+
+  const add = []
+  let needsBuying = false
+  for (const extra of added) {
+    // Najpierw wykorzystujemy to, co już kupione; do kupienia zostaje tylko reszta
+    const bought = alreadyBought.get(keyOf(extra)) ?? 0
+    const amount = round(extra.zrodla[0].ilosc - bought)
+    alreadyBought.set(keyOf(extra), Math.max(0, bought - extra.zrodla[0].ilosc))
+    if (amount <= 0) continue
+    needsBuying = true
+    // Dopisujemy do niekupionej pozycji tego samego produktu, a gdy jej nie ma — nowa pozycja
+    const item = work.find((i) => !i.reczna && !i.kupione && keyOf(i) === keyOf(extra))
+    if (!item) {
+      const zrodla = [{ ...extra.zrodla[0], ilosc: amount }]
+      add.push({ ...extra, ilosc: Math.ceil(amount - 1e-9), zrodla, kupione: false, kupilKto: null, reczna: false })
+      continue
+    }
+    const source = item.zrodla.find((s) => isFrom(s, newEntry.przepisId))
+    if (source) source.ilosc = round(source.ilosc + amount)
+    else item.zrodla.push({ ...extra.zrodla[0], ilosc: amount })
+    touched.add(item)
+  }
+
+  const update = []
+  const remove = []
+  for (const item of touched) {
+    if (!item.zrodla.length) remove.push(item.id)
+    else update.push({ id: item.id, ilosc: Math.ceil(item.zrodla.reduce((sum, s) => sum + s.ilosc, 0) - 1e-9), zrodla: item.zrodla })
+  }
+  return { update, add, remove, needsBuying }
+}
+
 // „750 g”, „2 szt.”; pusta ilość (ręczna pozycja bez ilości) → ''
 export function formatAmount(ilosc, jednostka) {
   if (ilosc == null) return ''

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { addDoc, collection, deleteDoc, doc, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { showError, showMessage } from '../lib/komunikaty.js'
+import { adjustListForEntry } from '../lib/lista.js'
 import { normalizeText } from '../lib/produkty.js'
 import { MEALS, addDays, clearRecipeFromPlan, peekRecipeFromPlan, startRecipeFromPlan, macrosLabel, daysLabel, formatDay, formatShortDay, matchesMeal, peopleLabel, portionsForLabel, portionsLabel, toDateString } from '../lib/plan.js'
 import MealFilter from './MealFilter.jsx'
@@ -71,7 +72,13 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
     }
 
     if (!isNew) {
-      updateDoc(doc(planRef, entry.id), { przepisId: recipeId, osoby: people, dlaKogo: owner }).catch(saveError)
+      const changes = { przepisId: recipeId, osoby: people, dlaKogo: owner }
+      // Posiłek jest już na liście, a zmienia się danie albo liczba osób — lista musi się poprawić
+      if (entry.listaId && (recipeId !== entry.przepisId || people !== entry.osoby)) {
+        saveWithList(changes).catch(saveError)
+      } else {
+        updateDoc(doc(planRef, entry.id), changes).catch(saveError)
+      }
     } else if (days === 1) {
       addDoc(planRef, { ...newEntry, data: slot.data }).catch(saveError)
     } else {
@@ -91,6 +98,37 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
       batch.commit().catch(saveError)
     }
     onClose()
+  }
+
+  // Zmiana posiłku z listy: jednym zapisem (batch) wpis planu i pozycje jego listy.
+  // Składniki starego dania znikają z listy, nowego dochodzą (lib/lista.js → adjustListForEntry).
+  // Zakończonej listy nie ruszamy.
+  async function saveWithList(changes) {
+    const householdRef = doc(db, 'gospodarstwa', householdId)
+    const listRef = doc(householdRef, 'listy', entry.listaId)
+    const [list, itemsSnap, productsSnap] = await Promise.all([
+      getDoc(listRef),
+      getDocs(collection(listRef, 'pozycje')),
+      getDocs(collection(householdRef, 'produkty')),
+    ])
+    const batch = writeBatch(db)
+    const entryChanges = { ...changes }
+    if (list.data()?.status === 'aktywna') {
+      const toMap = (docs) => Object.fromEntries(docs.map((d) => [d.id, d]))
+      const { update, add, remove, needsBuying } = adjustListForEntry(
+        itemsSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+        entry,
+        { ...entry, ...changes },
+        toMap(recipes),
+        toMap(productsSnap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      )
+      update.forEach(({ id, ...data }) => batch.update(doc(listRef, 'pozycje', id), data))
+      add.forEach((item) => batch.set(doc(collection(listRef, 'pozycje')), item))
+      remove.forEach((id) => batch.delete(doc(listRef, 'pozycje', id)))
+      if (needsBuying) entryChanges.kupione = false // nowe składniki czekają na zakup — bez ✓
+    }
+    batch.update(doc(planRef, entry.id), entryChanges)
+    await batch.commit()
   }
 
   function handleDelete() {
