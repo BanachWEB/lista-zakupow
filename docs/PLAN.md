@@ -72,7 +72,8 @@ Dopracowanie tego, jak wszystko działa i wygląda, zanim zajmiemy się instalac
   - [x] Komunikat z „Cofnij” znika szybciej (6 s → 4 s; błędy 9 s)
 - [x] Lista: sortowanie „Przepisy” (grupa na danie) — 2026-12-14
 - [x] „Więcej → Personalizacja”: kolor, imię na planie, plan na start (mój / oboje), motyw — 2026-12-14
-- [x] Plan dnia w kafelkach: B+A w dwóch kolumnach (kolumna = osoba, wspólne w obu), jedna osoba w siatce 2×2; „+” w kafelku podpowiada tę osobę — 2026-12-14 (`Toast.jsx`)
+- [x] Plan dnia w kafelkach: B+A w dwóch kolumnach (kolumna = osoba, wspólne w obu), jedna osoba w siatce 2×2; „+” w kafelku podpowiada tę osobę — 2026-12-14
+- [x] Plan: przycisk „Dodaj wszystko do listy” — zaznacza koszyk przy wszystkich niekupionych posiłkach od dziś (wszystkie tygodnie), z „Cofnij” — 2026-12-14 (`Toast.jsx`)
 - [x] Zdecydować o drugiej jednostce z przelicznikiem — 2026-12-11: na razie tylko opcjonalne opakowanie w produkcie (puszka 400 g → lista liczy puszki); pełna druga jednostka w przepisach zostaje w „Na później”
 
 ## Etap 7 — PWA i offline

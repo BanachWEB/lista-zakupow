@@ -417,6 +417,16 @@ button.row {
   visibility: hidden;
 }
 
+/* „Dodaj wszystko do listy (N)” — zaznacza koszyk przy wszystkich posiłkach od dziś */
+.add-all-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+}
+
 /* „N do zakupów → Lista” */
 .shopping-cta {
   display: flex;

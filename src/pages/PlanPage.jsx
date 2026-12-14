@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { collection, doc, getDocs, onSnapshot, query, updateDoc, where, writeBatch } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
-import { showError } from '../lib/komunikaty.js'
+import { showError, showMessage } from '../lib/komunikaty.js'
 import {
   MEALS,
   addDays,
@@ -40,6 +40,7 @@ export default function PlanPage({ householdId, userId }) {
   const [chosenFilter, setFilter] = useState(null)
   // Dla kogo nowy posiłek: osoba z kafelka, w którym stuknięto „+” (podpowiedź w panelu)
   const [newOwner, setNewOwner] = useState(null)
+  const [notBought, setNotBought] = useState([])
   // Otwarty formularz z adresu: #/plan/<data>/<posiłek>/nowy albo #/plan/<data>/<posiłek>/<id wpisu>
   const [, routeDate, routeMeal, routeEntry] = useRoute()
   const [error, setError] = useState(null)
@@ -64,9 +65,17 @@ export default function PlanPage({ householdId, userId }) {
       },
       (e) => setError(e.message),
     )
+    // Wszystkie jeszcze niekupione posiłki (z każdego tygodnia) — do przycisku „Dodaj wszystko do listy”.
+    // Jeden warunek w zapytaniu, bo Firestore przy dwóch (kupione + data) wymagałby dodatkowego indeksu.
+    const stopNotBought = onSnapshot(
+      query(collection(householdRef, 'plan'), where('kupione', '==', false)),
+      (snapshot) => setNotBought(snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      (e) => setError(e.message),
+    )
     return () => {
       stopHousehold()
       stopRecipes()
+      stopNotBought()
     }
   }, [householdId])
 
@@ -143,6 +152,22 @@ export default function PlanPage({ householdId, userId }) {
   if (slide.date !== date) setSlide({ date, dir: date > slide.date ? 1 : -1 })
   // Licznik zakupów zawsze dla wszystkich — lista zakupów jest wspólna
   const shoppingCount = entries?.filter((e) => e.doZakupow && !e.kupione).length ?? 0
+  // „Dodaj wszystko do listy”: niekupione i niezaznaczone posiłki od dziś, ze wszystkich tygodni.
+  // Gotowanie na kilka dni zaznaczamy w całości (także dni, które minęły) — tak jak pojedynczy koszyk.
+  const futureCookings = new Set(notBought.filter((e) => e.data >= today && e.gotowanieId).map((e) => e.gotowanieId))
+  const toAdd = notBought.filter((e) => !e.doZakupow && (e.data >= today || futureCookings.has(e.gotowanieId)))
+
+  function addAllToShopping() {
+    const planRef = collection(db, 'gospodarstwa', householdId, 'plan')
+    const setAll = (doZakupow) => {
+      const batch = writeBatch(db)
+      toAdd.forEach((e) => batch.update(doc(planRef, e.id), { doZakupow }))
+      return batch.commit().catch(showError())
+    }
+    setAll(true)
+    // Cofnięcie odznacza dokładnie te posiłki, które przycisk zaznaczył
+    showMessage(`Dodano do zakupów: ${toAdd.length}`, { undo: () => setAll(false) })
+  }
   const isVisible = (entry) => filter === 'wszyscy' || entry.dlaKogo === 'wspolne' || entry.dlaKogo === filter
   const visibleOn = (d) => entries?.filter((e) => e.data === d && isVisible(e)) ?? []
 
@@ -282,6 +307,12 @@ export default function PlanPage({ householdId, userId }) {
               />
             ))}
           </div>
+        )}
+
+        {toAdd.length > 0 && (
+          <button className="btn add-all-btn" onClick={addAllToShopping}>
+            <Icon name="lista" size={18} /> Dodaj wszystko do listy ({toAdd.length})
+          </button>
         )}
 
         {shoppingCount > 0 && (
