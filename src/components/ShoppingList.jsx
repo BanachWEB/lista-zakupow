@@ -7,7 +7,54 @@ import { GROUP_COLORS, formatSources, groupEmoji } from '../lib/lista.js'
 import Amount from './Amount.jsx'
 import QuickAddBar from './QuickAddBar.jsx'
 
-// Lista w sklepie: odhaczanie na żywo na obu telefonach, sortowanie trasa/tematycznie, „Kupione” na dole.
+const SORTINGS = [
+  { id: 'trasa', nazwa: 'Trasa' },
+  { id: 'tematycznie', nazwa: 'Tematycznie' },
+  { id: 'przepisy', nazwa: 'Przepisy' },
+]
+
+const byName = (a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')
+
+// Grupy według trasy (sekcje sklepu) albo tematycznie (kategorie); nieznane na końcu jako „Inne”
+function groupsByField(items, sorting, sections) {
+  const byRoute = sorting === 'trasa'
+  const groupDefs = byRoute ? sections : CATEGORIES
+  const groupOf = (item) => (byRoute ? item.sekcja : item.kategoria)
+  const knownIds = new Set(groupDefs.map((g) => g.id))
+  return [...groupDefs, { id: null, nazwa: 'Inne' }].map((group, index) => ({
+    ...group,
+    color: GROUP_COLORS[index % GROUP_COLORS.length],
+    items: items
+      .filter((item) => (group.id === null ? !knownIds.has(groupOf(item)) : groupOf(item) === group.id))
+      .sort(byName),
+  }))
+}
+
+// Grupy według przepisów: jedna grupa na danie (po skrócie z listy), pozycje dopisane ręcznie na końcu.
+// Produkt do kilku dań jest w każdej z tych grup, z ilością dla tego dania; odhaczenie dotyczy wszystkich.
+function groupsByRecipe(items) {
+  const names = [...new Set(items.flatMap((i) => (i.zrodla ?? []).map((s) => s.skrot)))].sort((a, b) =>
+    a.localeCompare(b, 'pl'),
+  )
+  const recipeGroups = names.map((skrot, index) => ({
+    id: `przepis-${skrot}`,
+    nazwa: skrot[0].toUpperCase() + skrot.slice(1),
+    emoji: '🍲',
+    color: GROUP_COLORS[index % GROUP_COLORS.length],
+    items: items.filter((i) => i.zrodla?.some((s) => s.skrot === skrot)).sort(byName),
+    source: (item) => item.zrodla.find((s) => s.skrot === skrot),
+  }))
+  const extra = {
+    id: 'dopisane',
+    nazwa: 'Dopisane',
+    emoji: '✍️',
+    color: GROUP_COLORS[names.length % GROUP_COLORS.length],
+    items: items.filter((i) => !i.zrodla?.length).sort(byName),
+  }
+  return [...recipeGroups, extra]
+}
+
+// Lista w sklepie: odhaczanie na żywo na obu telefonach, sortowanie trasa/tematycznie/przepisy, „Kupione” na dole.
 export default function ShoppingList({ householdId, list, sections, people, products, userId }) {
   const [items, setItems] = useState(null)
   const [hideBought, setHideBought] = useState(false)
@@ -56,35 +103,37 @@ export default function ShoppingList({ householdId, list, sections, people, prod
     })
   }
 
-  // Grupy: według trasy (kolejność sekcji) albo tematycznie (kategorie); nieznane na końcu jako „Inne”
-  const byRoute = list.sortowanie !== 'tematycznie'
-  const groupDefs = byRoute ? sections : CATEGORIES
-  const groupOf = (item) => (byRoute ? item.sekcja : item.kategoria)
-  const knownIds = new Set(groupDefs.map((g) => g.id))
-  const groups = [...groupDefs, { id: null, nazwa: 'Inne' }].map((group, index) => ({
-    ...group,
-    color: GROUP_COLORS[index % GROUP_COLORS.length],
-    items: items
-      .filter((item) => (group.id === null ? !knownIds.has(groupOf(item)) : groupOf(item) === group.id))
-      .sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')),
-  }))
+  // Sortowanie: 'trasa' (kolejność sekcji), 'tematycznie' (kategorie) albo 'przepisy' (danie, do którego kupujesz)
+  const sorting = list.sortowanie ?? 'trasa'
+  const groups = sorting === 'przepisy' ? groupsByRecipe(items) : groupsByField(items, sorting, sections)
 
   const boughtCount = items.filter((i) => i.kupione).length
-  const bought = groups.flatMap((g) => g.items.filter((i) => i.kupione))
+  // Kupione — każda pozycja raz (przy przepisach ta sama pozycja bywa w kilku grupach)
+  const bought = items.filter((i) => i.kupione).sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl'))
   const allBought = items.length > 0 && boughtCount === items.length
 
-  function renderItem(item) {
+  // source — przy sortowaniu według przepisów: ile tej pozycji idzie do dania z grupy
+  function renderItem(item, source = null) {
+    // Przy przepisach podpis mówi tylko, do jakich innych dań też idzie ten produkt
+    const others = source ? item.zrodla.filter((s) => s.skrot !== source.skrot).map((s) => s.skrot) : []
+    const subtitle = source
+      ? others.length > 0 && `też: ${others.join(', ')}`
+      : item.reczna
+        ? 'dopisane'
+        : formatSources(item.zrodla)
+    const boughtBy = item.kupione && item.kupilKto && `kupił(a): ${people[item.kupilKto] ?? '?'}`
     return (
       <label key={item.id} className={`row item${item.kupione ? ' ok' : ''}`}>
         <input type="checkbox" checked={item.kupione} onChange={() => toggleItem(item)} />
         <span className="row-main">
           <span className="item-name">{item.nazwa}</span>
-          <small>
-            {item.reczna ? 'dopisane' : formatSources(item.zrodla)}
-            {item.kupione && item.kupilKto && ` · kupił(a): ${people[item.kupilKto] ?? '?'}`}
-          </small>
+          {(subtitle || boughtBy) && <small>{[subtitle, boughtBy].filter(Boolean).join(' · ')}</small>}
         </span>
-        <Amount item={item} product={products[item.produktId]} homeHint={item.wDomu && !item.kupione} />
+        <Amount
+          item={source ? { ...item, ilosc: source.ilosc } : item}
+          product={products[item.produktId]}
+          homeHint={item.wDomu && !item.kupione}
+        />
         {item.reczna && (
           <button
             type="button"
@@ -119,15 +168,15 @@ export default function ShoppingList({ householdId, list, sections, people, prod
         <div className="tools">
           {/* Jeden przełącznik z dwiema częściami — wybór zapisuje się w liście (widzą go oba telefony) */}
           <div className="switch" role="group" aria-label="Sortowanie">
-            <button aria-pressed={byRoute} onClick={() => updateDoc(listRef, { sortowanie: 'trasa' }).catch(saveError)}>
-              Trasa
-            </button>
-            <button
-              aria-pressed={!byRoute}
-              onClick={() => updateDoc(listRef, { sortowanie: 'tematycznie' }).catch(saveError)}
-            >
-              Tematycznie
-            </button>
+            {SORTINGS.map((s) => (
+              <button
+                key={s.id}
+                aria-pressed={sorting === s.id}
+                onClick={() => updateDoc(listRef, { sortowanie: s.id }).catch(saveError)}
+              >
+                {s.nazwa}
+              </button>
+            ))}
           </div>
           {boughtCount > 0 && (
             <button className="btn btn-small" aria-pressed={hideBought} onClick={() => setHideBought(!hideBought)}>
@@ -154,12 +203,12 @@ export default function ShoppingList({ householdId, list, sections, people, prod
           <section key={group.id ?? 'inne'} className="card shop-group">
             <h2 className="shop-group-head">
               <span className="group-tile" style={{ '--c': group.color }} aria-hidden="true">
-                {groupEmoji(group.id ?? 'inne')}
+                {group.emoji ?? groupEmoji(group.id ?? 'inne')}
               </span>
               <span className="shop-group-name">{group.nazwa}</span>
               <span className="shop-group-count">{open.length}</span>
             </h2>
-            {open.map(renderItem)}
+            {open.map((item) => renderItem(item, group.source?.(item)))}
           </section>
         )
       })}
@@ -172,7 +221,7 @@ export default function ShoppingList({ householdId, list, sections, people, prod
             <span className="shop-group-name">Kupione</span>
             <span className="shop-group-count">{boughtCount}</span>
           </h2>
-          {bought.map(renderItem)}
+          {bought.map((item) => renderItem(item))}
         </section>
       )}
       {items.length === 0 && <p className="sub">Lista jest pusta — dopisz coś poniżej.</p>}
