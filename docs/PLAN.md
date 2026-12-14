@@ -68,7 +68,7 @@ Dopracowanie tego, jak wszystko działa i wygląda, zanim zajmiemy się instalac
 - [ ] Poprawki przed dietą od stycznia (uwagi z 2026-12-14):
   - [x] Panel posiłku nie skacze przy zmianie osób/dni — napis pod „Na ile dni” ma stałą wysokość (`PlanEntryForm.jsx`)
   - [x] Kropka przy dacie w pasku tygodnia: brak = nic, pusta = coś zaplanowane, pełna = śniadanie, obiad i kolacja zaplanowane dla każdej osoby z widoku (A, B albo obie przy A+B; wspólny posiłek liczy się obu; przekąski nie liczą się) (`PlanPage.jsx`)
-  - [ ] Pierścień kcal pokazuje, ile jest zaplanowane („1450 z 2000 kcal”), a nie ile zostało; czerwony po przekroczeniu zostaje (`DayNutrition.jsx`)
+  - [x] Pierścień kcal pokazuje, ile jest zaplanowane („1450 z 2000 kcal”), a nie ile zostało; czerwony po przekroczeniu zostaje (`DayNutrition.jsx`)
   - [ ] Komunikat z „Cofnij” znika szybciej (6 s → ok. 3–4 s; błędy dłużej) (`Toast.jsx`)
 - [x] Zdecydować o drugiej jednostce z przelicznikiem — 2026-12-11: na razie tylko opcjonalne opakowanie w produkcie (puszka 400 g → lista liczy puszki); pełna druga jednostka w przepisach zostaje w „Na później”
 

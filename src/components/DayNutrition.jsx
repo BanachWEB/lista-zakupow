@@ -15,9 +15,10 @@ const isOver = (value, goal) => goal && value > goal * 1.05
 const RADIUS = 52
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
+// W środku: ile kcal jest zaplanowane (nie „ile zostało” — cel to granica, której nie przekraczamy,
+// a nie liczba do dobicia). Przekroczenie widać po czerwonym pierścieniu.
 function KcalRing({ kcal, goal }) {
   const share = goal ? Math.min(kcal / goal, 1) : 0
-  const left = goal ? goal - kcal : null
   return (
     <svg className="kcal-ring" viewBox="0 0 120 120" role="img" aria-label={`${formatNumber(kcal, 0)} kcal${goal ? ` z ${goal}` : ''}`}>
       <circle cx="60" cy="60" r={RADIUS} className="ring-track" />
@@ -31,17 +32,8 @@ function KcalRing({ kcal, goal }) {
           transform="rotate(-90 60 60)"
         />
       )}
-      {left == null ? (
-        <>
-          <text x="60" y="58" className="ring-big">{formatNumber(kcal, 0)}</text>
-          <text x="60" y="76" className="ring-small">kcal</text>
-        </>
-      ) : (
-        <>
-          <text x="60" y="58" className="ring-big">{formatNumber(Math.abs(left), 0)}</text>
-          <text x="60" y="76" className="ring-small">{left >= 0 ? 'zostało kcal' : 'kcal za dużo'}</text>
-        </>
-      )}
+      <text x="60" y="58" className="ring-big">{formatNumber(kcal, 0)}</text>
+      <text x="60" y="76" className="ring-small">{goal ? `z ${formatNumber(goal, 0)} kcal` : 'kcal'}</text>
     </svg>
   )
 }
@@ -54,12 +46,9 @@ export default function DayNutrition({ owner, totals, goal, compact = false }) {
     <div className={`nutrition${compact ? ' compact' : ''}`}>
       <KcalRing kcal={totals.kcal} goal={goal?.kcal} />
       <div className="nutrition-side">
+        {/* Same imię — kcal są w pierścieniu obok */}
         <p className="nutrition-who" style={{ color: owner.color }}>
           {owner.nazwa}
-          <span>
-            {formatNumber(totals.kcal, 0)}
-            {goal?.kcal ? ` / ${formatNumber(goal.kcal, 0)}` : ''} kcal
-          </span>
         </p>
         {MACROS.map((m) => {
           const value = totals[m.id]

@@ -1088,12 +1088,6 @@ label.row.item input:checked::after {
   font-size: 14px;
 }
 
-.nutrition-who span {
-  color: var(--muted);
-  font-weight: 500;
-  font-size: 13px;
-}
-
 .macro-row {
   display: flex;
   justify-content: space-between;
