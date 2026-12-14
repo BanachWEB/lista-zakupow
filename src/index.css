@@ -428,6 +428,13 @@ button.row {
   font-size: 22px;
 }
 
+/* Napis pod „Na ile dni”: stała wysokość na 3 linijki, żeby panel od dołu nie skakał,
+   gdy tekst się wydłuża albo skraca (em = rozmiar czcionki .sub, linijka to 1,5 em) */
+.days-summary {
+  min-height: 4.5em;
+  margin-top: 8px;
+}
+
 /* Lista zakupów — charakter z docs/referencja-wygladu-listy.html */
 .bar {
   position: sticky;

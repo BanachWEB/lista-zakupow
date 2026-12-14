@@ -65,6 +65,11 @@ Dopracowanie tego, jak wszystko działa i wygląda, zanim zajmiemy się instalac
   - [x] Ten sam wygląd (karty, emoji, kolory) na liście zakupów i w przepisach
   - [x] Przepisy i produkty: wyszukiwarka, dodawanie produktu, bogatsze wiersze, makro w podglądzie zaokrąglone i z przecinkiem
   - [x] Wykończenie: komunikaty z „Cofnij” zamiast okienek, Produkty/Więcej/formularze w nowym wyglądzie (przełączniki), ekran logowania i startowy, posiłek w planie w panelu od dołu, delikatne animacje (wyłączone przy ograniczonym ruchu)
+- [ ] Poprawki przed dietą od stycznia (uwagi z 2026-12-14):
+  - [x] Panel posiłku nie skacze przy zmianie osób/dni — napis pod „Na ile dni” ma stałą wysokość (`PlanEntryForm.jsx`)
+  - [ ] Kropka przy dacie w pasku tygodnia: brak = nic, pusta = coś zaplanowane, pełna = śniadanie, obiad i kolacja zaplanowane dla każdej osoby z widoku (A, B albo obie przy A+B; wspólny posiłek liczy się obu; przekąski nie liczą się) (`PlanPage.jsx`)
+  - [ ] Pierścień kcal pokazuje, ile jest zaplanowane („1450 z 2000 kcal”), a nie ile zostało; czerwony po przekroczeniu zostaje (`DayNutrition.jsx`)
+  - [ ] Komunikat z „Cofnij” znika szybciej (6 s → ok. 3–4 s; błędy dłużej) (`Toast.jsx`)
 - [x] Zdecydować o drugiej jednostce z przelicznikiem — 2026-12-11: na razie tylko opcjonalne opakowanie w produkcie (puszka 400 g → lista liczy puszki); pełna druga jednostka w przepisach zostaje w „Na później”
 
 ## Etap 7 — PWA i offline
@@ -86,3 +91,5 @@ Odłożone na później (decyzja 2026-12-11). Do tego czasu aplikacja działa w 
 - Zamrażarka: pamiętanie porcji, które zostały z gotowania (np. 2 porcje chili), i dodawanie ich do planu bez kupowania
 - Druga jednostka produktu z przelicznikiem (np. bajgle: kupujemy w szt., 1 szt. = 85 g) — przepisy mogą mieć g albo szt., lista przelicza i sumuje. Na razie zrobione tylko opakowania na liście (etap 6); pełna druga jednostka w przepisach — jeśli będzie potrzebna.
 - Łączenie filtrów dań (np. „śniadanie, które nadaje się do pracy”).
+- Forum dla domowników: wątki z planami i przemyśleniami (np. „co jemy w styczniu”), odpowiedzi pod wątkiem. Na Firestore, bez dodatkowych usług.
+- Kcal i makro liczone ze składników: produkty z wartościami na 100 g (np. ze zdjęcia etykiety), przepis liczy się sam, zmiana porcji przelicza kcal. Duża praca z danymi (100+ produktów) — wracamy do tego tylko, jeśli przepisywanie kcal z Fitatu okaże się męczące (decyzja 2026-12-14).

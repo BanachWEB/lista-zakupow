@@ -3,7 +3,7 @@ import { addDoc, collection, deleteDoc, doc, setDoc, updateDoc, writeBatch } fro
 import { db } from '../lib/firebase.js'
 import { showError, showMessage } from '../lib/komunikaty.js'
 import { normalizeText } from '../lib/produkty.js'
-import { MEALS, addDays, clearRecipeFromPlan, peekRecipeFromPlan, startRecipeFromPlan, macrosLabel, daysLabel, formatDay, matchesMeal, peopleLabel, portionsForLabel, portionsLabel, toDateString } from '../lib/plan.js'
+import { MEALS, addDays, clearRecipeFromPlan, peekRecipeFromPlan, startRecipeFromPlan, macrosLabel, daysLabel, formatDay, formatShortDay, matchesMeal, peopleLabel, portionsForLabel, portionsLabel, toDateString } from '../lib/plan.js'
 import MealFilter from './MealFilter.jsx'
 import { navigate } from '../lib/nawigacja.js'
 
@@ -240,8 +240,15 @@ export default function PlanEntryForm({ entry, slot, recipes, defaultPeople, own
                   +
                 </button>
               </div>
-              <p className="sub" style={{ marginTop: 8 }}>
-                {days > 1 && `${mealName} od ${formatDay(slotDate)} do ${formatDay(addDays(slotDate, days - 1))}. `}
+              {/* Stała wysokość (.days-summary) — panel nie skacze, gdy napis zmienia długość.
+                  Krótkie daty („14 gru”), żeby zakres mieścił się w jednej linijce. */}
+              <p className="sub days-summary">
+                {days > 1 && (
+                  <>
+                    {mealName}: {formatShortDay(slotDate)} – {formatShortDay(addDays(slotDate, days - 1))}
+                    <br />
+                  </>
+                )}
                 {portionsSummary()}
               </p>
             </>

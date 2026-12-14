@@ -139,6 +139,10 @@ export function formatDay(date) {
   return dayFormat.format(date) // „poniedziałek, 7 grudnia”
 }
 
+export function formatShortDay(date) {
+  return shortFormat.format(date) // „7 gru”
+}
+
 export function formatWeek(monday) {
   return `${shortFormat.format(monday)} – ${shortFormat.format(addDays(monday, 6))}` // „7 gru – 13 gru”
 }
