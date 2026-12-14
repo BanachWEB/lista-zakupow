@@ -94,6 +94,15 @@ export default function PlanPage({ householdId, userId }) {
     )
   }, [householdId, weekStart, weekEnd])
 
+  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
+  const day = days[dayIndex]
+  const date = toDateString(day)
+  // Kierunek animacji przy zmianie dnia: późniejszy dzień wjeżdża z prawej, wcześniejszy z lewej.
+  // (Zmiana stanu w trakcie rysowania — wzorzec z dokumentacji Reacta „dostosuj stan, gdy zmienia się prop”.)
+  // Hooki (useState itd.) muszą być przed każdym wczesnym „return” — React rozpoznaje je po kolejności.
+  const [slide, setSlide] = useState({ date, dir: 0 })
+  if (slide.date !== date) setSlide({ date, dir: date > slide.date ? 1 : -1 })
+
   if (error) return <p>Błąd: {error}</p>
 
   const owners = planOwners(household)
@@ -143,13 +152,6 @@ export default function PlanPage({ householdId, userId }) {
   const recipeOf = (id) => recipes.find((r) => r.id === id)
   const recipeName = (id) => recipeOf(id)?.nazwa ?? '(usunięty przepis)'
   const today = toDateString(new Date())
-  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
-  const day = days[dayIndex]
-  const date = toDateString(day)
-  // Kierunek animacji przy zmianie dnia: późniejszy dzień wjeżdża z prawej, wcześniejszy z lewej.
-  // (Zmiana stanu w trakcie rysowania — wzorzec z dokumentacji Reacta „dostosuj stan, gdy zmienia się prop”.)
-  const [slide, setSlide] = useState({ date, dir: 0 })
-  if (slide.date !== date) setSlide({ date, dir: date > slide.date ? 1 : -1 })
   // Licznik zakupów zawsze dla wszystkich — lista zakupów jest wspólna
   // (w koszyku i jeszcze nie na liście — czekają na „Utwórz listę”)
   const shoppingCount = entries?.filter((e) => e.doZakupow && !e.listaId && !e.kupione).length ?? 0
