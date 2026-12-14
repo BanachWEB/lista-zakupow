@@ -7,8 +7,8 @@ import ListCreator from '../components/ListCreator.jsx'
 import ShoppingList from '../components/ShoppingList.jsx'
 
 // Zakładka Lista. Może być otwartych kilka list naraz (np. na jutro i na piątek).
-// #/lista            — spis otwartych list; skróty: brak list → od razu tworzenie,
-//                      jedna lista i pusty koszyk → od razu ta lista
+// #/lista            — spis otwartych list (zawsze, także przy jednej liście);
+//                      brak list → od razu tworzenie (albo podpowiedź, żeby zaplanować)
 // #/lista/nowa       — tworzenie listy z posiłków w koszyku
 // #/lista/<id>       — jedna lista (zakończona albo nieznana → spis)
 export default function ListPage({ householdId, userId }) {
@@ -51,16 +51,17 @@ export default function ListPage({ householdId, userId }) {
   if (error) return <p>Błąd: {error}</p>
   if (lists === null || cart === null || !household) return <p>Ładowanie…</p>
 
-  const showList = (list, withBack) => (
+  const showList = (list) => (
     <ShoppingList
       householdId={householdId}
       list={list}
+      otherLists={lists.filter((l) => l.id !== list.id)}
       sections={household.sklep.sekcje}
       people={household.osoby ?? {}}
       products={products}
       recipes={recipes}
       userId={userId}
-      onBack={withBack ? () => goBack('lista') : null}
+      onBack={() => goBack('lista')}
     />
   )
   const creator = (withBack) => (
@@ -77,11 +78,9 @@ export default function ListPage({ householdId, userId }) {
 
   if (routeId === 'nowa') return creator(true)
   const routeList = lists.find((l) => l.id === routeId)
-  if (routeList) return showList(routeList, true)
+  if (routeList) return showList(routeList)
 
-  // Skróty, żeby przy jednej liście nie stukać więcej niż dotąd
   if (lists.length === 0) return creator(false)
-  if (lists.length === 1 && cart.length === 0) return showList(lists[0], false)
 
   return (
     <>

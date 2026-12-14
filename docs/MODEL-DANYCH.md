@@ -147,6 +147,8 @@ gospodarstwa/{gospodarstwoId}
 - `zrodla[].przepisId` — z jakiego przepisu jest ta część ilości (od 2026-12-14; starsze pozycje mają tylko `skrot`).
 - Aktywnych (`status: aktywna`) może być kilka list naraz, np. na jutro i na piątek. Ten sam produkt na dwóch listach jest osobno na każdej. Utworzenie listy ustawia jej posiłkom w planie `listaId`.
 - `nazwa` — podpowiedź z dat posiłków („Zakupy 19 gru”), do zmiany przy tworzeniu.
+- Zakończenie listy z nieodhaczonymi pozycjami: „Dokupię później” przenosi je na inną aktywną listę (niekupiony ten sam `produktId` + `jednostka` → suma `ilosc` i połączone `zrodla`) albo na nową „Do dokupienia”; posiłkom, do których należą, zmienia `listaId` na tamtą listę, pozostałym ustawia `kupione: true`. „Zakończ bez nich” — pozycje zostają nieodhaczone na zakończonej liście, wszystkie jej posiłki `kupione: true`.
+- Usunięcie listy kasuje ją z pozycjami; jej posiłki dostają `listaId: null`, `kupione: false` (wracają do koszyka, bo `doZakupow` zostaje `true`).
 
 ## Reguły bezpieczeństwa (zasada)
 

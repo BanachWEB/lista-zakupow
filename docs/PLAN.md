@@ -85,15 +85,17 @@ Dopracowanie tego, jak wszystko działa i wygląda, zanim zajmiemy się instalac
     - „Dodaj wszystko do listy” pomija posiłki, które już są na liście.
   - [x] **Krok 2 — kilka otwartych list:** (zrobione 2026-12-14; nazwa listy podpowiada się jak dotąd, „Zakupy 19 gru”, i można ją zmienić)
     - zakładka Lista pokazuje spis otwartych list (nazwa, ile kupione z ilu) i „Nowa lista”, gdy w koszyku są posiłki;
-    - propozycja: gdy otwarta jest tylko jedna lista, od razu ją pokazać (z przejściem do spisu);
+    - spis jest zawsze, także przy jednej liście (zmiana decyzji 2026-12-14; wcześniej jedna lista otwierała się od razu);
     - przy tworzeniu nazwa listy z podpowiedzią z dat posiłków (np. „wt 15 – śr 16 gru”), do zmiany;
     - każda lista ma swój adres (`#/lista/<id>`), więc „Wstecz” wraca do spisu;
     - ikona listy przy posiłku na planie otwiera jego listę.
-  - [ ] **Krok 3 — zamykanie i usuwanie listy:**
-    - „Zakończ zakupy” chowa listę ze spisu (jak teraz);
-    - do decyzji przed tym krokiem: co z posiłkami, których składników nie odhaczono przy zakończeniu (✓ dla wszystkich, czy zostają bez ✓);
-    - „Usuń listę” (np. utworzona przez pomyłkę) — jej posiłki wracają do koszyka.
-  - [ ] Zaktualizować `MODEL-DANYCH.md`, test na dwóch telefonach
+  - [x] **Krok 3 — zamykanie i usuwanie listy** (zrobione 2026-12-14):
+    - „Zakończ zakupy” chowa listę ze spisu; gdy coś jest nieodhaczone — panel z wyborem:
+      - „Dokupię później”: nieodhaczone rzeczy przechodzą na inną otwartą listę (ten sam produkt się sumuje) albo na nową „Do dokupienia”; z nimi przechodzą posiłki, do których należą (✓ dopiero po kupieniu), reszta posiłków dostaje ✓;
+      - „Zakończ bez nich” (zamiennik albo bez tego): wszystkie posiłki listy dostają ✓;
+    - „Usuń listę” (np. utworzona przez pomyłkę) — znika z pozycjami, jej posiłki wracają do koszyka; z „Cofnij”.
+  - [x] Zaktualizować `MODEL-DANYCH.md`
+  - [ ] Test na dwóch telefonach
 - [x] Zdecydować o drugiej jednostce z przelicznikiem — 2026-12-11: na razie tylko opcjonalne opakowanie w produkcie (puszka 400 g → lista liczy puszki); pełna druga jednostka w przepisach zostaje w „Na później”
 
 ## Etap 7 — PWA i offline

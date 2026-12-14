@@ -1,5 +1,17 @@
 import { useEffect, useState } from 'react'
-import { collection, deleteDoc, doc, onSnapshot, query, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore'
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  onSnapshot,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+  writeBatch,
+} from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { showError, showMessage } from '../lib/komunikaty.js'
 import { CATEGORIES } from '../lib/produkty.js'
@@ -7,6 +19,7 @@ import { GROUP_COLORS, formatSources, groupEmoji } from '../lib/lista.js'
 import Amount from './Amount.jsx'
 import QuickAddBar from './QuickAddBar.jsx'
 import BackButton from './BackButton.jsx'
+import FinishListSheet from './FinishListSheet.jsx'
 
 const SORTINGS = [
   { id: 'trasa', nazwa: 'Trasa' },
@@ -55,11 +68,29 @@ function groupsByRecipe(items) {
   return [...recipeGroups, extra]
 }
 
+// Czy ta część pozycji (źródło) jest do dania z tego posiłku planu.
+// Starsze listy nie mają przepisId w źródłach — wtedy dopasowanie po skrócie dania.
+function isFromMeal(source, meal, recipes) {
+  return source.przepisId ? source.przepisId === meal.przepisId : source.skrot === recipes[meal.przepisId]?.skrot
+}
+
 // Lista w sklepie: odhaczanie na żywo na obu telefonach, sortowanie trasa/tematycznie/przepisy, „Kupione” na dole.
-// onBack — gdy lista jest otwarta ze spisu list (przycisk „Cofnij” u góry)
-export default function ShoppingList({ householdId, list, sections, people, products, recipes, userId, onBack }) {
+// onBack — przycisk „Cofnij” u góry (powrót do spisu list); otherLists — pozostałe otwarte listy
+export default function ShoppingList({
+  householdId,
+  list,
+  otherLists,
+  sections,
+  people,
+  products,
+  recipes,
+  userId,
+  onBack,
+}) {
   const [items, setItems] = useState(null)
   const [meals, setMeals] = useState(null)
+  // Panel „Zakończ zakupy”, gdy coś zostało nieodhaczone
+  const [finishing, setFinishing] = useState(false)
   const [hideBought, setHideBought] = useState(false)
   const [error, setError] = useState(null)
 
@@ -89,11 +120,8 @@ export default function ShoppingList({ householdId, list, sections, people, prod
   useEffect(() => {
     // Czekamy też na przepisy — bez nich starsze listy wyglądałyby na „wszystko kupione”
     if (!items || !meals || !Object.keys(recipes).length) return
-    // Starsze listy nie mają przepisId w źródłach — wtedy dopasowanie po skrócie dania
-    const isFrom = (source, meal) =>
-      source.przepisId ? source.przepisId === meal.przepisId : source.skrot === recipes[meal.przepisId]?.skrot
     const changed = meals.filter((meal) => {
-      const mealItems = items.filter((item) => item.zrodla?.some((source) => isFrom(source, meal)))
+      const mealItems = items.filter((item) => item.zrodla?.some((source) => isFromMeal(source, meal, recipes)))
       return mealItems.every((item) => item.kupione) !== meal.kupione
     })
     if (!changed.length) return
@@ -128,11 +156,101 @@ export default function ShoppingList({ householdId, list, sections, people, prod
     showMessage(`Usunięto: ${item.nazwa}`, { undo: () => setDoc(doc(listRef, 'pozycje', id), data).catch(saveError) })
   }
 
+  const planDoc = (id) => doc(db, 'gospodarstwa', householdId, 'plan', id)
+  const missing = items.filter((i) => !i.kupione)
+
+  // Zakończenie listy. allBought = false → „Nie kupujemy”: brakujące rzeczy zostają nieodhaczone
+  // na zamkniętej liście, a wszystkie jej posiłki dostają ✓ (zakupy do nich są zamknięte).
   function finishList(allBought) {
-    updateDoc(listRef, { status: 'zakonczona' }).catch(saveError)
-    // Zamiast pytania — „Cofnij” przywraca listę (zakończona zostaje w bazie, więc nic nie ginie)
-    showMessage(allBought ? 'Zakupy zakończone' : 'Zakończono zakupy (nie wszystko kupione)', {
+    setFinishing(false)
+    const batch = writeBatch(db)
+    batch.update(listRef, { status: 'zakonczona' })
+    if (!allBought) meals?.forEach((meal) => batch.update(planDoc(meal.id), { kupione: true }))
+    batch.commit().catch(saveError)
+    // Zamiast pytania — „Cofnij” przywraca listę (zakończona zostaje w bazie, więc nic nie ginie);
+    // ✓ posiłków wyrówna się sam, gdy lista znów będzie otwarta
+    showMessage(allBought ? 'Zakupy zakończone' : 'Zakończono zakupy bez brakujących rzeczy', {
       undo: () => updateDoc(listRef, { status: 'aktywna' }).catch(saveError),
+    })
+  }
+
+  function startFinish() {
+    if (missing.length) setFinishing(true)
+    else finishList(true)
+  }
+
+  // „Dokupię później”: nieodhaczone pozycje przechodzą na inną otwartą listę (target) albo na nową
+  // („Do dokupienia”, gdy target = null), a z nimi posiłki, do których należą — te dostaną ✓ dopiero tam.
+  // Posiłki, którym niczego nie brakuje, dostają ✓ od razu. Ta lista zostaje zakończona.
+  async function moveMissing(target) {
+    setFinishing(false)
+    try {
+      const listsRef = collection(db, 'gospodarstwa', householdId, 'listy')
+      const targetRef = target ? doc(listsRef, target.id) : doc(listsRef)
+      const targetName = target?.nazwa ?? 'Do dokupienia'
+      const targetItems = target
+        ? (await getDocs(collection(targetRef, 'pozycje'))).docs.map((d) => ({ id: d.id, ...d.data() }))
+        : []
+
+      const batch = writeBatch(db)
+      if (!target) {
+        batch.set(targetRef, {
+          nazwa: targetName,
+          utworzono: serverTimestamp(),
+          status: 'aktywna',
+          sortowanie: list.sortowanie ?? 'trasa',
+        })
+      }
+      for (const item of missing) {
+        const { id, ...data } = item
+        // Ten sam produkt jest już na tamtej liście (niekupiony) → jedna pozycja z sumą, a nie dwie
+        const same =
+          item.produktId &&
+          item.ilosc != null &&
+          targetItems.find(
+            (t) => !t.kupione && t.produktId === item.produktId && t.jednostka === item.jednostka && t.ilosc != null,
+          )
+        if (same) {
+          batch.update(doc(targetRef, 'pozycje', same.id), {
+            ilosc: same.ilosc + item.ilosc,
+            zrodla: [...(same.zrodla ?? []), ...(item.zrodla ?? [])],
+          })
+        } else {
+          batch.set(doc(collection(targetRef, 'pozycje')), { ...data, kupione: false, kupilKto: null })
+        }
+        batch.delete(doc(listRef, 'pozycje', id))
+      }
+      for (const meal of meals ?? []) {
+        const waiting = missing.some((item) => item.zrodla?.some((source) => isFromMeal(source, meal, recipes)))
+        batch.update(planDoc(meal.id), waiting ? { listaId: targetRef.id, kupione: false } : { kupione: true })
+      }
+      batch.update(listRef, { status: 'zakonczona' })
+      await batch.commit()
+      showMessage(`Przeniesiono na „${targetName}”: ${missing.length}`)
+    } catch (e) {
+      saveError(e)
+    }
+  }
+
+  // Usunięcie listy (np. utworzonej przez pomyłkę): znika z pozycjami, jej posiłki wracają do koszyka.
+  // „Cofnij” odtwarza wszystko z tego, co mamy na ekranie.
+  function deleteList() {
+    const mealsNow = meals ?? []
+    const batch = writeBatch(db)
+    items.forEach((item) => batch.delete(itemRef(item)))
+    mealsNow.forEach((meal) => batch.update(planDoc(meal.id), { listaId: null, kupione: false }))
+    batch.delete(listRef)
+    batch.commit().catch(saveError)
+
+    const { id: _id, ...listData } = list
+    showMessage(`Usunięto listę: ${list.nazwa}`, {
+      undo: () => {
+        const restore = writeBatch(db)
+        restore.set(listRef, listData)
+        items.forEach(({ id, ...data }) => restore.set(doc(listRef, 'pozycje', id), data))
+        mealsNow.forEach((meal) => restore.update(planDoc(meal.id), { listaId: list.id, kupione: meal.kupione }))
+        restore.commit().catch(saveError)
+      },
     })
   }
 
@@ -223,7 +341,7 @@ export default function ShoppingList({ householdId, list, sections, people, prod
       {allBought && (
         <div className="done-box">
           <p>Wszystko kupione 🎉</p>
-          <button className="btn btn-primary" onClick={() => finishList(true)}>
+          <button className="btn btn-primary" onClick={startFinish}>
             Zakończ zakupy
           </button>
         </div>
@@ -261,9 +379,22 @@ export default function ShoppingList({ householdId, list, sections, people, prod
       {items.length === 0 && <p className="sub">Lista jest pusta — dopisz coś poniżej.</p>}
 
       {!allBought && (
-        <button className="btn finish-link" onClick={() => finishList(false)}>
+        <button className="btn finish-link" onClick={startFinish}>
           Zakończ zakupy
         </button>
+      )}
+      <button className="btn finish-link delete-list-link" onClick={deleteList}>
+        Usuń listę
+      </button>
+
+      {finishing && (
+        <FinishListSheet
+          missing={missing}
+          otherLists={otherLists ?? []}
+          onMove={moveMissing}
+          onSkip={() => finishList(false)}
+          onClose={() => setFinishing(false)}
+        />
       )}
 
       {/* Miejsce na pasek dopisywania, żeby nie zasłaniał końca listy */}

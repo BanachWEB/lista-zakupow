@@ -638,6 +638,18 @@ label.row.item input:checked::after {
   color: var(--muted);
 }
 
+/* „Usuń listę” — pod „Zakończ zakupy”, na czerwono, żeby nie stuknąć przez pomyłkę w złe */
+.delete-list-link {
+  margin-top: 0;
+  color: var(--red);
+}
+
+/* Wybór w panelu „Zakończ zakupy”: przyciski jeden pod drugim na całą szerokość */
+.finish-choices {
+  display: grid;
+  gap: 8px;
+}
+
 .btn-icon {
   flex: none;
   width: 44px;
